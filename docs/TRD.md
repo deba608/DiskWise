@@ -25,6 +25,7 @@ src/
 tests/
   DiskWise.Core.Tests/
   DiskWise.Windows.Tests/
+  DiskWise.App.Tests/    View models, without opening a window
 ```
 
 Dependencies go one way: `App` uses `Windows` and `Core`, `Windows` uses `Core`, and `Core` uses neither. Only `DiskWise.Windows` may change files that belong to the user.

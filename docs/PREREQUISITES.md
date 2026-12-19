@@ -34,7 +34,7 @@ Visual Studio is not required.
 
 ## Commands
 
-These work after milestone M0 is finished.
+Run these from the project folder.
 
 ```powershell
 dotnet build

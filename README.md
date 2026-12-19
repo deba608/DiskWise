@@ -2,7 +2,7 @@
 
 A Windows desktop app that shows where your storage goes, cleans junk safely, and organizes your files.
 
-**Status:** planning. No app code has been written yet.
+**Status:** early development. The main window and navigation work. The pages are empty.
 
 ## What it will do
 

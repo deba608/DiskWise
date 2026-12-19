@@ -17,6 +17,7 @@ Status: **Proposed** can still change freely. **Accepted** has been approved by 
 | D9 | No network requests | Privacy, and less to maintain. Users update by downloading a new version | Accepted |
 | D10 | License not chosen | The owner must choose before the repository is made public for reuse | Open |
 | D11 | Windows 11 style, with macOS-like simplicity | Familiar to users, and theme and accessibility support come built in | Accepted |
+| D12 | A third test project, `DiskWise.App.Tests` | View models need tests, and neither of the other test projects may depend on the app | Accepted |
 
 ## Alternatives considered
 

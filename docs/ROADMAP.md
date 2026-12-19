@@ -6,10 +6,10 @@ Build one milestone at a time. A milestone is finished only when its "Done when"
 
 **Read:** TRD (Platform, Structure), UI and UX plan (Navigation, Visual system)
 
-- [ ] M0-1 Create the solution, three projects and two test projects
-- [ ] M0-2 Turn on nullable checks, and treat warnings as errors
-- [ ] M0-3 Show an empty window with navigation and the system theme
-- [ ] M0-4 Add a GitHub Actions workflow that builds and tests on Windows
+- [x] M0-1 Create the solution, three projects and three test projects
+- [x] M0-2 Turn on nullable checks, and treat warnings as errors
+- [x] M0-3 Show an empty window with navigation and the system theme
+- [x] M0-4 Add a GitHub Actions workflow that builds and tests on Windows
 
 **Done when:** build and tests pass locally and on GitHub, and the window opens.
 
