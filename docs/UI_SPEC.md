@@ -1,0 +1,135 @@
+# UI specification
+
+## Style
+
+Calm, plain and native to Windows 11. Use system fonts, system colours and standard controls. Follow the light or dark theme. No scores, alarms or animated gauges.
+
+## Window
+
+```text
++----------------------------------------------------------+
+| DiskWise                                        _  []  X |
++-----------------+----------------------------------------+
+| Overview        |                                        |
+| What's using    |            Current screen              |
+|   space         |                                        |
+| Clean           |                                        |
+| Organize        |                                        |
+|                 |                                        |
+| History         |                                        |
+| Settings        |                                        |
++-----------------+----------------------------------------+
+```
+
+Smallest size: 900 x 600.
+
+## Overview
+
+```text
+Drives
+  C:  Windows     183 GB used of 326 GB    [#########-------]  142 GB free
+  D:  Data         31 GB used of  50 GB    [##########------]   19 GB free
+
+Disk 0
+  [System][Reserved][ D: ][        C:        ][Recovery][   E:   ]
+
+Select a partition to see what it is for.
+```
+
+- Partition widths follow size, with a minimum width so small ones stay visible. State that widths are not exact.
+- Selecting a partition shows type, size and one plain sentence. Example for Recovery: "Windows uses this to repair itself. Leave it alone."
+- A drive's button "See what's using space" opens the next screen with that drive chosen.
+
+## What's using space
+
+```text
+[ C: v ]  [ Scan ]                    Scanned today at 14:05
+Scanned 171 GB.  Not accounted for: 12 GB  (?)
+
+[ Folders ] [ Biggest files ] [ File types ] [ Apps ]
+
+C: > Users > Name
+  Folder            Size      Share     |  +-----------+------+
+  AppData          48.2 GB     61%      |  |           |      |
+  Videos           12.0 GB     15%      |  |  AppData  |Videos|
+  Downloads         9.1 GB     11%      |  +-----------+------+
+```
+
+- The list and treemap always show the same folder and selection.
+- File actions: "Show in File Explorer" and "Move to Recycle Bin". The second is unavailable in protected locations.
+- The Apps tab says sizes are estimates reported by each app. Its button opens the Windows "Installed apps" settings.
+- While scanning, show files counted, the current folder and "Cancel". Do not show a fake percentage.
+
+## Clean
+
+```text
+[ Check for junk ]
+
+[x] Temporary files     2.1 GB    4,210 files   Low risk    [View files]
+    Left behind by apps. Nothing from the last 3 days.
+[ ] Old installers      3.4 GB       18 files   Review      [View files]
+    Downloaded over 30 days ago. Goes to the Recycle Bin.
+
+Selected: 2.1 GB                                   [ Clean... ]
+```
+
+Confirmation:
+
+> **Permanently delete 4,210 temporary files (2.1 GB)?**
+> This cannot be undone.
+> [Cancel] [Permanently delete]
+
+- Cancel is the default button.
+- If both actions are selected, list permanent and Recycle Bin items separately.
+- Results show the space freed, items moved to the bin, and skipped items grouped by reason.
+
+## Organize
+
+```text
+Folder: [ Downloads v ]   [ Preview ]
+
+[x] holiday.jpg        ->  Images\holiday.jpg
+[x] report.pdf         ->  Documents\report.pdf
+[x] report.pdf (copy)  ->  Documents\report (2).pdf     Name exists
+
+42 files will move. 6 left alone (why?)            [ Move files ]
+```
+
+After moving: "42 files moved. [Undo]". The same Undo is available in History.
+
+### Folders
+
+| Folder | File types |
+|---|---|
+| Images | jpg, jpeg, png, gif, bmp, webp, heic, svg, tif, tiff |
+| Videos | mp4, mkv, mov, avi, wmv, webm, m4v |
+| Music | mp3, wav, flac, m4a, aac, ogg, wma |
+| Documents | pdf, doc, docx, xls, xlsx, ppt, pptx, txt, rtf, csv, odt, ods, epub |
+| Archives | zip, rar, 7z, tar, gz |
+| Installers | exe, msi, msix, appx |
+
+Files of any other type stay where they are. Folders are created inside the folder being organized.
+
+## History
+
+A list of past runs with date, type, result and "Undo" where possible. Permanent deletions show "Cannot be undone".
+
+## Settings
+
+- Excluded folders
+- Theme: system, light or dark
+- Open the log folder
+
+## Every screen needs
+
+- **Empty state:** what the screen does and one button to start.
+- **Working state:** progress and Cancel.
+- **Partial state:** what could not be done, and why.
+- **Error state:** plain words and a next step.
+
+## Accessibility
+
+- Everything works by keyboard, with visible focus.
+- Every control has a name for screen readers.
+- Colour is never the only signal. The treemap always has the list beside it.
+- Text respects Windows text scaling, and high contrast themes work.

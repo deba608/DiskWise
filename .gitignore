@@ -1,0 +1,27 @@
+# Build output
+bin/
+obj/
+artifacts/
+publish/
+
+# Tests
+TestResults/
+*.trx
+*.coverage
+
+# Editors
+.vs/
+*.user
+*.suo
+.vscode/*
+!.vscode/extensions.json
+
+# Local data
+*.log
+*.jsonl
+.env
+*.pfx
+
+# Windows
+Thumbs.db
+Desktop.ini

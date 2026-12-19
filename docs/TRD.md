@@ -1,0 +1,126 @@
+# Technical requirements
+
+## Platform
+
+| Item | Choice |
+|---|---|
+| Operating system | Windows 11, 64-bit |
+| Language and runtime | C# on .NET 10 |
+| Interface | WPF with its built-in Fluent theme |
+| Pattern | MVVM, using `CommunityToolkit.Mvvm` |
+| Windows storage data | `System.Management` (WMI) |
+| Tests | xUnit |
+| Privileges | Normal user (`asInvoker`). Version 1 never asks for administrator rights |
+
+Add another package only with an entry in [Decisions](DECISIONS.md).
+
+## Structure
+
+```text
+DiskWise.sln
+src/
+  DiskWise.Core/       Models, rules, planning. No Windows calls, no UI
+  DiskWise.Windows/    Windows calls: scanning, disks, Recycle Bin, moving
+  DiskWise.App/        WPF screens and view models
+tests/
+  DiskWise.Core.Tests/
+  DiskWise.Windows.Tests/
+```
+
+Dependencies go one way: `App` uses `Windows` and `Core`, `Windows` uses `Core`, and `Core` uses neither. Only `DiskWise.Windows` may change files that belong to the user.
+
+## Main parts
+
+| Interface (in Core) | Job |
+|---|---|
+| `IDiskInfoProvider` | Disks, partitions and volumes |
+| `IFolderScanner` | Scan a folder tree, with progress and cancel |
+| `IInstalledAppProvider` | Installed apps and reported sizes |
+| `ICleanupAnalyzer` | Turn rules into a list of files to review |
+| `IOrganizePlanner` | Turn a folder into a list of proposed moves |
+| `IFileRemover` | Recycle or permanently delete approved files |
+| `IFileMover` | Move approved files, and undo |
+| `IOperationJournal` | Record actions before and after they happen |
+
+Analysis and planning never change files. They return a plan. Only `IFileRemover` and `IFileMover` act, and only on an approved plan.
+
+## Disks and partitions
+
+- Read `MSFT_Disk`, `MSFT_Partition` and `MSFT_Volume` from the WMI namespace `root\Microsoft\Windows\Storage`.
+- Keep partitions in order of their offset on the disk, and show unallocated gaps larger than 1 MB.
+- If WMI is unavailable or denied, fall back to `DriveInfo` and say that partition details are missing.
+- **Check early:** confirm this works from a normal, non-administrator account (task M1-1).
+
+## Scanning
+
+1. List each directory with `GetFileInformationByHandleEx` and `FileIdExtdDirectoryInfo`. One call returns names, logical size, allocated size, attributes, reparse tag and file ID.
+2. If the file system does not support it, fall back to `FileSystemEnumerable`, which gives logical size only. Mark the result as approximate.
+3. Use a limited number of workers. Start with 4, then measure.
+4. Use allocated size for "space used". Show logical size as a detail.
+5. Count each file ID once per volume, so hard links are not counted twice.
+6. Do not enter reparse points that redirect elsewhere, such as junctions and symbolic links. OneDrive folders are also reparse points but are **not** redirects, so they must still be scanned. Decide by checking the tag's name-surrogate bit.
+7. Detect online-only files by attributes (`OFFLINE`, `RECALL_ON_OPEN`, `RECALL_ON_DATA_ACCESS`). Never open them.
+8. Count folders that could not be read and continue.
+
+### Memory
+
+Keep every folder's totals, the 500 biggest files overall, and totals per file type. Do not keep every file. When the user opens a folder, list its files again.
+
+### Honest totals
+
+`Not accounted for = drive used space - scanned allocated size`
+
+Show this value. It includes protected folders, shadow copies and file system data.
+
+## Removing files
+
+See [Safety](SAFETY.md) for the rules this must follow.
+
+- **Recycle:** use `IFileOperation` on a dedicated STA thread with `FOFX_RECYCLEONDELETE`. A progress sink must check `TSF_DELETE_RECYCLE_IF_POSSIBLE` in `PreDeleteItem` and stop the operation if it is missing. Otherwise Windows may delete permanently.
+- **Permanent:** allowed only for rules marked `permanent`. Open the file without following links, confirm its identity on that handle, then delete through the same handle.
+- After either one, check that the original path is gone before reporting success.
+
+## Moving files and undo
+
+- Version 1 moves files only within the same volume.
+- Moves must fail if the destination exists. Never use an overwrite option.
+- The journal is an append-only JSON Lines file, one per run. Write and flush the planned move **before** moving. Write the result afterwards.
+- Undo goes in reverse order. It restores a file only if its identity, size and modified time still match and the original path is free. Otherwise it skips the file and explains why.
+- At startup, look for planned moves with no result. Check both paths, work out what happened, and record it.
+
+## File identity
+
+`FileIdentity` = volume serial number + 128-bit file ID + size + last write time. Capture it when building a plan. Check it again immediately before acting. If anything differs, skip the file.
+
+## App data
+
+```text
+%LOCALAPPDATA%\DiskWise\
+  settings.json
+  journal\<run-id>.jsonl
+  logs\
+```
+
+Write settings to a temporary file, then replace the original. Logs may contain paths, so they stay on the PC and are kept for 14 days.
+
+## Responsiveness targets
+
+These are targets to measure against, not results.
+
+| Measure | Target |
+|---|---|
+| Window ready after launch | Under 2 seconds |
+| Cancel takes effect | Under 1 second |
+| Interface freeze while scanning | Never longer than 100 ms |
+| Scan of 500,000 files on an SSD | Under 60 seconds |
+| Memory during that scan | Under 400 MB |
+
+## Errors
+
+- Expected problems, such as locked files and denied access, are results and not exceptions.
+- Each skipped item carries a reason: in use, access denied, changed, online-only, protected, name clash, or cannot be recycled.
+- An unexpected error stops the current operation, keeps the journal and shows a plain message.
+
+## Release
+
+Publish a self-contained 64-bit build so users do not need to install .NET. The first releases will be unsigned, so Windows may show a warning. The README must say so.
