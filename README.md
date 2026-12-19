@@ -28,6 +28,7 @@ A Windows desktop app that shows where your storage goes, cleans junk safely, an
 | [PRD](docs/PRD.md) | What are we building, and for whom? |
 | [TRD](docs/TRD.md) | How will it be built? |
 | [Safety](docs/SAFETY.md) | What must the app never do? |
+| [UI and UX plan](docs/UX_PLAN.md) | How does it look, feel and flow? |
 | [UI specification](docs/UI_SPEC.md) | What does each screen show? |
 | [Cleanup rules](docs/CLEANUP_RULES.md) | What can be cleaned, and when? |
 | [Roadmap](docs/ROADMAP.md) | What gets built, in what order? |

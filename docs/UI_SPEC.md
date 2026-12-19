@@ -2,7 +2,7 @@
 
 ## Style
 
-Calm, plain and native to Windows 11. Use system fonts, system colours and standard controls. Follow the light or dark theme. No scores, alarms or animated gauges.
+Calm, plain and native to Windows 11. Sizes, colours, text and motion are in the [UI and UX plan](UX_PLAN.md). No scores, alarms or animated gauges.
 
 ## Window
 
@@ -11,8 +11,7 @@ Calm, plain and native to Windows 11. Use system fonts, system colours and stand
 | DiskWise                                        _  []  X |
 +-----------------+----------------------------------------+
 | Overview        |                                        |
-| What's using    |            Current screen              |
-|   space         |                                        |
+| Space used      |            Current screen              |
 | Clean           |                                        |
 | Organize        |                                        |
 |                 |                                        |

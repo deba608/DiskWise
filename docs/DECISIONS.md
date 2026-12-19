@@ -6,16 +6,17 @@ Status: **Proposed** can still change freely. **Accepted** has been approved by 
 
 | ID | Decision | Why | Status |
 |---|---|---|---|
-| D1 | Build a new focused app instead of extending an existing one | The closest one has about 390,000 lines of code and no file organizing | Proposed |
-| D2 | C#, .NET 10 and WPF | Direct access to Windows features, long-term support, and no Visual Studio needed | Proposed |
-| D3 | The name is DiskWise | Short and clear. It can change before the first release | Proposed |
-| D4 | No administrator rights in version 1 | Fewer ways to damage Windows. Some junk and folders will be out of reach | Proposed |
-| D5 | Personal files are only recycled. Temporary files and caches are permanently deleted after confirmation | Recycling caches would not free any space | Proposed |
-| D6 | Normal folder scan first, fast NTFS scan later | The fast method needs administrator rights and is much harder to get right | Proposed |
-| D7 | A simple journal file instead of a database | Enough for undo and history, and easy to inspect | Proposed |
-| D8 | Organize only within the same drive | A move between drives is a copy followed by a delete, which is harder to undo safely | Proposed |
-| D9 | No network requests | Privacy, and less to maintain. Users update by downloading a new version | Proposed |
+| D1 | Build a new focused app instead of extending an existing one | The closest one has about 390,000 lines of code and no file organizing | Accepted |
+| D2 | C#, .NET 10 and WPF | Direct access to Windows features, long-term support, and no Visual Studio needed | Accepted |
+| D3 | The name is DiskWise | Short and clear. It can change before the first release | Accepted |
+| D4 | No administrator rights in version 1 | Fewer ways to damage Windows. Some junk and folders will be out of reach | Accepted |
+| D5 | Personal files are only recycled. Temporary files and caches are permanently deleted after confirmation | Recycling caches would not free any space | Accepted |
+| D6 | Normal folder scan first, fast NTFS scan later | The fast method needs administrator rights and is much harder to get right | Accepted |
+| D7 | A simple journal file instead of a database | Enough for undo and history, and easy to inspect | Accepted |
+| D8 | Organize only within the same drive | A move between drives is a copy followed by a delete, which is harder to undo safely | Accepted |
+| D9 | No network requests | Privacy, and less to maintain. Users update by downloading a new version | Accepted |
 | D10 | License not chosen | The owner must choose before the repository is made public for reuse | Open |
+| D11 | Windows 11 style, with macOS-like simplicity | Familiar to users, and theme and accessibility support come built in | Accepted |
 
 ## Alternatives considered
 

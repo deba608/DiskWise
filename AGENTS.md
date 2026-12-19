@@ -13,7 +13,7 @@ DiskWise is a Windows 11 desktop app in C#, .NET 10 and WPF. It shows storage us
 | Any task | This file, plus the current milestone in `docs/ROADMAP.md` |
 | Anything that deletes, recycles or moves files | `docs/SAFETY.md` |
 | Scanning, disks, architecture | The matching section of `docs/TRD.md` |
-| A screen | The matching section of `docs/UI_SPEC.md` |
+| A screen | The matching section of `docs/UI_SPEC.md`, plus "Visual system" and "Wording" in `docs/UX_PLAN.md` |
 | A cleanup rule | `docs/CLEANUP_RULES.md` |
 | Tests | The matching section of `docs/TEST_PLAN.md` |
 

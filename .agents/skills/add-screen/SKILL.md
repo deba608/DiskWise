@@ -5,7 +5,7 @@ description: Build or change a DiskWise screen in WPF. Use for work on views, vi
 
 # Add or change a screen
 
-1. Read "Style", "Every screen needs", "Accessibility" and the screen's own section in `docs/UI_SPEC.md`.
+1. Read "Style", "Every screen needs", "Accessibility" and the screen's own section in `docs/UI_SPEC.md`. Then read "Visual system" and "Wording" in `docs/UX_PLAN.md`.
 2. Put state and commands in a view model. Keep code-behind for visual behaviour only.
 3. Get data through the interfaces in `DiskWise.Core`. Never call Windows functions from a screen.
 4. Run long work away from the interface thread, with progress and Cancel.

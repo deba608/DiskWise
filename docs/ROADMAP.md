@@ -4,7 +4,7 @@ Build one milestone at a time. A milestone is finished only when its "Done when"
 
 ## M0: Project setup
 
-**Read:** TRD (Platform, Structure)
+**Read:** TRD (Platform, Structure), UI and UX plan (Navigation, Visual system)
 
 - [ ] M0-1 Create the solution, three projects and two test projects
 - [ ] M0-2 Turn on nullable checks, and treat warnings as errors
