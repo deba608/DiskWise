@@ -3,6 +3,9 @@
     <TargetFramework>net10.0-windows</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="System.Management" Version="10.0.16" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\DiskWise.Core\DiskWise.Core.csproj" />
   </ItemGroup>
 </Project>

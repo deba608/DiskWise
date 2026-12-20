@@ -1,10 +1,14 @@
 using DiskWise.App.ViewModels;
+using DiskWise.Core.Disks;
 
 namespace DiskWise.App.Tests;
 
 public class ShellViewModelTests
 {
-    private readonly ShellViewModel _shell = new();
+    private readonly FakeDiskInfoProvider _disks = new(() => new DiskReport([], [], true));
+    private readonly ShellViewModel _shell;
+
+    public ShellViewModelTests() => _shell = new(new OverviewViewModel(_disks));
 
     [Fact]
     public void Opens_on_overview()
@@ -63,5 +67,16 @@ public class ShellViewModelTests
         _shell.SetWindowWidth(width);
 
         Assert.Equal(expected, _shell.IsCompact);
+    }
+
+    [Fact]
+    public void Refresh_reads_the_drives_again_only_on_overview()
+    {
+        _shell.RefreshCommand.Execute(null);
+        Assert.Equal(1, _disks.Reads);
+
+        _shell.SelectedMainPage = _shell.MainPages[2];
+        _shell.RefreshCommand.Execute(null);
+        Assert.Equal(1, _disks.Reads);
     }
 }
