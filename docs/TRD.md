@@ -57,11 +57,11 @@ Analysis and planning never change files. They return a plan. Only `IFileRemover
 
 1. List each directory with `GetFileInformationByHandleEx` and `FileIdExtdDirectoryInfo`. One call returns names, logical size, allocated size, attributes, reparse tag and file ID.
 2. If the file system does not support it, fall back to `FileSystemEnumerable`, which gives logical size only. Mark the result as approximate.
-3. Use a limited number of workers. Start with 4, then measure.
+3. Use 4 workers. 8 were about a quarter faster on an SSD, but 4 already meets the target and leaves more of the disk free for other work.
 4. Use allocated size for "space used". Show logical size as a detail.
-5. Count each file ID once per volume, so hard links are not counted twice.
+5. Count each file ID once per volume, so hard links are not counted twice. The space goes to the first name found, so it can move between folders from one scan to the next. The drive total does not change.
 6. Do not enter reparse points that redirect elsewhere, such as junctions and symbolic links. OneDrive folders are also reparse points but are **not** redirects, so they must still be scanned. Decide by checking the tag's name-surrogate bit.
-7. Detect online-only files by attributes (`OFFLINE`, `RECALL_ON_OPEN`, `RECALL_ON_DATA_ACCESS`). Never open them.
+7. Detect online-only files by attributes (`OFFLINE`, `RECALL_ON_OPEN`, `RECALL_ON_DATA_ACCESS`). Never open them. Do not enter online-only folders either, because listing one could start a download. Count both.
 8. Count folders that could not be read and continue.
 
 ### Memory
@@ -116,6 +116,19 @@ These are targets to measure against, not results.
 | Interface freeze while scanning | Never longer than 100 ms |
 | Scan of 500,000 files on an SSD | Under 60 seconds |
 | Memory during that scan | Under 400 MB |
+
+### Scanner measurements
+
+Measured on 20 December 2026 with a release build, on Windows 11 with an NVMe SSD and no administrator rights. Other PCs will differ.
+
+| Measure | Result |
+|---|---|
+| First full scan of the system drive, 1.54 million files | 53 seconds, about 29,000 files a second |
+| Highest memory during that scan | 179 MB |
+| Cancel, tried at 3 points | 11 ms or less |
+| User folders, 1.36 million files, already read once | 2 workers: 20.8 s. 4 workers: 14.2 s. 8 workers: 10.4 s |
+
+The window freeze target is measured in M3, when the scanner has a screen.
 
 ## Errors
 

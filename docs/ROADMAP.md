@@ -28,11 +28,11 @@ Build one milestone at a time. A milestone is finished only when its "Done when"
 
 **Read:** TRD (Scanning), Safety (S6, S7), Test plan (Scanner)
 
-- [ ] M2-1 List one folder with allocated size, file ID and reparse tag
-- [ ] M2-2 Scan a tree with limited workers, progress and cancel
-- [ ] M2-3 Handle hard links, links, online-only files and denied folders
-- [ ] M2-4 Keep folder totals, the biggest files and type totals
-- [ ] M2-5 Measure speed and memory against the targets
+- [x] M2-1 List one folder with allocated size, file ID and reparse tag
+- [x] M2-2 Scan a tree with limited workers, progress and cancel
+- [x] M2-3 Handle hard links, links, online-only files and denied folders
+- [x] M2-4 Keep folder totals, the biggest files and type totals
+- [x] M2-5 Measure speed and memory against the targets
 
 **Done when:** scanner tests pass and measurements are recorded.
 
