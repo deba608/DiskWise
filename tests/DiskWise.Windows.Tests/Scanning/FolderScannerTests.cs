@@ -198,6 +198,11 @@ public sealed class FolderScannerTests : IDisposable
         var scanner = new FolderScanner((path, _) =>
         {
             opened.Add(path);
+            if (opened.Count > 1)
+            {
+                return new FolderListing([], ListingStatus.Complete, IsApproximate: false);
+            }
+
             return new FolderListing(
                 [
                     new("cloud.bin", 5000, 0, FileAttributes.Normal | Recall, 0, 1),
