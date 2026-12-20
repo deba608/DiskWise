@@ -32,6 +32,26 @@ internal sealed class TestFolder : IDisposable
         Assert.Equal(0, process.ExitCode);
     }
 
-    // Deleting recursively removes a junction itself and does not enter it.
-    public void Dispose() => Directory.Delete($@"\\?\{Path}", recursive: true);
+    public void Dispose()
+    {
+        // Remove junctions first, on their own, so the recursive delete can never reach what they point to.
+        var options = new EnumerationOptions { AttributesToSkip = 0, RecurseSubdirectories = false };
+        var waiting = new Stack<DirectoryInfo>([new DirectoryInfo(Path)]);
+        while (waiting.TryPop(out var folder))
+        {
+            foreach (var child in folder.EnumerateDirectories("*", options))
+            {
+                if (child.LinkTarget is null)
+                {
+                    waiting.Push(child);
+                }
+                else
+                {
+                    Directory.Delete(child.FullName);
+                }
+            }
+        }
+
+        Directory.Delete($@"\\?\{Path}", recursive: true);
+    }
 }
