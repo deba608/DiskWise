@@ -17,10 +17,10 @@ Build one milestone at a time. A milestone is finished only when its "Done when"
 
 **Read:** PRD (Overview), TRD (Disks and partitions), UI specification (Overview)
 
-- [ ] M1-1 Check that partition data can be read without administrator rights. Record the result in Decisions
-- [ ] M1-2 Read disks, partitions and volumes, with the fallback
-- [ ] M1-3 Build the drive list and partition map
-- [ ] M1-4 Add explanations and low-space warnings
+- [x] M1-1 Check that partition data can be read without administrator rights. Record the result in Decisions
+- [x] M1-2 Read disks, partitions and volumes, with the fallback
+- [x] M1-3 Build the drive list and partition map
+- [x] M1-4 Add explanations and low-space warnings
 
 **Done when:** sizes match Windows Disk Management, and a missing value shows "not available".
 
@@ -44,6 +44,7 @@ Build one milestone at a time. A milestone is finished only when its "Done when"
 - [ ] M3-2 Biggest files, file types and apps
 - [ ] M3-3 Treemap linked to the list
 - [ ] M3-4 "Not accounted for" and unreadable folders
+- [ ] M3-5 Add "See what's using space" to each drive on Overview
 
 **Done when:** a full scan of C: can be explored without the window freezing.
 

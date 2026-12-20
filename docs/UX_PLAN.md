@@ -131,7 +131,7 @@ Use Segoe Fluent Icons, included with Windows 11. Icons support labels and do no
 | Component | Used on | Notes |
 |---|---|---|
 | Drive row | Overview | Name, bar, used, free, and a button to view space |
-| Partition map | Overview | Keyboard selectable, with a matching text list |
+| Partition map | Overview | Keyboard selectable. Each block shows its name and size as text |
 | Folder list | Space used | Sortable and virtualized |
 | Treemap | Space used | Always shown with the list |
 | Junk group | Clean | Tick box, size, explanation, risk, View files |

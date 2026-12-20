@@ -47,10 +47,11 @@ Analysis and planning never change files. They return a plan. Only `IFileRemover
 
 ## Disks and partitions
 
-- Read `MSFT_Disk`, `MSFT_Partition` and `MSFT_Volume` from the WMI namespace `root\Microsoft\Windows\Storage`.
-- Keep partitions in order of their offset on the disk, and show unallocated gaps larger than 1 MB.
-- If WMI is unavailable or denied, fall back to `DriveInfo` and say that partition details are missing.
-- **Check early:** confirm this works from a normal, non-administrator account (task M1-1).
+- Read `MSFT_Disk` and `MSFT_Partition` from the WMI namespace `root\Microsoft\Windows\Storage`.
+- Read drive names and sizes with `DriveInfo`, so they work even when WMI does not. Network drives are left out.
+- Keep partitions in order of their offset on the disk, and show unallocated gaps of 2 MB or more. Smaller gaps are only alignment.
+- If WMI is unavailable or denied, show the drives only and say that partition details are missing.
+- This works without elevation. See D13 in [Decisions](DECISIONS.md).
 
 ## Scanning
 

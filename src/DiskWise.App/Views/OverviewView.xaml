@@ -22,6 +22,23 @@
             <Setter Property="Padding" Value="16,12" />
         </Style>
 
+        <Style x:Key="UsageBar" TargetType="ProgressBar">
+            <Setter Property="Foreground" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+            <Setter Property="Height" Value="8" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid>
+                            <Border x:Name="PART_Track" CornerRadius="4" BorderThickness="1"
+                                    BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}" />
+                            <Border x:Name="PART_Indicator" CornerRadius="4" HorizontalAlignment="Left"
+                                    Background="{TemplateBinding Foreground}" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <DataTemplate x:Key="DriveTemplate">
             <Border Style="{StaticResource Card}" Margin="0,0,0,8">
                 <Grid>
@@ -35,11 +52,13 @@
                         <RowDefinition />
                     </Grid.RowDefinitions>
                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Grid.Column="1" Text="{Binding FreeText}" FontWeight="SemiBold" Margin="16,0,0,0" />
+                    <TextBlock Grid.Column="1" Text="{Binding FreeText}" FontWeight="SemiBold" Margin="16,0,0,0"
+                               HorizontalAlignment="Right" />
                     <ProgressBar x:Name="Bar" Grid.Row="1" Grid.ColumnSpan="2" Margin="0,8" Maximum="100"
+                                 Style="{StaticResource UsageBar}"
                                  Value="{Binding UsedPercent, Mode=OneTime}"
                                  AutomationProperties.Name="{Binding}" />
-                    <TextBlock Grid.Row="2" Text="{Binding UsedText}" Style="{StaticResource Secondary}" />
+                    <TextBlock Grid.Row="2" Text="{Binding UsedText}" />
                     <StackPanel x:Name="Warning" Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Margin="16,0,0,0">
                         <TextBlock x:Name="WarningIcon" Text="&#xE7BA;" VerticalAlignment="Center" Margin="0,0,8,0"
                                    FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
@@ -66,6 +85,7 @@
         </DataTemplate>
 
         <Style x:Key="PartitionBlock" TargetType="ListBoxItem">
+            <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
             <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
             <Setter Property="AutomationProperties.Name" Value="{Binding}" />
             <Setter Property="ToolTip" Value="{Binding}" />
@@ -107,13 +127,17 @@
         <DataTemplate x:Key="DiskTemplate">
             <StackPanel Margin="0,16,0,0">
                 <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitle}" />
-                <TextBlock Text="{Binding Detail}" Style="{StaticResource Secondary}" Margin="0,4,0,12" />
+                <TextBlock Text="{Binding Detail}" Margin="0,4,0,12" />
                 <ListBox ItemsSource="{Binding Partitions}" SelectedItem="{Binding Selected}"
                          ItemContainerStyle="{StaticResource PartitionBlock}"
                          Background="Transparent" BorderThickness="0" Padding="0"
-                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                         ScrollViewer.VerticalScrollBarVisibility="Disabled"
                          AutomationProperties.Name="{Binding Title}">
+                    <!-- No inner scroll viewer, because it would stop the mouse wheel from scrolling the page. -->
+                    <ListBox.Template>
+                        <ControlTemplate TargetType="ListBox">
+                            <ItemsPresenter />
+                        </ControlTemplate>
+                    </ListBox.Template>
                     <ListBox.ItemsPanel>
                         <ItemsPanelTemplate>
                             <controls:PartitionPanel />

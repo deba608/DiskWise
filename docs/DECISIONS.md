@@ -18,6 +18,8 @@ Status: **Proposed** can still change freely. **Accepted** has been approved by 
 | D10 | License not chosen | The owner must choose before the repository is made public for reuse | Open |
 | D11 | Windows 11 style, with macOS-like simplicity | Familiar to users, and theme and accessibility support come built in | Accepted |
 | D12 | A third test project, `DiskWise.App.Tests` | View models need tests, and neither of the other test projects may depend on the app | Accepted |
+| D13 | Read partitions through `MSFT_Disk` and `MSFT_Partition`, without administrator rights | Checked on Windows 11 in a process without elevation: every disk and partition was returned. The account was an administrator account, so a standard account still needs the release check | Accepted |
+| D14 | Use the `System.Management` package | It is Microsoft's own library for this Windows data | Accepted |
 
 ## Alternatives considered
 
