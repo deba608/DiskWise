@@ -14,6 +14,7 @@ internal static class NativeFile
 
     private const int BasicInfoClass = 0;
     private const int StandardInfoClass = 1;
+    private const int RenameInfoClass = 3;
     private const int DispositionInfoClass = 4;
     private const int AttributeTagInfoClass = 9;
     private const int IdInfoClass = 18;
@@ -21,6 +22,9 @@ internal static class NativeFile
     private const int AccessDenied = 5;
     private const int SharingViolation = 32;
     private const int LockViolation = 33;
+    private const int DifferentDevice = 17;
+    private const int FileExists = 80;
+    private const int AlreadyExists = 183;
 
     /// <summary>Opens a file or folder to read facts about it, not its contents.</summary>
     public static SafeFileHandle OpenForChecking(string plainPath) =>
@@ -37,6 +41,8 @@ internal static class NativeFile
         NativeMethods.FileNotFound or NativeMethods.PathNotFound => SkipReason.Missing,
         AccessDenied => SkipReason.AccessDenied,
         SharingViolation or LockViolation => SkipReason.InUse,
+        FileExists or AlreadyExists => SkipReason.DestinationExists,
+        DifferentDevice => SkipReason.DifferentDrive,
         _ => SkipReason.Failed,
     };
 
@@ -67,6 +73,22 @@ internal static class NativeFile
     {
         byte delete = 1;
         return SetFileInformationByHandle(file, DispositionInfoClass, ref delete, sizeof(byte)) ? null : LastProblem();
+    }
+
+    /// <summary>
+    /// Moves the opened file on the same drive. Fails if the new path is taken, even at the last moment.
+    /// Needs <see cref="DeleteAccess"/>. Returns the problem, or null.
+    /// </summary>
+    public static SkipReason? TryRename(SafeFileHandle file, string plainDestination)
+    {
+        // FILE_RENAME_INFO: a flag and a folder handle that both stay zero, then the length and the name.
+        const int LengthAt = 16;
+        const int NameAt = 20;
+        var name = MemoryMarshal.AsBytes(ExactPath.ForWindows(plainDestination).AsSpan());
+        var buffer = new byte[NameAt + name.Length + sizeof(char)];
+        BitConverter.TryWriteBytes(buffer.AsSpan(LengthAt), name.Length);
+        name.CopyTo(buffer.AsSpan(NameAt));
+        return SetFileInformationByHandle(file, RenameInfoClass, ref buffer[0], buffer.Length) ? null : LastProblem();
     }
 
     private static bool TryRead<T>(SafeFileHandle file, int informationClass, out T value)
