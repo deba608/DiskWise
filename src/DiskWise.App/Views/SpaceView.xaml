@@ -47,7 +47,7 @@
             <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
             <Setter Property="Template">
                 <Setter.Value>
-                    <!-- The scroll bar always has its place, so columns stay in line with their headings. -->
+                    <!-- The scroll bar lies over the rows, so columns stay in line with their headings. -->
                     <ControlTemplate TargetType="ListBox">
                         <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Visible"
                                       HorizontalScrollBarVisibility="Disabled">
@@ -229,7 +229,7 @@
                                 <ColumnDefinition Width="9*" />
                             </Grid.ColumnDefinitions>
                             <DockPanel>
-                                <Grid DockPanel.Dock="Top" Margin="4,0,26,4">
+                                <Grid DockPanel.Dock="Top" Margin="4,0,12,4">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
@@ -268,7 +268,7 @@
                         <TextBlock Text="The 500 biggest files found by the last scan." TextWrapping="Wrap"
                                    VerticalAlignment="Center" />
                     </DockPanel>
-                    <Grid DockPanel.Dock="Top" Margin="12,0,26,4">
+                    <Grid DockPanel.Dock="Top" Margin="12,0,12,4">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="2*" />
                             <ColumnDefinition Width="3*" />
@@ -287,7 +287,7 @@
                 <DockPanel Margin="0,8,0,0">
                     <TextBlock DockPanel.Dock="Top" Text="Space used by each type of file in the last scan."
                                TextWrapping="Wrap" Margin="4,4,0,12" />
-                    <Grid DockPanel.Dock="Top" Margin="12,0,26,4">
+                    <Grid DockPanel.Dock="Top" Margin="12,0,12,4">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="120" />
@@ -312,7 +312,7 @@
                         <TextBlock Text="Sizes are estimates reported by each app. Microsoft Store apps are not listed."
                                    TextWrapping="Wrap" VerticalAlignment="Center" />
                     </DockPanel>
-                    <Grid DockPanel.Dock="Top" Margin="12,0,26,4">
+                    <Grid DockPanel.Dock="Top" Margin="12,0,12,4">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="3*" />
                             <ColumnDefinition Width="2*" />
