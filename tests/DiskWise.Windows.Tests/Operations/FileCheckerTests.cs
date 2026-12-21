@@ -110,12 +110,12 @@ public sealed class FileCheckerTests : IDisposable
         var path = _folder.File("a long file name.txt", 10);
         var buffer = new char[1024];
         var length = NativeFile.GetShortPathName(path, buffer, buffer.Length);
-        var shortPath = new string(buffer, 0, length);
-        if (!shortPath.Contains('~'))
+        var shortPath = $@"{_folder.Path}\{Path.GetFileName(new string(buffer, 0, length))}";
+        if (!Path.GetFileName(shortPath).Contains('~'))
         {
             Skip.Test("This drive does not make short names.");
         }
 
-        Assert.Equal(SkipReason.UnsafePath, (await Check(shortPath, Path.GetDirectoryName(shortPath))).Problem);
+        Assert.Equal(SkipReason.UnsafePath, (await Check(shortPath)).Problem);
     }
 }
