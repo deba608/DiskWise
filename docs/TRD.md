@@ -128,7 +128,15 @@ Measured on 20 December 2026 with a release build, on Windows 11 with an NVMe SS
 | Cancel, tried at 3 points | 11 ms or less |
 | User folders, 1.36 million files, already read once | 2 workers: 20.8 s. 4 workers: 14.2 s. 8 workers: 10.4 s |
 
-The window freeze target is measured in M3, when the scanner has a screen.
+### Window measurements
+
+Measured on 21 December 2026 on the same PC, by asking the window to respond 50 times a second.
+
+| Measure | Result |
+|---|---|
+| Longest freeze while scanning 1.36 million files, three runs | 92, 137 and 273 ms. The target is 100 ms, so it is not always met |
+| Longest freeze while opening folders, sorting and changing tabs | 23 ms |
+| Highest memory of the whole app after a full scan of the system drive | 373 MB |
 
 ## Errors
 

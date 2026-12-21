@@ -14,12 +14,16 @@
         <KeyBinding Key="D2" Modifiers="Control" Command="{Binding OpenMainPageCommand}" CommandParameter="1" />
         <KeyBinding Key="D3" Modifiers="Control" Command="{Binding OpenMainPageCommand}" CommandParameter="2" />
         <KeyBinding Key="D4" Modifiers="Control" Command="{Binding OpenMainPageCommand}" CommandParameter="3" />
+        <KeyBinding Key="Escape" Command="{Binding CancelScanCommand}" />
         <KeyBinding Key="F5" Command="{Binding RefreshCommand}" />
     </Window.InputBindings>
 
     <Window.Resources>
         <DataTemplate DataType="{x:Type viewModels:OverviewViewModel}">
             <views:OverviewView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:SpaceViewModel}">
+            <views:SpaceView />
         </DataTemplate>
 
         <Style x:Key="NavigationItem" TargetType="ListBoxItem">
@@ -63,8 +67,24 @@
 
         <DataTemplate x:Key="NavigationContent">
             <StackPanel Orientation="Horizontal">
-                <TextBlock Width="40" Text="{Binding Icon}" TextAlignment="Center" VerticalAlignment="Center"
-                           FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" />
+                <Grid Width="40">
+                    <TextBlock Text="{Binding Icon}" TextAlignment="Center" VerticalAlignment="Center"
+                               FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" />
+                    <!-- Shows that a scan is still running while another page is open. -->
+                    <Ellipse Width="8" Height="8" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,4,0"
+                             Fill="{DynamicResource AccentFillColorDefaultBrush}">
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Content.IsScanning, FallbackValue=False}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+                </Grid>
                 <TextBlock Text="{Binding Name}" FontSize="14" VerticalAlignment="Center" Margin="4,0,0,0" />
             </StackPanel>
         </DataTemplate>

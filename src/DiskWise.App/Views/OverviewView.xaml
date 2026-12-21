@@ -50,6 +50,7 @@
                         <RowDefinition />
                         <RowDefinition />
                         <RowDefinition />
+                        <RowDefinition />
                     </Grid.RowDefinitions>
                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                     <TextBlock Grid.Column="1" Text="{Binding FreeText}" FontWeight="SemiBold" Margin="16,0,0,0"
@@ -65,6 +66,9 @@
                                    Foreground="{DynamicResource SystemFillColorCautionBrush}" />
                         <TextBlock Text="{Binding Warning}" />
                     </StackPanel>
+                    <Button x:Name="OpenSpace" Grid.Row="3" Content="See what's using space" Margin="0,8,0,0"
+                            Command="{Binding DataContext.OpenSpaceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            CommandParameter="{Binding}" />
                 </Grid>
             </Border>
             <DataTemplate.Triggers>
@@ -73,6 +77,7 @@
                 </DataTrigger>
                 <DataTrigger Binding="{Binding HasSizes}" Value="False">
                     <Setter TargetName="Bar" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="OpenSpace" Property="Visibility" Value="Collapsed" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Level}" Value="Low">
                     <Setter TargetName="Bar" Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" />

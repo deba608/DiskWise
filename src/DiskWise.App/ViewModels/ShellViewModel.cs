@@ -27,6 +27,7 @@ public sealed class ShellViewModel : ObservableObject
         _selectedMainPage = _currentPage;
         OpenMainPageCommand = new RelayCommand<string>(OpenMainPage);
         RefreshCommand = new RelayCommand(Refresh);
+        CancelScanCommand = space.CancelCommand;
         LoadCommand = new RelayCommand(() =>
         {
             overview.LoadCommand.Execute(null);
@@ -50,6 +51,8 @@ public sealed class ShellViewModel : ObservableObject
     public IRelayCommand<string> OpenMainPageCommand { get; }
 
     public IRelayCommand RefreshCommand { get; }
+
+    public System.Windows.Input.ICommand CancelScanCommand { get; }
 
     /// <summary>Reads what the pages need when the window opens.</summary>
     public IRelayCommand LoadCommand { get; }

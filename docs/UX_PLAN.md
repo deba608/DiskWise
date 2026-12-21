@@ -67,7 +67,7 @@ Do not scan automatically. Drive and partition sizes appear without a scan.
 - A fixed list on the left: **Overview**, **Space used**, **Clean**, **Organize**. **History** and **Settings** sit at the bottom.
 - The current page has an accent bar and a highlighted background.
 - Below 1,000 pixels wide, show icons only, with names as tooltips.
-- A scan continues if the user changes page. The list shows a small progress ring.
+- A scan continues if the user changes page. The list shows a small dot on the page's icon.
 - Cleaning or moving files blocks other file actions until it finishes.
 
 ## Visual system
