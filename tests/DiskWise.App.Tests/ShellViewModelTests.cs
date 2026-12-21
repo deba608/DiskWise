@@ -6,9 +6,10 @@ namespace DiskWise.App.Tests;
 public class ShellViewModelTests
 {
     private readonly FakeDiskInfoProvider _disks = new(() => new DiskReport([], [], true));
+    private readonly SpaceFakes _fakes = new();
     private readonly ShellViewModel _shell;
 
-    public ShellViewModelTests() => _shell = new(new OverviewViewModel(_disks));
+    public ShellViewModelTests() => _shell = new(new OverviewViewModel(_disks), _fakes.Create());
 
     [Fact]
     public void Opens_on_overview()
@@ -78,5 +79,30 @@ public class ShellViewModelTests
         _shell.SelectedMainPage = _shell.MainPages[2];
         _shell.RefreshCommand.Execute(null);
         Assert.Equal(1, _disks.Reads);
+    }
+
+    [Fact]
+    public async Task See_what_uses_space_opens_the_page_with_that_drive()
+    {
+        var space = (SpaceViewModel)_shell.MainPages[1].Content!;
+        await space.LoadCommand.ExecuteAsync(null);
+        var overview = (OverviewViewModel)_shell.MainPages[0].Content!;
+
+        overview.OpenSpaceCommand.Execute(new DriveRow(new("D:", "Data", 50, 49)));
+
+        Assert.Equal("Space used", _shell.CurrentPage.Name);
+        Assert.Equal("D:", space.SelectedTarget?.DriveName);
+        Assert.Empty(_fakes.Scanned);
+    }
+
+    [Fact]
+    public async Task Refresh_scans_on_space_used()
+    {
+        await ((SpaceViewModel)_shell.MainPages[1].Content!).LoadCommand.ExecuteAsync(null);
+        _shell.SelectedMainPage = _shell.MainPages[1];
+
+        _shell.RefreshCommand.Execute(null);
+
+        Assert.Single(_fakes.Scanned);
     }
 }

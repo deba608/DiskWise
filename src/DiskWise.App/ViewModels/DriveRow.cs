@@ -6,6 +6,9 @@ namespace DiskWise.App.ViewModels;
 /// <summary>One drive as shown in the list on Overview.</summary>
 public sealed class DriveRow(DriveSummary drive)
 {
+    /// <summary>The letter, such as "C:".</summary>
+    public string Name { get; } = drive.Name;
+
     public string Title { get; } = $"{drive.Label ?? "Local drive"} ({drive.Name})";
 
     public bool HasSizes { get; } = drive.UsedShare is not null;
