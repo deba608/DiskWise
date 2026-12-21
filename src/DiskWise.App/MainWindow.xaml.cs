@@ -1,7 +1,9 @@
 using System.Windows;
 using DiskWise.App.ViewModels;
+using DiskWise.App.Views;
 using DiskWise.Windows.Apps;
 using DiskWise.Windows.Disks;
+using DiskWise.Windows.Operations;
 using DiskWise.Windows.Scanning;
 using DiskWise.Windows.Shell;
 using Microsoft.Win32;
@@ -24,7 +26,13 @@ public partial class MainWindow : Window
         DataContext = _shell;
     }
 
-    private void OnLoaded(object sender, RoutedEventArgs e) => _shell.LoadCommand.Execute(null);
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        _shell.LoadCommand.Execute(null);
+
+        // Completes the journal if the app stopped during a move last time. It moves nothing.
+        _ = new FileMover().RecoverAsync(CancellationToken.None);
+    }
 
     private static ShellViewModel CreateShell()
     {
@@ -32,7 +40,15 @@ public partial class MainWindow : Window
         return new ShellViewModel(
             new OverviewViewModel(disks),
             new SpaceViewModel(
-                disks, new FolderScanner(), new FolderFileReader(), new InstalledAppProvider(), new ShellActions(), PickFolder));
+                disks,
+                new FolderScanner(),
+                new FolderFileReader(),
+                new InstalledAppProvider(),
+                new ShellActions(),
+                new FileChecker(),
+                new FileRemover(),
+                PickFolder,
+                Confirm));
     }
 
     private static string? PickFolder()
@@ -40,6 +56,9 @@ public partial class MainWindow : Window
         var dialog = new OpenFolderDialog { Title = "Choose a folder to scan" };
         return dialog.ShowDialog() == true ? dialog.FolderName : null;
     }
+
+    private static bool Confirm(Confirmation confirmation) =>
+        new ConfirmWindow(confirmation) { Owner = Application.Current.MainWindow }.ShowDialog() == true;
 
     private void OnSizeChanged(object sender, SizeChangedEventArgs e) =>
         _shell.SetWindowWidth(e.NewSize.Width);

@@ -201,9 +201,12 @@
                         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                             <Button Content="Up" Command="{Binding UpCommand}" Margin="0,0,8,0" VerticalAlignment="Top"
                                     AutomationProperties.Name="Up one folder" />
-                            <Button DockPanel.Dock="Right" Content="Show in File Explorer" Margin="8,0,0,0"
-                                    VerticalAlignment="Top" Command="{Binding ShowCommand}"
-                                    CommandParameter="{Binding SelectedRow.Path}" />
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                                <Button Content="Show in File Explorer" Margin="8,0,0,0" Command="{Binding ShowCommand}"
+                                        CommandParameter="{Binding SelectedRow.Path}" />
+                                <Button Content="Move to Recycle Bin" Margin="8,0,0,0" Command="{Binding RecycleCommand}"
+                                        CommandParameter="{Binding SelectedRow.FilePath}" />
+                            </StackPanel>
                             <ItemsControl ItemsSource="{Binding Breadcrumbs}" Focusable="False" VerticalAlignment="Center"
                                           AutomationProperties.Name="Open folder">
                                 <ItemsControl.ItemsPanel>
@@ -247,7 +250,12 @@
                                          ItemTemplate="{StaticResource FolderRow}"
                                          ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
                                          PreviewKeyDown="OnFolderKeyDown" MouseDoubleClick="OnFolderDoubleClick"
-                                         AutomationProperties.Name="Folders and files" />
+                                         AutomationProperties.Name="Folders and files">
+                                    <ListBox.InputBindings>
+                                        <KeyBinding Key="Delete" Command="{Binding RecycleCommand}"
+                                                    CommandParameter="{Binding SelectedRow.FilePath}" />
+                                    </ListBox.InputBindings>
+                                </ListBox>
                             </DockPanel>
                             <controls:Treemap Grid.Column="1" Margin="16,0,0,0" ClipToBounds="True"
                                               Data="{Binding Treemap}" SelectedRow="{Binding SelectedRow}"
@@ -262,9 +270,12 @@
             <TabItem Header="Biggest files">
                 <DockPanel Margin="0,8,0,0">
                     <DockPanel DockPanel.Dock="Top" Margin="4,0,0,8">
-                        <Button DockPanel.Dock="Right" Content="Show in File Explorer" Margin="8,0,0,0"
-                                Command="{Binding ShowCommand}"
-                                CommandParameter="{Binding SelectedItem.Path, ElementName=BigFileList}" />
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Content="Show in File Explorer" Margin="8,0,0,0" Command="{Binding ShowCommand}"
+                                    CommandParameter="{Binding SelectedItem.Path, ElementName=BigFileList}" />
+                            <Button Content="Move to Recycle Bin" Margin="8,0,0,0" Command="{Binding RecycleCommand}"
+                                    CommandParameter="{Binding SelectedItem.Path, ElementName=BigFileList}" />
+                        </StackPanel>
                         <TextBlock Text="The 500 biggest files found by the last scan." TextWrapping="Wrap"
                                    VerticalAlignment="Center" />
                     </DockPanel>
@@ -279,7 +290,12 @@
                         <TextBlock Grid.Column="2" Text="Size" Style="{StaticResource NumberCell}" />
                     </Grid>
                     <ListBox x:Name="BigFileList" Style="{StaticResource Rows}" ItemTemplate="{StaticResource BigFileRow}"
-                             ItemsSource="{Binding BiggestFiles}" AutomationProperties.Name="Biggest files" />
+                             ItemsSource="{Binding BiggestFiles}" AutomationProperties.Name="Biggest files">
+                        <ListBox.InputBindings>
+                            <KeyBinding Key="Delete" Command="{Binding RecycleCommand}"
+                                        CommandParameter="{Binding SelectedItem.Path, ElementName=BigFileList}" />
+                        </ListBox.InputBindings>
+                    </ListBox>
                 </DockPanel>
             </TabItem>
 

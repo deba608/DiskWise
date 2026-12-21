@@ -2,15 +2,28 @@ using System.IO;
 using DiskWise.App.ViewModels;
 using DiskWise.Core.Apps;
 using DiskWise.Core.Disks;
+using DiskWise.Core.Operations;
 using DiskWise.Core.Scanning;
 using DiskWise.Core.Shell;
 
 namespace DiskWise.App.Tests;
 
 /// <summary>A small made-up drive: C:\ with folders Big (60) and Small (10), and file root.bin (30).</summary>
-internal sealed class SpaceFakes : IFolderScanner, IFolderFiles, IInstalledAppProvider, IShellActions
+internal sealed class SpaceFakes : IFolderScanner, IFolderFiles, IInstalledAppProvider, IShellActions, IFileChecker, IFileRemover
 {
     public const long GB = 1024L * 1024 * 1024;
+
+    public static readonly FileIdentity Identity = new(1, 2, 30 * GB, 3);
+
+    public List<Confirmation> Questions { get; } = [];
+
+    public List<PlannedFile> Recycled { get; } = [];
+
+    public bool Confirms { get; set; } = true;
+
+    public SkipReason? CheckProblem { get; set; }
+
+    public SkipReason? RecycleProblem { get; set; }
 
     public long UnreadableFolders { get; set; }
 
@@ -30,7 +43,11 @@ internal sealed class SpaceFakes : IFolderScanner, IFolderFiles, IInstalledAppPr
     {
         var disks = new FakeDiskInfoProvider(() => new DiskReport(
             [new("C:", null, 200 * GB, 90 * GB), new("D:", "Data", 50 * GB, 49 * GB), new("F:", null, null, null)], [], true));
-        return new SpaceViewModel(disks, this, this, this, this, () => pickedFolder);
+        return new SpaceViewModel(disks, this, this, this, this, this, this, () => pickedFolder, question =>
+        {
+            Questions.Add(question);
+            return Confirms;
+        });
     }
 
     public async Task<ScanResult> ScanAsync(string path, IProgress<ScanProgress>? progress, CancellationToken cancellationToken)
@@ -69,4 +86,20 @@ internal sealed class SpaceFakes : IFolderScanner, IFolderFiles, IInstalledAppPr
     }
 
     public void OpenInstalledApps() => Shown.Add("apps");
+
+    public Task<IReadOnlyList<FileCheck>> CheckAsync(
+        IReadOnlyList<string> paths, CleanupFolder? folder, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<FileCheck>>(
+            [.. paths.Select(p => new FileCheck(p, CheckProblem is null ? new(p, Identity) : null, CheckProblem))]);
+
+    public Task<IReadOnlyList<FileOutcome>> RecycleAsync(
+        IReadOnlyList<PlannedFile> files, CleanupFolder? folder, CancellationToken cancellationToken)
+    {
+        Recycled.AddRange(files);
+        return Task.FromResult<IReadOnlyList<FileOutcome>>([.. files.Select(f => new FileOutcome(f.Path, RecycleProblem))]);
+    }
+
+    public Task<IReadOnlyList<FileOutcome>> DeletePermanentlyAsync(
+        IReadOnlyList<PlannedFile> files, CleanupFolder folder, CancellationToken cancellationToken) =>
+        throw new InvalidOperationException("This page never deletes for good.");
 }

@@ -4,6 +4,10 @@ using DiskWise.Core.Scanning;
 
 namespace DiskWise.App.ViewModels;
 
+/// <summary>A question the user must answer before a file is changed.</summary>
+/// <param name="Action">The label of the button that goes ahead. It says what happens.</param>
+public sealed record Confirmation(string Question, string Details, string Action);
+
 /// <summary>A drive or folder that can be scanned.</summary>
 public sealed record ScanTarget(string Label, string Path, string? DriveName)
 {
@@ -26,6 +30,9 @@ public sealed class SpaceRow(string name, string path, long size, double share, 
     public string Name => name;
 
     public string Path => path;
+
+    /// <summary>The path of a file, or null for a folder.</summary>
+    public string? FilePath => folder is null ? path : null;
 
     public long Size => size;
 
