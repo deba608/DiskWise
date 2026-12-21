@@ -40,11 +40,11 @@ Build one milestone at a time. A milestone is finished only when its "Done when"
 
 **Read:** PRD (What's using space), UI specification (same section)
 
-- [ ] M3-1 Folder list with navigation
-- [ ] M3-2 Biggest files, file types and apps
-- [ ] M3-3 Treemap linked to the list
-- [ ] M3-4 "Not accounted for" and unreadable folders
-- [ ] M3-5 Add "See what's using space" to each drive on Overview
+- [x] M3-1 Folder list with navigation
+- [x] M3-2 Biggest files, file types and apps
+- [x] M3-3 Treemap linked to the list
+- [x] M3-4 "Not accounted for" and unreadable folders
+- [x] M3-5 Add "See what's using space" to each drive on Overview
 
 **Done when:** a full scan of C: can be explored without the window freezing.
 
@@ -57,6 +57,7 @@ Build one milestone at a time. A milestone is finished only when its "Done when"
 - [ ] M4-3 Recycle, stopping when recycling is impossible
 - [ ] M4-4 Permanent delete through a checked handle
 - [ ] M4-5 Journal, move, undo and recovery after a crash
+- [ ] M4-6 Add "Move to Recycle Bin" to files on Space used (SP-8)
 
 **Done when:** every safety test passes. Nothing in M5 or M6 may start before this.
 

@@ -42,8 +42,8 @@ Select a partition to see what it is for.
 ## What's using space
 
 ```text
-[ C: v ]  [ Scan ]                    Scanned today at 14:05
-Scanned 171 GB.  Not accounted for: 12 GB  (?)
+[ C: v ]  [ Choose folder... ]  [ Scan ]
+Scanned 171.0 GB at 14:05. Not accounted for: 12.0 GB.
 
 [ Folders ] [ Biggest files ] [ File types ] [ Apps ]
 
@@ -55,6 +55,7 @@ C: > Users > Name
 ```
 
 - The list and treemap always show the same folder and selection.
+- The treemap shows the 60 biggest items. The rest share one tile named "Everything else".
 - File actions: "Show in File Explorer" and "Move to Recycle Bin". The second is unavailable in protected locations.
 - The Apps tab says sizes are estimates reported by each app. Its button opens the Windows "Installed apps" settings.
 - While scanning, show files counted, the current folder and "Cancel". Do not show a fake percentage.

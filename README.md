@@ -2,7 +2,7 @@
 
 A Windows desktop app that shows where your storage goes, cleans junk safely, and organizes your files.
 
-**Status:** early development. Overview shows your drives, disks and partitions. The other pages are empty.
+**Status:** early development. Overview shows your drives, disks and partitions. Space used shows your biggest folders, files, file types and apps. The other pages are empty.
 
 ## What it will do
 
