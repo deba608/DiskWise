@@ -56,7 +56,7 @@ C: > Users > Name
 
 - The list and treemap always show the same folder and selection.
 - The treemap shows the 60 biggest items. The rest share one tile named "Everything else".
-- File actions: "Show in File Explorer" and "Move to Recycle Bin". The second is unavailable in protected locations.
+- File actions: "Show in File Explorer" and "Move to Recycle Bin". The second works on one file at a time and asks first. For a file that must be left alone, such as one in a protected location, it explains why instead of asking.
 - The Apps tab says sizes are estimates reported by each app. Its button opens the Windows "Installed apps" settings.
 - While scanning, show files counted, the current folder and "Cancel". Do not show a fake percentage.
 

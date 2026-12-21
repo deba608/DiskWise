@@ -85,6 +85,7 @@ See [Safety](SAFETY.md) for the rules this must follow.
 ## Moving files and undo
 
 - Version 1 moves files only within the same volume.
+- Move by renaming through the checked handle, so the file that was checked is the one that moves.
 - Moves must fail if the destination exists. Never use an overwrite option.
 - The journal is an append-only JSON Lines file, one per run. Write and flush the planned move **before** moving. Write the result afterwards.
 - Undo goes in reverse order. It restores a file only if its identity, size and modified time still match and the original path is free. Otherwise it skips the file and explains why.
