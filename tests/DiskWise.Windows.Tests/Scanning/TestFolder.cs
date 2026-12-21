@@ -1,11 +1,12 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 
 namespace DiskWise.Windows.Tests.Scanning;
 
 /// <summary>A new temporary folder that is removed after the test.</summary>
 internal sealed class TestFolder : IDisposable
 {
-    public string Path { get; } = Directory.CreateTempSubdirectory("DiskWiseTest-").FullName;
+    public string Path { get; } = LongPath(Directory.CreateTempSubdirectory("DiskWiseTest-").FullName);
 
     /// <summary>Creates a file. The content is random, so compression cannot change its size on disk.</summary>
     public string File(string relativePath, int size = 65536)
@@ -17,6 +18,17 @@ internal sealed class TestFolder : IDisposable
         System.IO.File.WriteAllBytes(path, content);
         return path;
     }
+
+    // The temporary folder can be given in its short form, such as RUNNER~1, which safety checks refuse.
+    private static string LongPath(string path)
+    {
+        var buffer = new char[1024];
+        var length = GetLongPathName(path, buffer, buffer.Length);
+        return length > 0 && length < buffer.Length ? new string(buffer, 0, length) : path;
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, EntryPoint = "GetLongPathNameW")]
+    private static extern int GetLongPathName(string path, char[] buffer, int length);
 
     public static void Run(string program, params string[] arguments)
     {

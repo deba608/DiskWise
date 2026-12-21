@@ -7,5 +7,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\DiskWise.Core\DiskWise.Core.csproj" />
+    <InternalsVisibleTo Include="DiskWise.Windows.Tests" />
   </ItemGroup>
 </Project>
