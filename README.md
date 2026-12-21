@@ -1,32 +1,56 @@
 # DiskWise
 
-A Windows desktop app that shows where your storage goes, cleans junk safely, and organizes your files.
+[![Build and test](https://github.com/deba608/DiskWise/actions/workflows/build.yml/badge.svg)](https://github.com/deba608/DiskWise/actions/workflows/build.yml)
 
-**Status:** early development. Overview shows your drives, disks and partitions. Space used shows your biggest folders, files, file types and apps. The other pages are empty.
+DiskWise is a Windows 11 desktop app that shows where your storage goes, then helps you clean junk and organize files without putting the ones you need at risk. It runs entirely on your PC and makes no network requests.
 
-## What it will do
+> **Status:** early development. Overview and Space used are working; Clean and Organize are planned. See the [roadmap](docs/ROADMAP.md).
 
-| Screen | Purpose |
-|---|---|
-| Overview | Every disk, drive and partition, with used and free space |
-| What's using space | Biggest folders, files, file types and installed apps |
-| Clean | Temporary files, caches and other junk, reviewed before removal |
-| Organize | Sort Downloads or Desktop into folders, with preview and undo |
+## Features
 
-## Principles
+| Area | What it does | Status |
+|---|---|---|
+| Overview | Drives, physical disks and partitions with used and free space, plain-language explanations and low-space warnings | Available |
+| Space used | Scans a drive or folder; biggest folders and files, file types, installed apps and a linked treemap | Available |
+| Clean | Finds temporary files and caches, with review and confirmation before anything is removed | Planned |
+| Organize | Sorts Downloads, Desktop or a chosen folder into folders by type, with a preview and undo | Planned |
 
-1. Nothing changes until the user has seen it and agreed.
+## Safety first
+
+1. Nothing changes until you have seen it and agreed.
 2. Personal files go to the Recycle Bin, never straight to permanent deletion.
 3. The app says clearly when it could not read, move or delete something.
 4. Partitions are view-only.
 5. Everything stays on the PC. The app makes no network requests.
 
-## Documents
+The full rules are in [SAFETY.md](docs/SAFETY.md).
+
+## Requirements
+
+- Windows 11, 64-bit
+- [.NET 10 SDK](docs/PREREQUISITES.md) to build, run and test the app
+- Git to work with the repository
+
+DiskWise is designed to run without administrator rights. Visual Studio is not required; Visual Studio Code with the C# extension is optional. See [Prerequisites](docs/PREREQUISITES.md) for setup details.
+
+## Get started
+
+```powershell
+git clone https://github.com/deba608/DiskWise.git
+cd DiskWise
+dotnet build
+dotnet test
+dotnet run --project src/DiskWise.App
+```
+
+Run the commands from the project folder. The app window opens after the last command.
+
+## Documentation
 
 | Document | Answers |
 |---|---|
-| [PRD](docs/PRD.md) | What are we building, and for whom? |
-| [TRD](docs/TRD.md) | How will it be built? |
+| [Product requirements](docs/PRD.md) | What are we building, and for whom? |
+| [Technical requirements](docs/TRD.md) | How will it be built? |
 | [Safety](docs/SAFETY.md) | What must the app never do? |
 | [UI and UX plan](docs/UX_PLAN.md) | How does it look, feel and flow? |
 | [UI specification](docs/UI_SPEC.md) | What does each screen show? |
