@@ -14,6 +14,7 @@ internal static class NativeFile
 
     private const int BasicInfoClass = 0;
     private const int StandardInfoClass = 1;
+    private const int DispositionInfoClass = 4;
     private const int AttributeTagInfoClass = 9;
     private const int IdInfoClass = 18;
 
@@ -61,6 +62,13 @@ internal static class NativeFile
         return length > 0 && length < buffer.Length ? ExactPath.Parse(new string(buffer, 0, length)) : null;
     }
 
+    /// <summary>Marks the opened file for deletion. Needs <see cref="DeleteAccess"/>. Returns the problem, or null.</summary>
+    public static SkipReason? TryDelete(SafeFileHandle file)
+    {
+        byte delete = 1;
+        return SetFileInformationByHandle(file, DispositionInfoClass, ref delete, sizeof(byte)) ? null : LastProblem();
+    }
+
     private static bool TryRead<T>(SafeFileHandle file, int informationClass, out T value)
         where T : unmanaged
     {
@@ -68,6 +76,11 @@ internal static class NativeFile
         var bytes = MemoryMarshal.AsBytes(new Span<T>(ref value));
         return NativeMethods.GetFileInformationByHandleEx(file, informationClass, ref bytes[0], bytes.Length);
     }
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetFileInformationByHandle(
+        SafeFileHandle file, int informationClass, ref byte buffer, int bufferSize);
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, EntryPoint = "GetFinalPathNameByHandleW", SetLastError = true)]
     private static extern int GetFinalPathNameByHandle(SafeFileHandle file, char[] path, int length, uint flags);
