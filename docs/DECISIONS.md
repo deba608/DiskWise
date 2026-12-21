@@ -20,6 +20,7 @@ Status: **Proposed** can still change freely. **Accepted** has been approved by 
 | D12 | A third test project, `DiskWise.App.Tests` | View models need tests, and neither of the other test projects may depend on the app | Accepted |
 | D13 | Read partitions through `MSFT_Disk` and `MSFT_Partition`, without administrator rights | Checked on Windows 11 in a process without elevation: every disk and partition was returned. The account was an administrator account, so a standard account still needs the release check | Accepted |
 | D14 | Use the `System.Management` package | It is Microsoft's own library for this Windows data | Accepted |
+| D15 | Recycle through `ITransferSource.RecycleItem`, not `IFileOperation` | Tested on Windows 11 with a 4 TB sparse file: `IFileOperation` deleted it permanently after reporting that it would recycle it. `RecycleItem` returned an error and left it in place | Accepted |
 
 ## Alternatives considered
 
