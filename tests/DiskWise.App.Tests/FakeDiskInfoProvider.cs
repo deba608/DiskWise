@@ -11,4 +11,7 @@ internal sealed class FakeDiskInfoProvider(Func<DiskReport> read) : IDiskInfoPro
         Reads++;
         return Task.FromResult(read());
     }
+
+    public Task<IReadOnlyList<DriveSummary>> ReadDrivesAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(read().Drives);
 }

@@ -19,6 +19,9 @@ public sealed class WindowsDiskInfoProvider : IDiskInfoProvider
     public Task<DiskReport> ReadAsync(CancellationToken cancellationToken) =>
         Task.Run(() => Read(cancellationToken), cancellationToken);
 
+    public Task<IReadOnlyList<DriveSummary>> ReadDrivesAsync(CancellationToken cancellationToken) =>
+        Task.Run<IReadOnlyList<DriveSummary>>(ReadDrives, cancellationToken);
+
     private DiskReport Read(CancellationToken cancellationToken)
     {
         var drives = ReadDrives();
