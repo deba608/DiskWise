@@ -13,12 +13,12 @@ public sealed class ShellViewModel : ObservableObject
     private PageItem _currentPage;
     private bool _isCompact;
 
-    public ShellViewModel(OverviewViewModel overview)
+    public ShellViewModel(OverviewViewModel overview, SpaceViewModel space)
     {
         MainPages =
         [
             new("Overview", "Overview", "\uE80F", "DiskWise changes nothing until you approve it.", overview),
-            new("Space used", "What's using space", "\uEDA2", "Find your biggest folders, files and apps."),
+            new("Space used", "What's using space", "\uEDA2", "Find your biggest folders, files and apps.", space),
             new("Clean", "Clean", "\uEA99", "Review temporary files and caches before removing them."),
             new("Organize", "Organize", "\uE8B7", "Sort a folder by file type, with preview and undo."),
         ];
@@ -27,6 +27,16 @@ public sealed class ShellViewModel : ObservableObject
         _selectedMainPage = _currentPage;
         OpenMainPageCommand = new RelayCommand<string>(OpenMainPage);
         RefreshCommand = new RelayCommand(Refresh);
+        LoadCommand = new RelayCommand(() =>
+        {
+            overview.LoadCommand.Execute(null);
+            space.LoadCommand.Execute(null);
+        });
+        overview.SpaceRequested += drive =>
+        {
+            space.SelectDrive(drive);
+            SelectedMainPage = MainPages[1];
+        };
     }
 
     public IReadOnlyList<PageItem> MainPages { get; }
@@ -40,6 +50,9 @@ public sealed class ShellViewModel : ObservableObject
     public IRelayCommand<string> OpenMainPageCommand { get; }
 
     public IRelayCommand RefreshCommand { get; }
+
+    /// <summary>Reads what the pages need when the window opens.</summary>
+    public IRelayCommand LoadCommand { get; }
 
     public PageItem CurrentPage
     {
@@ -84,9 +97,14 @@ public sealed class ShellViewModel : ObservableObject
 
     private void Refresh()
     {
-        if (CurrentPage.Content is OverviewViewModel overview)
+        switch (CurrentPage.Content)
         {
-            overview.LoadCommand.Execute(null);
+            case OverviewViewModel overview:
+                overview.LoadCommand.Execute(null);
+                break;
+            case SpaceViewModel space when space.ScanCommand.CanExecute(null):
+                space.ScanCommand.Execute(null);
+                break;
         }
     }
 
