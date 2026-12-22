@@ -1,3 +1,5 @@
+<img src="docs/images/logo.png" width="88" alt="DiskWise logo">
+
 # DiskWise
 
 [![Build and test](https://github.com/deba608/DiskWise/actions/workflows/build.yml/badge.svg)](https://github.com/deba608/DiskWise/actions/workflows/build.yml)
