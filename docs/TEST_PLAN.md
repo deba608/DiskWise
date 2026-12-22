@@ -59,6 +59,8 @@ Check that a redirected Downloads folder is excluded from permanent cleanup. Onl
 
 Test each file type, uppercase extensions, files without an extension, hidden files, shortcuts, unfinished downloads, `desktop.ini`, and a second run on an already organized folder. The second run must propose no moves.
 
+Verify that Preview creates no folders, that existing and proposed names are both reserved, and that a linked destination is refused. Use isolated temporary folders for every move.
+
 ## Manual checks
 
 - Compare the Overview with Windows Disk Management.
