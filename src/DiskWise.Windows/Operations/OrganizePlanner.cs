@@ -1,3 +1,4 @@
+using System.Globalization;
 using DiskWise.Core.Operations;
 
 namespace DiskWise.Windows.Operations;
@@ -16,10 +17,10 @@ public sealed class OrganizePlanner : IOrganizePlanner
     public string Downloads => CleanupEnvironment.Downloads();
     public string Desktop => Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
 
-    public Task<OrganizationPlan> PreviewAsync(string folder, CancellationToken token) =>
-        Task.Run(() => Preview(folder, token), token);
+    public Task<OrganizationPlan> PreviewAsync(string folder, OrganizeBy by, CancellationToken token) =>
+        Task.Run(() => Preview(folder, by, token), token);
 
-    private OrganizationPlan Preview(string folder, CancellationToken token)
+    private OrganizationPlan Preview(string folder, OrganizeBy by, CancellationToken token)
     {
         if (ExactPath.Parse(folder) is not { } root)
         {
@@ -52,7 +53,7 @@ public sealed class OrganizePlanner : IOrganizePlanner
                 foreach (var entry in new DirectoryInfo(ExactPath.ForWindows(root)).EnumerateFileSystemInfos())
                 {
                     token.ThrowIfCancellationRequested();
-                    rows.Add(Plan(root, entry, reserved, token));
+                    rows.Add(Plan(root, entry, by, reserved, token));
                 }
             }
             catch (UnauthorizedAccessException)
@@ -68,7 +69,7 @@ public sealed class OrganizePlanner : IOrganizePlanner
         }
     }
 
-    private OrganizeRow Plan(string root, FileSystemInfo entry, HashSet<string> reserved, CancellationToken token)
+    private OrganizeRow Plan(string root, FileSystemInfo entry, OrganizeBy by, HashSet<string> reserved, CancellationToken token)
     {
         var name = entry.Name;
         if ((entry.Attributes & FileAttributes.ReparsePoint) != 0)
@@ -118,6 +119,16 @@ public sealed class OrganizePlanner : IOrganizePlanner
                 return new(name, null, "", problem);
             }
 
+            if (by == OrganizeBy.Month)
+            {
+                if (MonthFolder(file!.Identity.LastWriteTime) is not { } month)
+                {
+                    return new(name, null, "No usable date");
+                }
+
+                category = month;
+            }
+
             var parent = Path.Combine(root, category);
             using var directory = NativeFile.OpenForChecking(parent);
             if (directory.IsInvalid)
@@ -160,5 +171,17 @@ public sealed class OrganizePlanner : IOrganizePlanner
             reserved.Add(target);
             return new(name, new(new(source, file!.Identity), target), choice == name ? "" : "Name exists");
         }
+    }
+
+    // Copied or extracted files can carry an empty or damaged date, which would create a misleading folder.
+    private static string? MonthFolder(long lastWriteTime)
+    {
+        if (lastWriteTime <= 0 || lastWriteTime > DateTime.MaxValue.AddDays(-2).ToFileTimeUtc())
+        {
+            return null;
+        }
+
+        var modified = DateTime.FromFileTime(lastWriteTime);
+        return modified.Year < 1980 ? null : modified.ToString("yyyy-MM", CultureInfo.InvariantCulture);
     }
 }

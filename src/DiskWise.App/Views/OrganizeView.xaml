@@ -17,6 +17,11 @@
                         Style="{DynamicResource AccentButtonStyle}" />
             </StackPanel>
         </DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,12,0,0" IsEnabled="{Binding Idle}">
+            <TextBlock Text="Sort by" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <ComboBox MinWidth="160" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SortBy}"
+                      AutomationProperties.Name="Sort by" />
+        </StackPanel>
         <TextBlock DockPanel.Dock="Top" Text="{Binding Folder}" ToolTip="{Binding Folder}" TextTrimming="CharacterEllipsis"
                    Margin="0,16,0,4" FontWeight="SemiBold" />
         <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,0,0,12"

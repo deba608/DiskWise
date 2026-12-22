@@ -8,14 +8,32 @@ public sealed class OrganizeViewModelTests : IOrganizePlanner, IFileMover, IRunH
     public string Downloads => @"C:\Downloads";
     public string Desktop => @"C:\Desktop";
 
-    public Task<OrganizationPlan> PreviewAsync(string folder, CancellationToken token) =>
-        Task.FromResult(new OrganizationPlan([
+    public Task<OrganizationPlan> PreviewAsync(string folder, OrganizeBy by, CancellationToken token)
+    {
+        _by = by;
+        return Task.FromResult(new OrganizationPlan([
             new("report.pdf", new(new(folder + @"\report.pdf", SpaceFakes.Identity),
                 folder + @"\Documents\report (2).pdf"), "Name exists"),
             new("holiday.jpg", new(new(folder + @"\holiday.jpg", SpaceFakes.Identity),
                 folder + @"\Images\holiday.jpg"), ""),
             new("setup.part", null, "Unfinished download"),
         ]));
+    }
+
+    private OrganizeBy? _by;
+
+    [Fact]
+    public async Task Changing_the_sort_clears_the_preview_and_is_used_by_the_next_one()
+    {
+        var page = new OrganizeViewModel(this, () => null, this, _ => false);
+        await page.PreviewCommand.ExecuteAsync(null);
+        Assert.Equal(OrganizeBy.Type, _by);
+        page.SortBy = "Month modified";
+        Assert.Empty(page.Rows);
+        Assert.False(page.CanMove);
+        await page.PreviewCommand.ExecuteAsync(null);
+        Assert.Equal(OrganizeBy.Month, _by);
+    }
 
     [Fact]
     public async Task Allows_unticking_and_invalidates_preview_on_folder_change()

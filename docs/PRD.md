@@ -15,7 +15,7 @@ One simple app that answers "where did my space go?", then helps the user clean 
 
 ## Requirements
 
-Priority: **Must** is needed for version 1.0. **Later** is not.
+Priority: **Must** is needed for version 1.0. **1.1** is planned for the next version. **Later** is not planned yet.
 
 ### Overview
 
@@ -65,7 +65,8 @@ Priority: **Must** is needed for version 1.0. **Later** is not.
 | OR-4 | Never overwrite a file. Add a number when names clash | Must |
 | OR-5 | Undo a whole run, even after the app was closed | Must |
 | OR-6 | Leave folders, shortcuts, hidden files and unfinished downloads alone | Must |
-| OR-7 | Sort by date or custom rules | Later |
+| OR-7 | Sort files into folders by the month they were modified | 1.1 |
+| OR-8 | Sort by custom rules | Later |
 
 ### History
 

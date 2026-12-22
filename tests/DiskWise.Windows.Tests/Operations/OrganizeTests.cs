@@ -1,3 +1,4 @@
+using System.Globalization;
 using DiskWise.Core.Operations;
 using DiskWise.Windows.Operations;
 using DiskWise.Windows.Tests.Scanning;
@@ -10,8 +11,8 @@ public sealed class OrganizeTests : IDisposable
 
     public void Dispose() => _folder.Dispose();
 
-    private Task<OrganizationPlan> Preview() =>
-        new OrganizePlanner(new CleanupFolder(_folder.Path, false)).PreviewAsync(_folder.Path, default);
+    private Task<OrganizationPlan> Preview(OrganizeBy by = OrganizeBy.Type) =>
+        new OrganizePlanner(new CleanupFolder(_folder.Path, false)).PreviewAsync(_folder.Path, by, default);
 
     [Fact]
     public async Task Plans_only_supported_top_level_files_and_a_second_pass_moves_nothing()
@@ -85,11 +86,58 @@ public sealed class OrganizeTests : IDisposable
     }
 
     [Fact]
-    public async Task Refuses_a_linked_destination()
+    public async Task Sorts_by_month_modified_then_a_second_pass_moves_nothing_and_undo_restores()
     {
-        _folder.File("a.txt", 1);
+        var march = _folder.File("march.pdf", 10);
+        var clash = _folder.File("photo.jpg", 10);
+        File.SetLastWriteTime(march, new DateTime(2025, 3, 31, 23, 30, 0));
+        File.SetLastWriteTime(clash, new DateTime(2024, 12, 1, 0, 30, 0));
+        _folder.File(@"2024-12\photo.jpg", 20);
+        _folder.File("link.lnk", 10);
+        _folder.File("unknown.bin", 10);
+
+        var rows = (await Preview(OrganizeBy.Month)).Rows;
+        var moves = rows.Select(r => r.Move).OfType<PlannedMove>().ToArray();
+        Assert.Equal([@"2024-12\photo (2).jpg", @"2025-03\march.pdf"],
+            moves.Select(m => Path.GetRelativePath(_folder.Path, m.Destination)).Order());
+        Assert.False(Directory.Exists(Path.Combine(_folder.Path, "2025-03")));
+
+        var mover = new FileMover(Path.Combine(_folder.Path, "journal"), new(_folder.Path, false));
+        var run = await mover.MoveAsync(moves, default);
+        Assert.All(run.Outcomes, o => Assert.True(o.Succeeded));
+        Assert.All((await Preview(OrganizeBy.Month)).Rows, r => Assert.Null(r.Move));
+        Assert.All(await mover.UndoAsync(run.Id, default), o => Assert.True(o.Succeeded));
+        Assert.True(File.Exists(march));
+        Assert.Equal(20, new FileInfo(Path.Combine(_folder.Path, "2024-12", "photo.jpg")).Length);
+    }
+
+    [Fact]
+    public async Task Leaves_a_file_without_a_usable_date_and_uses_the_same_month_names_everywhere()
+    {
+        File.SetLastWriteTime(_folder.File("old.pdf", 10), new DateTime(1975, 1, 1));
+        File.SetLastWriteTime(_folder.File("new.pdf", 10), new DateTime(2025, 3, 5));
+        var culture = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo("th-TH");
+            var rows = (await Preview(OrganizeBy.Month)).Rows;
+            Assert.EndsWith(@"2025-03\new.pdf", rows.Single(r => r.Name == "new.pdf").Move!.Destination);
+            Assert.Equal("No usable date", rows.Single(r => r.Name == "old.pdf").Note);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = culture;
+        }
+    }
+
+    [Theory]
+    [InlineData(OrganizeBy.Type, "Documents")]
+    [InlineData(OrganizeBy.Month, "2025-03")]
+    public async Task Refuses_a_linked_destination(OrganizeBy by, string folder)
+    {
+        File.SetLastWriteTime(_folder.File("a.txt", 1), new DateTime(2025, 3, 5));
         _folder.File(@"real\b.txt", 1);
-        TestFolder.Run("cmd", "/c", "mklink", "/J", Path.Combine(_folder.Path, "Documents"), Path.Combine(_folder.Path, "real"));
-        Assert.All((await Preview()).Rows, r => Assert.Null(r.Move));
+        TestFolder.Run("cmd", "/c", "mklink", "/J", Path.Combine(_folder.Path, folder), Path.Combine(_folder.Path, "real"));
+        Assert.All((await Preview(by)).Rows, r => Assert.Null(r.Move));
     }
 }

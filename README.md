@@ -43,7 +43,7 @@ DiskWise is a local Windows 11 desktop app. Scans are read-only, every cleanup o
 | See every drive and partition, with used and free space | Overview |
 | Find the biggest folders, files, file types and apps | Space used |
 | Review temporary files and caches before removing them | Clean |
-| Sort Downloads or Desktop into folders by type | Organize |
+| Sort Downloads or Desktop into folders by type or month | Organize |
 | Undo a move or review past runs | History |
 
 ## Safety by design
@@ -117,7 +117,7 @@ Confirmation is always the safe default, and button text names the action — fo
 
 ## Organize a folder
 
-1. Open **Organize** with Ctrl+4. Choose Downloads, Desktop or another personal folder.
+1. Open **Organize** with Ctrl+4. Choose Downloads, Desktop or another personal folder. **Sort by** groups files by type or by the month they were last modified.
 2. Select **Preview**. Review the destination for each file and untick anything you want to keep in place. A numbered name avoids a clash.
 3. Select **Move files** and confirm. Cancel stops before the next file. The results show which moves succeeded and why others were skipped.
 4. Select **Undo** immediately or open **History** later and choose the run. Edited files stay where they are. If an original name is taken, free the name before retrying Undo.

@@ -4,9 +4,15 @@ public sealed record OrganizeRow(string Name, PlannedMove? Move, string Note, Sk
 
 public sealed record OrganizationPlan(IReadOnlyList<OrganizeRow> Rows, SkipReason? Problem = null);
 
+public enum OrganizeBy
+{
+    Type,
+    Month,
+}
+
 public interface IOrganizePlanner
 {
     string Downloads { get; }
     string Desktop { get; }
-    Task<OrganizationPlan> PreviewAsync(string folder, CancellationToken token);
+    Task<OrganizationPlan> PreviewAsync(string folder, OrganizeBy by, CancellationToken token);
 }

@@ -85,7 +85,7 @@ See [Safety](SAFETY.md) for the rules this must follow.
 
 ## Organize preview
 
-Resolve Downloads and Desktop from Windows. Hold the source folder and its ancestors while enumerating direct children. Check source identity, reject unsafe destinations and reserve each proposed name case-insensitively. The preview creates no folders. A name that becomes occupied after preview causes a skip.
+Resolve Downloads and Desktop from Windows. Hold the source folder and its ancestors while enumerating direct children. Check source identity, reject unsafe destinations and reserve each proposed name case-insensitively. The preview creates no folders. A name that becomes occupied after preview causes a skip. By-month folder names come from the modified time read through the checked handle, always in `yyyy-MM` form.
 
 ## Moving files and undo
 

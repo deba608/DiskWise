@@ -35,8 +35,15 @@ public sealed partial class MoveChoice : ObservableObject
 public sealed partial class OrganizeViewModel(IOrganizePlanner planner, Func<string?> pick,
     IFileMover mover, Func<Confirmation, bool> confirm) : ObservableObject
 {
+    private const string Month = "Month modified";
+
     [ObservableProperty]
     public partial string Folder { get; private set; } = planner.Downloads;
+
+    public IReadOnlyList<string> SortOptions { get; } = ["Type", Month];
+
+    [ObservableProperty]
+    public partial string SortBy { get; set; } = "Type";
 
     [ObservableProperty]
     public partial string Status { get; private set; } = "Preview the files in this folder. Subfolders stay in place.";
@@ -65,6 +72,14 @@ public sealed partial class OrganizeViewModel(IOrganizePlanner planner, Func<str
         OnPropertyChanged(nameof(Summary));
         MoveCommand.NotifyCanExecuteChanged();
         UndoCommand.NotifyCanExecuteChanged();
+    }
+
+    // A preview made with the other order must not be approved by mistake.
+    partial void OnSortByChanged(string value)
+    {
+        Rows = [];
+        Status = "Preview to review the proposed moves.";
+        Changed();
     }
 
     partial void OnIsScanningChanged(bool value) => Changed();
@@ -200,7 +215,7 @@ public sealed partial class OrganizeViewModel(IOrganizePlanner planner, Func<str
         Status = "Checking files and available names…";
         try
         {
-            var plan = await planner.PreviewAsync(Folder, token);
+            var plan = await planner.PreviewAsync(Folder, SortBy == Month ? OrganizeBy.Month : OrganizeBy.Type, token);
             token.ThrowIfCancellationRequested();
             Rows = plan.Rows.Select(r => new MoveChoice(r, Changed)).ToArray();
             Status = plan.Problem is { } problem ? SkipReasonText.Format(problem) + " Choose another folder."

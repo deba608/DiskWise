@@ -108,7 +108,11 @@ After moving: "42 files moved. [Undo]". The same Undo is available in History.
 | Archives | zip, rar, 7z, tar, gz |
 | Installers | exe, msi, msix, appx |
 
-Files of any other type stay where they are. Folders are created inside the folder being organized.
+Files of any other type stay where they are, whichever order is chosen.
+
+**Sort by** offers Type and Month modified. By month, the same supported files go into folders such as `2025-03`, using the local modified date. A file with no usable date, or one before 1980, stays where it is. Changing the order clears the preview.
+
+Folders are created inside the folder being organized.
 
 ## History
 

@@ -101,7 +101,7 @@ The owner removed M7-1 (accessibility check) and M7-3 (test on a PC without .NET
 
 **Read:** PRD (Overview, Organize), Safety (Organize and Undo), TRD (Disks and partitions, Organize preview)
 
-- [ ] M8-1 Organize by the month a file was modified (OR-7)
+- [x] M8-1 Organize by the month a file was modified (OR-7)
 - [ ] M8-2 Show drive health on Overview (OV-6)
 
 **Done when:** both work in the app, and by-month moves pass the same safety tests as by-type moves.
