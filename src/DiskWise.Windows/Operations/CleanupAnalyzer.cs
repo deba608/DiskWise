@@ -89,6 +89,14 @@ public sealed class CleanupAnalyzer : ICleanupAnalyzer
                     continue;
                 }
 
+                // Downloads can be redirected into a cache or Temp. Personal files always win.
+                if (rule.Action == "permanent" && (ExactPath.Parse(_downloads) is not { } downloads
+                    || PathBoundary.Contains(downloads, current.Path)))
+                {
+                    skipped++;
+                    continue;
+                }
+
                 using var held = Hold(current.Path);
                 if (held is null || PathRules.Check(current.Path + @"\entry", scope, _locations, out _) is not null
                     || ProtectedLocations.IsInRepository(current.Path + @"\entry"))
