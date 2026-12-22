@@ -53,6 +53,13 @@ public class OverviewViewModelTests
     }
 
     [Fact]
+    public async Task Disk_row_announces_the_disk_number_model_and_capacity()
+    {
+        var disk = Assert.Single((await Load(Report(new("D:", null, GB, GB)))).Disks);
+        Assert.Equal("Disk 0, Model X, 100.0 GB", disk.ToString());
+    }
+
+    [Fact]
     public async Task Selecting_a_partition_explains_it()
     {
         var disk = Assert.Single((await Load(Report(new("D:", null, GB, GB)))).Disks);
