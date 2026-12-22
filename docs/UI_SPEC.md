@@ -119,6 +119,8 @@ List local runs newest first with date, type and result. Show Undo for runs with
 - Excluded folders
 - Theme: system, light or dark
 - Open the log folder
+- About shows the app icon, version and Windows platform. High contrast takes priority over Light and Dark.
+- Settings and Clean share the same excluded folders. An edit clears the current Clean preview.
 
 ## Every screen needs
 

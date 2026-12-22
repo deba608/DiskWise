@@ -48,6 +48,9 @@ public sealed partial class CleanViewModel : ObservableObject
     private readonly IRunHistory? _history;
 
     [ObservableProperty]
+    public partial string ExclusionNotice { get; private set; } = "";
+
+    [ObservableProperty]
     public partial string Status { get; private set; } = "Check for files first. You can review each group before cleaning.";
 
     [ObservableProperty]
@@ -99,12 +102,13 @@ public sealed partial class CleanViewModel : ObservableObject
         {
             Excluded = _store.Load();
             _settingsReady = true;
+            ExclusionNotice = "";
         }
         catch (Exception)
         {
             _settingsReady = false;
             Reset();
-            Status = "Could not read excluded folders. Check your DiskWise settings and try again.";
+            Status = ExclusionNotice = "Could not read excluded folders. Check your DiskWise settings and try again.";
         }
     }
 
@@ -200,11 +204,11 @@ public sealed partial class CleanViewModel : ObservableObject
             _store.Save(folders);
             Excluded = folders;
             Reset();
-            Status = "Excluded folders saved. Check again to update the list.";
+            Status = ExclusionNotice = "Excluded folders saved. Check again to update the list.";
         }
         catch (Exception)
         {
-            Status = "Could not save excluded folders. Check the folder and try again.";
+            Status = ExclusionNotice = "Could not save excluded folders. Check the folder and try again.";
             Reset();
         }
     }

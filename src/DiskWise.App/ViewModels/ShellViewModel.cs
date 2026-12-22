@@ -14,12 +14,12 @@ public sealed class ShellViewModel : ObservableObject
     private bool _isCompact;
 
     public ShellViewModel(OverviewViewModel overview, SpaceViewModel space, CleanViewModel? clean = null,
-        OrganizeViewModel? organize = null, HistoryViewModel? history = null)
+        OrganizeViewModel? organize = null, HistoryViewModel? history = null, SettingsViewModel? settings = null)
     {
         FooterPages =
         [
             new("History", "History", "\uE81C", "See past cleaning and organizing.", history),
-            new("Settings", "Settings", "\uE713", "Choose excluded folders and the theme."),
+            new("Settings", "Settings", "\uE713", "Choose excluded folders and the theme.", settings),
         ];
 
         MainPages =

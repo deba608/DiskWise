@@ -90,7 +90,7 @@ Build one milestone at a time. A milestone is finished only when its "Done when"
 **Read:** Test plan (Release), TRD (Release)
 
 - [ ] M7-1 Accessibility check
-- [ ] M7-2 Settings, icon and app information
+- [x] M7-2 Settings, icon and app information
 - [ ] M7-3 Self-contained build, tested on a PC without .NET
 - [ ] M7-4 User guide in the README
 - [ ] M7-5 GitHub release
