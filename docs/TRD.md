@@ -49,6 +49,7 @@ Analysis and planning never change files. They return a plan. Only `IFileRemover
 ## Disks and partitions
 
 - Read `MSFT_Disk` and `MSFT_Partition` from the WMI namespace `root\Microsoft\Windows\Storage`.
+- Read `HealthStatus` from `MSFT_Disk` and show it as Windows reports it. DiskWise runs no health check. An unknown code or missing value shows "not available".
 - Read drive names and sizes with `DriveInfo`, so they work even when WMI does not. Network drives are left out.
 - Keep partitions in order of their offset on the disk, and show unallocated gaps of 2 MB or more. Smaller gaps are only alignment.
 - If WMI is unavailable or denied, show the drives only and say that partition details are missing.

@@ -40,7 +40,7 @@ DiskWise is a local Windows 11 desktop app. Scans are read-only, every cleanup o
 
 | Task | Where |
 |---|---|
-| See every drive and partition, with used and free space | Overview |
+| See every drive and partition, with used and free space and the health Windows reports | Overview |
 | Find the biggest folders, files, file types and apps | Space used |
 | Review temporary files and caches before removing them | Clean |
 | Sort Downloads or Desktop into folders by type or month | Organize |

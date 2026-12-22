@@ -13,7 +13,7 @@ public class OverviewViewModelTests
     private static DiskReport Report(DriveSummary drive, bool partitions = true) => new(
         [drive],
         partitions
-            ? [new(0, "Model X", 100 * GB, [new(0, GB, PartitionKind.Recovery, null), new(GB, 99 * GB, PartitionKind.Data, "D:")])]
+            ? [new(0, "Model X", 100 * GB, [new(0, GB, PartitionKind.Recovery, null), new(GB, 99 * GB, PartitionKind.Data, "D:")], DiskHealth.Healthy)]
             : [],
         partitions);
 
@@ -53,10 +53,10 @@ public class OverviewViewModelTests
     }
 
     [Fact]
-    public async Task Disk_row_announces_the_disk_number_model_and_capacity()
+    public async Task Disk_row_announces_the_disk_number_model_capacity_and_health()
     {
         var disk = Assert.Single((await Load(Report(new("D:", null, GB, GB)))).Disks);
-        Assert.Equal("Disk 0, Model X, 100.0 GB", disk.ToString());
+        Assert.Equal("Disk 0, Model X, 100.0 GB. Health: Windows reports no problems.", disk.ToString());
     }
 
     [Fact]

@@ -133,7 +133,8 @@
         <DataTemplate x:Key="DiskTemplate">
             <StackPanel Margin="0,16,0,0">
                 <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitle}" />
-                <TextBlock Text="{Binding Detail}" Margin="0,4,0,12" />
+                <TextBlock Text="{Binding Detail}" Margin="0,4,0,0" />
+                <TextBlock Text="{Binding Health}" Margin="0,4,0,12" TextWrapping="Wrap" />
                 <ListBox ItemsSource="{Binding Partitions}" SelectedItem="{Binding Selected}"
                          ItemContainerStyle="{StaticResource PartitionBlock}"
                          Background="Transparent" BorderThickness="0" Padding="0"

@@ -14,7 +14,9 @@ public sealed class DiskMap(DiskInfo disk) : ObservableObject
     public string Detail { get; } =
         $"{disk.Model ?? "Model not available"}, {(disk.Size is null ? "size not available" : SizeText.Format(disk.Size))}";
 
-    public override string ToString() => $"{Title}, {Detail}";
+    public string Health { get; } = DiskHealthText.Explain(disk.Health);
+
+    public override string ToString() => $"{Title}, {Detail}. {Health}";
 
     public IReadOnlyList<PartitionItem> Partitions { get; } = [.. disk.Partitions.Select(p => new PartitionItem(p))];
 

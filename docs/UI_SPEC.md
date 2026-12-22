@@ -30,6 +30,7 @@ Drives
   D:  Data         31 GB used of  50 GB    [##########------]   19 GB free
 
 Disk 0
+  Health: Windows reports no problems.
   [System][Reserved][ D: ][        C:        ][Recovery][   E:   ]
 
 Select a partition to see what it is for.

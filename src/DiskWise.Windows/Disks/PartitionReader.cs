@@ -30,8 +30,9 @@ internal static class PartitionReader
             .ToLookup(p => p.Disk, p => p.Info);
 
         return Query(
-            "SELECT Number, FriendlyName, Size FROM MSFT_Disk",
-            row => (Number: Number(row, "Number"), Model: row["FriendlyName"] as string, Size: Number(row, "Size")),
+            "SELECT Number, FriendlyName, Size, HealthStatus FROM MSFT_Disk",
+            row => (Number: Number(row, "Number"), Model: row["FriendlyName"] as string, Size: Number(row, "Size"),
+                Health: DiskHealthText.From(Number(row, "HealthStatus"))),
             cancellationToken)
             .Where(d => d.Number is not null)
             .OrderBy(d => d.Number)
@@ -39,7 +40,8 @@ internal static class PartitionReader
                 (int)d.Number!.Value,
                 string.IsNullOrWhiteSpace(d.Model) ? null : d.Model.Trim(),
                 d.Size,
-                PartitionLayout.Arrange(d.Size, partitions[d.Number])))
+                PartitionLayout.Arrange(d.Size, partitions[d.Number]),
+                d.Health))
             .ToList();
     }
 

@@ -26,7 +26,7 @@ Priority: **Must** is needed for version 1.0. **1.1** is planned for the next ve
 | OV-3 | Explain each special partition in one plain sentence | Must |
 | OV-4 | Warn when a drive has less than 15% free, more strongly below 5% | Must |
 | OV-5 | Say "not available" when Windows does not report a value | Must |
-| OV-6 | Show drive health | Later |
+| OV-6 | Show the drive health that Windows reports | 1.1 |
 
 ### What's using space
 
