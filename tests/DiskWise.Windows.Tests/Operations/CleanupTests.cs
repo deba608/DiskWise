@@ -58,6 +58,19 @@ public sealed class CleanupTests : IDisposable
     }
 
     [Fact]
+    public async Task Redirected_downloads_never_become_permanent_temp_files()
+    {
+        var path = _folder.File(@"Temp\Downloads\private.txt", 10);
+        var old = DateTime.UtcNow.AddDays(-10);
+        File.SetCreationTimeUtc(path, old);
+        File.SetLastWriteTimeUtc(path, old);
+        var analyzer = new CleanupAnalyzer(_folder.Path, Path.Combine(_folder.Path, "Temp", "Downloads"),
+            _folder.Path, _ => false, () => null);
+        var groups = await analyzer.AnalyzeAsync([], new Progress<string>(), default);
+        Assert.Empty(groups.Single(g => g.Rule.Id == "user-temp").Items);
+    }
+
+    [Fact]
     public async Task Bin_size_comes_only_from_Windows()
     {
         Assert.Equal(0, (await Scan()).Single(g => g.Rule.Id == "recycle-bin").Count);
