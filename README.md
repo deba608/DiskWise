@@ -130,6 +130,12 @@ Only files directly in the chosen folder are considered. See the [supported type
 - If a file is in use, close the application using it and check again. DiskWise skips protected locations, links and online-only files.
 - To update, close DiskWise and extract the new ZIP into a fresh folder. To uninstall, close DiskWise and remove the extracted app folder. Settings and history remain in `%LOCALAPPDATA%\DiskWise`. Keep the journal if you still need Undo. It contains local paths.
 
+### Report a problem
+
+Search [GitHub Issues](https://github.com/deba608/DiskWise/issues) for an existing report. If you open a new issue, include the DiskWise version, Windows build, steps to reproduce, expected result and what happened. Use sample files in a temporary folder when reproducing cleanup or move problems.
+
+Issues are public. Remove personal paths, drive labels and file names from screenshots and error messages. Keep scan results, logs and the Undo journal private.
+
 ## Keyboard shortcuts
 
 | Keys | Action |
