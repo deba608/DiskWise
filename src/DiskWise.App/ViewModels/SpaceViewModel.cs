@@ -247,7 +247,14 @@ public sealed partial class SpaceViewModel : ObservableObject
         : "That item is no longer there. Scan again to update the list.";
 
     /// <summary>Checks one file, asks the user, and moves it to the Recycle Bin.</summary>
-    [RelayCommand(CanExecute = nameof(CanShow))]
+    /// <summary>Explains why the Recycle Bin button is off, or null when it is available.</summary>
+    public string? RecycleUnavailableText => _remover.IsRecyclingAvailable
+        ? null
+        : "Not available yet. DiskWise cannot yet make sure that only the file you chose goes to the Recycle Bin.";
+
+    private bool CanRecycle(string? path) => path is not null && _remover.IsRecyclingAvailable;
+
+    [RelayCommand(CanExecute = nameof(CanRecycle))]
     private async Task RecycleAsync(string? path)
     {
         var name = Path.GetFileName(path!);

@@ -25,6 +25,8 @@ internal sealed class SpaceFakes : IFolderScanner, IFolderFiles, IInstalledAppPr
 
     public SkipReason? RecycleProblem { get; set; }
 
+    public bool IsRecyclingAvailable { get; set; } = true;
+
     public long UnreadableFolders { get; set; }
 
     public Func<CancellationToken, Task>? DuringScan { get; set; }

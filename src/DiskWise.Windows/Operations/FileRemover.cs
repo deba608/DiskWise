@@ -9,10 +9,34 @@ public sealed class FileRemover : IFileRemover
     private const int LongestShellPath = 259;
 
     private readonly ProtectedLocations _locations = ProtectedLocations.FromWindows();
+    private readonly Action<string>? _afterLastCheck;
+
+    public FileRemover()
+    {
+    }
+
+    /// <param name="afterLastCheck">
+    /// Called with the path once the last identity check has passed, just before Windows would act.
+    /// Tests use it to change the file at that exact moment.
+    /// </param>
+    internal FileRemover(Action<string> afterLastCheck) => _afterLastCheck = afterLastCheck;
+
+    /// <summary>
+    /// Off, because Windows recycles a path, not the file that was checked. Another program can put a different file
+    /// at that path after the last check, and Windows then recycles that one instead. See M4-7 in docs/ROADMAP.md.
+    /// The test A_file_swapped_in_after_the_last_check_is_never_recycled must pass before this is turned on.
+    /// </summary>
+    public bool IsRecyclingAvailable => false;
 
     public Task<IReadOnlyList<FileOutcome>> RecycleAsync(
         IReadOnlyList<PlannedFile> files, CleanupFolder? folder, CancellationToken cancellationToken)
     {
+        if (!IsRecyclingAvailable)
+        {
+            return Task.FromResult<IReadOnlyList<FileOutcome>>(
+                [.. files.Select(f => new FileOutcome(f.Path, SkipReason.RecyclingUnavailable))]);
+        }
+
         var finished = new TaskCompletionSource<IReadOnlyList<FileOutcome>>(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
         {
@@ -118,7 +142,16 @@ public sealed class FileRemover : IFileRemover
                 }
             }
 
-            ShellRecycling.TryRecycle(path, chosen => IsStillPlanned(chosen, path, planned.Identity));
+            ShellRecycling.TryRecycle(path, chosen =>
+            {
+                var isPlanned = IsStillPlanned(chosen, path, planned.Identity);
+                if (isPlanned)
+                {
+                    _afterLastCheck?.Invoke(path);
+                }
+
+                return isPlanned;
+            });
 
             // The open handle follows the file, so it shows where this exact file ended up.
             var real = NativeFile.ReadRealPath(file.Handle);

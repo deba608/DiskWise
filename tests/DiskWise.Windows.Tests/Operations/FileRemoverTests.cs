@@ -26,6 +26,48 @@ public sealed class FileRemoverTests : IDisposable
         (await _remover.RecycleAsync([file], RecycleOnly, default)).Single().Problem;
 
     [Fact]
+    public async Task Recycling_is_turned_off_and_changes_nothing()
+    {
+        var path = _folder.File("a.txt", 10);
+        var outcome = (await _remover.RecycleAsync([await Plan(path)], RecycleOnly, default)).Single();
+
+        Assert.False(_remover.IsRecyclingAvailable);
+        Assert.Equal(SkipReason.RecyclingUnavailable, outcome.Problem);
+        Assert.True(File.Exists(path));
+    }
+
+    // Must keep passing when recycling is turned on again.
+    [Fact]
+    public async Task A_file_swapped_in_after_the_last_check_is_never_recycled()
+    {
+        // Another program renames the checked file away and puts a different one in its place,
+        // after the last identity check and before Windows acts on the path.
+        var path = _folder.File("a.txt", 10);
+        var replacement = _folder.File("replacement.txt", 20);
+        var moved = $@"{_folder.Path}\moved.txt";
+        var plan = await Plan(path);
+        using var trackedReplacement = NativeFile.OpenForChecking(replacement[4..]);
+        var swapper = new FileRemover(_ =>
+        {
+            File.Move(path, moved);
+            File.Move(replacement, path);
+        });
+
+        var outcome = (await swapper.RecycleAsync([plan], RecycleOnly, default)).Single();
+
+        try
+        {
+            Assert.False(outcome.Succeeded);
+            Assert.DoesNotContain(
+                @"\$Recycle.Bin\", NativeFile.ReadRealPath(trackedReplacement), StringComparison.OrdinalIgnoreCase);
+        }
+        finally
+        {
+            RemoveOwnFileFromBin(trackedReplacement);
+        }
+    }
+
+    [Fact]
     public async Task Permanent_delete_removes_only_the_planned_file()
     {
         var chosen = _folder.File("a.", 10);
@@ -49,7 +91,7 @@ public sealed class FileRemoverTests : IDisposable
 
     [Theory]
     [InlineData(true)]
-    [InlineData(false)]
+    [InlineData(false, Skip = "Recycling is turned off until the race in M4-7 is fixed.")]
     public async Task An_edited_file_is_left_alone(bool permanent)
     {
         var path = _folder.File("a.txt", 10);
@@ -62,7 +104,7 @@ public sealed class FileRemoverTests : IDisposable
 
     [Theory]
     [InlineData(true)]
-    [InlineData(false)]
+    [InlineData(false, Skip = "Recycling is turned off until the race in M4-7 is fixed.")]
     public async Task A_different_file_with_the_same_name_is_left_alone(bool permanent)
     {
         var path = _folder.File("a.txt", 10);
@@ -78,7 +120,7 @@ public sealed class FileRemoverTests : IDisposable
 
     [Theory]
     [InlineData(true)]
-    [InlineData(false)]
+    [InlineData(false, Skip = "Recycling is turned off until the race in M4-7 is fixed.")]
     public async Task A_folder_replaced_by_a_junction_is_refused(bool permanent)
     {
         var path = _folder.File(@"sub\a.txt", 10);
@@ -92,7 +134,7 @@ public sealed class FileRemoverTests : IDisposable
 
     [Theory]
     [InlineData(true)]
-    [InlineData(false)]
+    [InlineData(false, Skip = "Recycling is turned off until the race in M4-7 is fixed.")]
     public async Task A_file_in_use_is_left_alone(bool permanent)
     {
         var path = _folder.File("a.txt", 10);
@@ -120,7 +162,7 @@ public sealed class FileRemoverTests : IDisposable
 
     [Theory]
     [InlineData(true)]
-    [InlineData(false)]
+    [InlineData(false, Skip = "Recycling is turned off until the race in M4-7 is fixed.")]
     public async Task A_missing_file_is_not_reported_as_removed(bool permanent)
     {
         var path = _folder.File("a.txt", 10);
@@ -143,7 +185,7 @@ public sealed class FileRemoverTests : IDisposable
 
     [Theory]
     [InlineData(true)]
-    [InlineData(false)]
+    [InlineData(false, Skip = "Recycling is turned off until the race in M4-7 is fixed.")]
     public async Task A_protected_file_is_refused_even_when_planned(bool permanent)
     {
         var path = _folder.File(@"repo\a.txt", 10);
@@ -163,11 +205,10 @@ public sealed class FileRemoverTests : IDisposable
         cancel.Cancel();
 
         Assert.Empty(await _remover.DeletePermanentlyAsync([plan], Permanent, cancel.Token));
-        Assert.Empty(await _remover.RecycleAsync([plan], RecycleOnly, cancel.Token));
         Assert.True(File.Exists(path));
     }
 
-    [Fact]
+    [Fact(Skip = "Recycling is turned off until the race in M4-7 is fixed.")]
     public async Task Recycling_puts_the_file_in_the_recycle_bin()
     {
         var path = _folder.File("a.txt", 10);
@@ -196,7 +237,7 @@ public sealed class FileRemoverTests : IDisposable
         }
     }
 
-    [Fact]
+    [Fact(Skip = "Recycling is turned off until the race in M4-7 is fixed.")]
     public async Task Recycling_a_web_page_leaves_its_folder_alone()
     {
         // File Explorer normally treats "page.html" and "page_files" as one item.
@@ -211,7 +252,7 @@ public sealed class FileRemoverTests : IDisposable
         Assert.True(File.Exists(picture));
     }
 
-    [Fact]
+    [Fact(Skip = "Recycling is turned off until the race in M4-7 is fixed.")]
     public async Task A_file_too_big_for_the_bin_stays_where_it_is()
     {
         // A sparse file reports 4 TB but uses no space, so it can never fit in the bin.
@@ -226,7 +267,7 @@ public sealed class FileRemoverTests : IDisposable
         Assert.True(File.Exists(path));
     }
 
-    [Fact]
+    [Fact(Skip = "Recycling is turned off until the race in M4-7 is fixed.")]
     public async Task A_name_the_recycle_bin_cannot_keep_exactly_is_refused()
     {
         var chosen = _folder.File("a.", 10);
@@ -237,7 +278,7 @@ public sealed class FileRemoverTests : IDisposable
         Assert.True(File.Exists(neighbour));
     }
 
-    [Fact]
+    [Fact(Skip = "Recycling is turned off until the race in M4-7 is fixed.")]
     public async Task A_very_long_path_is_refused_by_recycling_but_can_be_deleted()
     {
         var path = _folder.File($@"{new string('a', 200)}\{new string('b', 200)}.txt", 10);

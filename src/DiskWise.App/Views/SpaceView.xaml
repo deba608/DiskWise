@@ -205,6 +205,8 @@
                                 <Button Content="Show in File Explorer" Margin="8,0,0,0" Command="{Binding ShowCommand}"
                                         CommandParameter="{Binding SelectedRow.Path}" />
                                 <Button Content="Move to Recycle Bin" Margin="8,0,0,0" Command="{Binding RecycleCommand}"
+                                    ToolTip="{Binding RecycleUnavailableText}" ToolTipService.ShowOnDisabled="True"
+                                    AutomationProperties.HelpText="{Binding RecycleUnavailableText}"
                                         CommandParameter="{Binding SelectedRow.FilePath}" />
                             </StackPanel>
                             <ItemsControl ItemsSource="{Binding Breadcrumbs}" Focusable="False" VerticalAlignment="Center"
@@ -274,6 +276,8 @@
                             <Button Content="Show in File Explorer" Margin="8,0,0,0" Command="{Binding ShowCommand}"
                                     CommandParameter="{Binding SelectedItem.Path, ElementName=BigFileList}" />
                             <Button Content="Move to Recycle Bin" Margin="8,0,0,0" Command="{Binding RecycleCommand}"
+                                    ToolTip="{Binding RecycleUnavailableText}" ToolTipService.ShowOnDisabled="True"
+                                    AutomationProperties.HelpText="{Binding RecycleUnavailableText}"
                                     CommandParameter="{Binding SelectedItem.Path, ElementName=BigFileList}" />
                         </StackPanel>
                         <TextBlock Text="The 500 biggest files found by the last scan." TextWrapping="Wrap"
