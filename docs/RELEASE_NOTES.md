@@ -4,6 +4,8 @@ DiskWise is a portable storage viewer, cleaner and file organizer for Windows 11
 
 **This build is unsigned.** Windows may show an unknown publisher warning. Compare the ZIP's SHA-256 hash with the matching checksum file before running it.
 
+The [1.0.0 release](https://github.com/deba608/DiskWise/releases/tag/v1.0.0) includes `DiskWise-1.0.0-win-x64.zip` with SHA-256 `9bc018c647980957426fcb0009256877746902bccda7f030be07babf2dbac3e8`. See the [verification results and open checks](TEST_PLAN.md#release-checklist) for test coverage.
+
 ## Included
 
 - Inspect drives and partitions, scan folders, and explore large files and file types.

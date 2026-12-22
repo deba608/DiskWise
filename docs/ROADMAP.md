@@ -97,7 +97,7 @@ Build one milestone at a time. A milestone is finished only when its "Done when"
 
 **Done when:** the release checklist in the test plan is complete.
 
-The 1.0.0 ZIP passed a local launch check using its bundled runtime. See [release verification](TEST_PLAN.md#release-checklist) for remaining environment and accessibility checks. The GitHub release is published; the checklist is not yet complete.
+The 1.0.0 ZIP passed local checksum, bundled runtime and six-screen navigation checks. The [release checklist](TEST_PLAN.md#release-checklist) tracks remaining accessibility, network and [clean PC checks](TEST_PLAN.md#repeat-on-a-clean-pc).
 
 ## Later
 

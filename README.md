@@ -18,7 +18,7 @@
 
 DiskWise is a local Windows 11 desktop app. Scans are read-only, every cleanup or move asks first, and the app makes no network requests.
 
-> **Status:** Version 1.0.0 is in release testing. See the [release notes](docs/RELEASE_NOTES.md) and [remaining checks](docs/TEST_PLAN.md#release-checklist).
+> [Version 1.0.0](https://github.com/deba608/DiskWise/releases/tag/v1.0.0) is available for Windows 11 x64. See the [release notes](docs/RELEASE_NOTES.md) and [remaining checks](docs/TEST_PLAN.md#release-checklist).
 
 ## Contents
 
@@ -86,7 +86,7 @@ Confirmation is always the safe default, and button text names the action — fo
 
 ## Install and run
 
-1. On **Windows 11 x64**, download the ZIP and matching `.sha256` file from [GitHub Releases](https://github.com/deba608/DiskWise/releases) when available. The source archives do not contain the app.
+1. On **Windows 11 x64**, download [DiskWise-1.0.0-win-x64.zip](https://github.com/deba608/DiskWise/releases/download/v1.0.0/DiskWise-1.0.0-win-x64.zip) and its [checksum](https://github.com/deba608/DiskWise/releases/download/v1.0.0/DiskWise-1.0.0-win-x64.zip.sha256). The source archives do not contain the app.
 2. Open PowerShell in the download folder. Compare the two hashes below, ignoring letter case. If they differ, discard the download.
 
    ```powershell
