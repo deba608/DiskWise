@@ -1,0 +1,118 @@
+<UserControl x:Class="DiskWise.App.Views.CleanView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" FontSize="14">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="Visible" />
+        <Style x:Key="Rows" TargetType="ListBox">
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+            <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
+        </Style>
+    </UserControl.Resources>
+    <DockPanel Margin="24,16,24,24">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <Button Content="Check for files" Command="{Binding CheckCommand}" MinHeight="32" Margin="0,0,12,0"
+                    Style="{DynamicResource AccentButtonStyle}" />
+            <Button Content="Cancel" Command="{Binding CancelCommand}" DockPanel.Dock="Right"
+                    Visibility="{Binding IsScanning, Converter={StaticResource Visible}}" />
+            <TextBlock Text="{Binding Status}" TextWrapping="Wrap" VerticalAlignment="Center"
+                       AutomationProperties.LiveSetting="Polite" />
+        </DockPanel>
+        <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" Height="4" Margin="0,0,0,8"
+                     AutomationProperties.Name="Cleanup progress"
+                     Visibility="{Binding IsScanning, Converter={StaticResource Visible}}" />
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+            <Button DockPanel.Dock="Right" Command="{Binding CleanCommand}" Content="Clean…" MinWidth="100"
+                    Style="{DynamicResource AccentButtonStyle}" />
+            <TextBlock Text="{Binding Summary}" VerticalAlignment="Center" FontWeight="SemiBold" />
+        </DockPanel>
+        <TabControl SelectedIndex="{Binding Tab}" IsEnabled="{Binding Idle}" AutomationProperties.Name="Cleanup">
+            <TabItem Header="Groups">
+                <ListBox ItemsSource="{Binding Rows}" Style="{StaticResource Rows}" AutomationProperties.Name="Cleanup groups">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="4,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="104" />
+                                    <ColumnDefinition Width="100" />
+                                    <ColumnDefinition Width="112" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <CheckBox IsChecked="{Binding Selected}" Content="{Binding Group.Rule.Name}"
+                                              IsEnabled="{Binding Available}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Details}" TextWrapping="Wrap" Margin="32,2,8,0"
+                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                    <TextBlock Text="{Binding Size}" TextAlignment="Right" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Count}" TextAlignment="Right" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="16,0,0,0">
+                                    <TextBlock Text="{Binding Risk}" />
+                                    <TextBlock Text="{Binding ActionText}" FontSize="12" />
+                                </StackPanel>
+                                <Button Grid.Column="3" Content="View files" HorizontalAlignment="Right"
+                                        Command="{Binding DataContext.ViewCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                        CommandParameter="{Binding}" AutomationProperties.HelpText="{Binding Group.Rule.Name}">
+                                    <Button.Style>
+                                        <Style TargetType="Button">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Group.Items.Count}" Value="0">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </TabItem>
+            <TabItem Header="Files">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Margin="12" FontWeight="SemiBold"
+                               Text="{Binding Detail.Group.Rule.Name, FallbackValue=Choose View files in Groups.}" />
+                    <ListBox Style="{StaticResource Rows}" ItemsSource="{Binding Detail.Group.Items}" AutomationProperties.Name="Files to review">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="4,8">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Size}" Margin="12,0,0,0" />
+                                    <TextBlock Text="{Binding Path}" TextWrapping="Wrap" />
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="Excluded folders">
+                <DockPanel>
+                    <Button DockPanel.Dock="Top" Content="Exclude a folder…" Command="{Binding AddCommand}" Margin="12" />
+                    <TextBlock DockPanel.Dock="Top" Text="Checks skip these folders and everything inside them." Margin="12,0,12,8" />
+                    <ListBox Style="{StaticResource Rows}" ItemsSource="{Binding Excluded}" AutomationProperties.Name="Excluded folders">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="Stop excluding" CommandParameter="{Binding}"
+                                            Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" />
+                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="8" />
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="Results">
+                <ListBox Style="{StaticResource Rows}" ItemsSource="{Binding Results}" AutomationProperties.Name="Cleanup results">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="4,8" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

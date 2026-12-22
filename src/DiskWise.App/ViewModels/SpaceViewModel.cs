@@ -252,7 +252,9 @@ public sealed partial class SpaceViewModel : ObservableObject
         ? null
         : "Not available yet. DiskWise cannot yet make sure that only the file you chose goes to the Recycle Bin.";
 
-    private bool CanRecycle(string? path) => path is not null && _remover.IsRecyclingAvailable;
+    internal Func<bool> CleanupRunning { get; set; } = () => false;
+
+    private bool CanRecycle(string? path) => path is not null && _remover.IsRecyclingAvailable && !CleanupRunning();
 
     [RelayCommand(CanExecute = nameof(CanRecycle))]
     private async Task RecycleAsync(string? path)

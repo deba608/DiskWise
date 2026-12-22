@@ -1,0 +1,253 @@
+[
+  {
+    "id": "user-temp",
+    "version": 1,
+    "name": "Temporary files",
+    "explanation": "Apps left these files in Temp over three days ago.",
+    "risk": "low",
+    "action": "permanent",
+    "selectedByDefault": true,
+    "knownFolder": "LocalAppData",
+    "relativePaths": [
+      "Temp"
+    ],
+    "match": {
+      "names": [
+        "*"
+      ],
+      "minimumAgeDays": 3,
+      "maximumDepth": 64
+    },
+    "requiresClosed": [],
+    "evidence": "https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/manage-drive-space-with-storage-sense (checked 2026-12-22)"
+  },
+  {
+    "id": "crash-dumps",
+    "version": 1,
+    "name": "App crash files",
+    "explanation": "These files help investigate crashes more than a week old.",
+    "risk": "low",
+    "action": "permanent",
+    "selectedByDefault": true,
+    "knownFolder": "LocalAppData",
+    "relativePaths": [
+      "CrashDumps"
+    ],
+    "match": {
+      "names": [
+        "*"
+      ],
+      "minimumAgeDays": 7,
+      "maximumDepth": 1
+    },
+    "requiresClosed": [],
+    "evidence": "https://learn.microsoft.com/en-us/windows/win32/wer/wer-settings (checked 2026-12-22)"
+  },
+  {
+    "id": "error-reports",
+    "version": 1,
+    "name": "Windows error reports",
+    "explanation": "These reports include unsent diagnostics over a week old.",
+    "risk": "low",
+    "action": "permanent",
+    "selectedByDefault": true,
+    "knownFolder": "LocalAppData",
+    "relativePaths": [
+      "Microsoft\\Windows\\WER\\ReportArchive",
+      "Microsoft\\Windows\\WER\\ReportQueue"
+    ],
+    "match": {
+      "names": [
+        "*"
+      ],
+      "minimumAgeDays": 7,
+      "maximumDepth": 64
+    },
+    "requiresClosed": [],
+    "evidence": "https://learn.microsoft.com/en-us/windows/win32/wer/wer-settings (checked 2026-12-22)"
+  },
+  {
+    "id": "shader-cache",
+    "version": 1,
+    "name": "Graphics cache",
+    "explanation": "Games may take longer to start while graphics data rebuilds.",
+    "risk": "low",
+    "action": "permanent",
+    "selectedByDefault": true,
+    "knownFolder": "LocalAppData",
+    "relativePaths": [
+      "D3DSCache"
+    ],
+    "match": {
+      "names": [
+        "*"
+      ],
+      "minimumAgeDays": 7,
+      "maximumDepth": 64
+    },
+    "requiresClosed": [],
+    "evidence": "https://learn.microsoft.com/en-us/windows/win32/api/d3d12/nn-d3d12-id3d12device9 (checked 2026-12-22)"
+  },
+  {
+    "id": "thumbnails",
+    "version": 1,
+    "name": "Picture preview cache",
+    "explanation": "Windows rebuilds previews when you open a folder.",
+    "risk": "review",
+    "action": "permanent",
+    "selectedByDefault": false,
+    "knownFolder": "LocalAppData",
+    "relativePaths": [
+      "Microsoft\\Windows\\Explorer"
+    ],
+    "match": {
+      "names": [
+        "thumbcache_*.db"
+      ],
+      "minimumAgeDays": 0,
+      "maximumDepth": 1
+    },
+    "requiresClosed": [],
+    "evidence": "https://learn.microsoft.com/en-us/windows/win32/api/thumbcache/nn-thumbcache-ithumbnailcache (checked 2026-12-22)"
+  },
+  {
+    "id": "chrome-cache",
+    "version": 1,
+    "name": "Chrome cache",
+    "explanation": "Close Chrome first. Sites may load more slowly on your next visit.",
+    "risk": "low",
+    "action": "permanent",
+    "selectedByDefault": true,
+    "knownFolder": "ChromeProfile",
+    "relativePaths": [
+      "Cache",
+      "Code Cache",
+      "GPUCache"
+    ],
+    "match": {
+      "names": [
+        "*"
+      ],
+      "minimumAgeDays": 0,
+      "maximumDepth": 64
+    },
+    "requiresClosed": [
+      "chrome"
+    ],
+    "evidence": "https://support.google.com/accounts/answer/32050 (checked 2026-12-22)"
+  },
+  {
+    "id": "edge-cache",
+    "version": 1,
+    "name": "Edge cache",
+    "explanation": "Close Edge first. Sites may load more slowly on your next visit.",
+    "risk": "low",
+    "action": "permanent",
+    "selectedByDefault": true,
+    "knownFolder": "EdgeProfile",
+    "relativePaths": [
+      "Cache",
+      "Code Cache",
+      "GPUCache"
+    ],
+    "match": {
+      "names": [
+        "*"
+      ],
+      "minimumAgeDays": 0,
+      "maximumDepth": 64
+    },
+    "requiresClosed": [
+      "msedge"
+    ],
+    "evidence": "https://support.microsoft.com/en-au/edge/what-to-do-if-microsoft-edge-isn-t-working (checked 2026-12-22)"
+  },
+  {
+    "id": "firefox-cache",
+    "version": 1,
+    "name": "Firefox cache",
+    "explanation": "Close Firefox first. Sites may load more slowly on your next visit.",
+    "risk": "low",
+    "action": "permanent",
+    "selectedByDefault": true,
+    "knownFolder": "FirefoxProfile",
+    "relativePaths": [
+      "cache2"
+    ],
+    "match": {
+      "names": [
+        "*"
+      ],
+      "minimumAgeDays": 0,
+      "maximumDepth": 64
+    },
+    "requiresClosed": [
+      "firefox"
+    ],
+    "evidence": "https://support.mozilla.org/en-US/kb/how-clear-firefox-cache (checked 2026-12-22)"
+  },
+  {
+    "id": "partial-downloads",
+    "version": 1,
+    "name": "Unfinished downloads",
+    "explanation": "Check whether you still want to resume these downloads over a week old.",
+    "risk": "review",
+    "action": "recycle",
+    "selectedByDefault": false,
+    "knownFolder": "Downloads",
+    "relativePaths": [],
+    "match": {
+      "names": [
+        "*.crdownload",
+        "*.part",
+        "*.partial",
+        "*.download"
+      ],
+      "minimumAgeDays": 7,
+      "maximumDepth": 1
+    },
+    "requiresClosed": [],
+    "evidence": "https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/manage-drive-space-with-storage-sense (checked 2026-12-22)"
+  },
+  {
+    "id": "old-installers",
+    "version": 1,
+    "name": "Old installers",
+    "explanation": "Review installers downloaded over 30 days ago before recycling them.",
+    "risk": "review",
+    "action": "recycle",
+    "selectedByDefault": false,
+    "knownFolder": "Downloads",
+    "relativePaths": [],
+    "match": {
+      "names": [
+        "*.exe",
+        "*.msi",
+        "*.msix",
+        "*.appx"
+      ],
+      "minimumAgeDays": 30,
+      "maximumDepth": 1
+    },
+    "requiresClosed": [],
+    "evidence": "https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/manage-drive-space-with-storage-sense (checked 2026-12-22)"
+  },
+  {
+    "id": "recycle-bin",
+    "version": 1,
+    "name": "Recycle Bin",
+    "explanation": "Emptying the entire bin permanently deletes its contents on all drives.",
+    "risk": "review",
+    "action": "permanent",
+    "selectedByDefault": false,
+    "knownFolder": "RecycleBin",
+    "relativePaths": [],
+    "match": {
+      "names": [],
+      "minimumAgeDays": 0,
+      "maximumDepth": 0
+    },
+    "requiresClosed": [],
+    "evidence": "https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/manage-drive-space-with-storage-sense (checked 2026-12-22)"
+  }
+]

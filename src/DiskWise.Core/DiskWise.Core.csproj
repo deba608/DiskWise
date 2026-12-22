@@ -4,5 +4,7 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="DiskWise.Windows.Tests" />
+    <InternalsVisibleTo Include="DiskWise.Windows" />
+    <EmbeddedResource Include="Cleanup/Rules.json" LogicalName="DiskWise.Cleanup.Rules.json" />
   </ItemGroup>
 </Project>

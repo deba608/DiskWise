@@ -1,77 +1,95 @@
+using System.Collections.Immutable;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace DiskWise.Core.Cleanup;
 
-/// <summary>Checks rule data before it can be used by cleanup analysis.</summary>
+public sealed record RuleMatch(ImmutableArray<string> Names, int MinimumAgeDays, int MaximumDepth);
+
+public sealed record CleanupRule(
+    string Id, int Version, string Name, string Explanation, string Risk, string Action,
+    bool SelectedByDefault, string KnownFolder, ImmutableArray<string> RelativePaths,
+    RuleMatch Match, ImmutableArray<string> RequiresClosed, string Evidence);
+
 public static class CleanupRuleValidator
 {
+    private static readonly JsonSerializerOptions Options = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        AllowDuplicateProperties = false,
+        RespectNullableAnnotations = true,
+        RespectRequiredConstructorParameters = true,
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+    };
+
     public static bool IsValid(string json)
     {
         try
         {
-            using var document = JsonDocument.Parse(json);
-            var root = document.RootElement;
-            if (root.ValueKind != JsonValueKind.Object || HasDuplicateProperties(root)
-                || !Text(root, "id", out var id) || !id.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-')
-                || !root.TryGetProperty("version", out var version) || !version.TryGetInt32(out var number) || number != 1
-                || !Text(root, "name", out _) || !Text(root, "explanation", out _)
-                || !Text(root, "risk", out var risk) || risk is not ("low" or "review")
-                || !Text(root, "action", out var action) || action is not ("recycle" or "permanent")
-                || !root.TryGetProperty("selectedByDefault", out var selected)
-                || selected.ValueKind is not (JsonValueKind.True or JsonValueKind.False)
-                || (selected.GetBoolean() && risk != "low")
-                || !Text(root, "knownFolder", out var knownFolder) || knownFolder is not ("LocalAppData" or "Downloads")
-                || (knownFolder == "Downloads" && action != "recycle")
-                || !Text(root, "evidence", out _))
-            {
-                return false;
-            }
-
-            if (!root.TryGetProperty("relativePaths", out var paths) || paths.ValueKind != JsonValueKind.Array
-                || paths.GetArrayLength() == 0 || paths.EnumerateArray().Any(p => p.ValueKind != JsonValueKind.String || !SafeRelativePath(p.GetString()!)))
-            {
-                return false;
-            }
-
-            return root.TryGetProperty("match", out var match) && match.ValueKind == JsonValueKind.Object
-                && match.TryGetProperty("names", out var names) && names.ValueKind == JsonValueKind.Array
-                && names.GetArrayLength() > 0 && names.EnumerateArray().All(n => n.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(n.GetString()))
-                && match.TryGetProperty("minimumAgeDays", out var age) && age.TryGetInt32(out var days) && days >= 0
-                && match.TryGetProperty("maximumDepth", out var depth) && depth.TryGetInt32(out var maxDepth) && maxDepth >= 0
-                && root.TryGetProperty("requiresClosed", out var closed) && closed.ValueKind == JsonValueKind.Array
-                && closed.EnumerateArray().All(n => n.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(n.GetString()));
+            return !string.IsNullOrWhiteSpace(json) && JsonSerializer.Deserialize<CleanupRule>(json, Options) is { } rule
+                && Approved(rule);
         }
-        catch (Exception error) when (error is JsonException or InvalidOperationException or ArgumentNullException)
+        catch (JsonException)
         {
             return false;
         }
     }
 
-    private static bool HasDuplicateProperties(JsonElement element)
+    public static IReadOnlyList<CleanupRule> LoadBuiltIn()
     {
-        if (element.ValueKind == JsonValueKind.Array)
+        using var data = typeof(CleanupRule).Assembly.GetManifestResourceStream("DiskWise.Cleanup.Rules.json")
+            ?? throw new InvalidDataException("Cleanup rules are missing.");
+        var rules = JsonSerializer.Deserialize<CleanupRule[]>(data, Options);
+        if (rules is not { Length: 11 } || rules.Any(r => r is null || !Approved(r))
+            || rules.Select(r => r.Id).Distinct().Count() != rules.Length)
         {
-            return element.EnumerateArray().Any(HasDuplicateProperties);
+            throw new InvalidDataException("The built-in cleanup rules are incomplete or unsafe.");
         }
 
-        if (element.ValueKind != JsonValueKind.Object)
+        return Array.AsReadOnly(rules);
+    }
+
+    // An edit to the catalog must never silently expand deletion privileges.
+    private static bool Approved(CleanupRule rule)
+    {
+        if (rule.Version != 1 || string.IsNullOrWhiteSpace(rule.Name)
+            || string.IsNullOrWhiteSpace(rule.Explanation) || string.IsNullOrWhiteSpace(rule.Evidence))
         {
             return false;
         }
 
-        var names = new HashSet<string>(StringComparer.Ordinal);
-        return element.EnumerateObject().Any(property => !names.Add(property.Name) || HasDuplicateProperties(property.Value));
-    }
+        bool Matches(string root, string[] paths, string[] names, int days, int depth, string[] closed, bool selected) =>
+            rule.KnownFolder == root && rule.RelativePaths.SequenceEqual(paths)
+            && rule.Match.Names.SequenceEqual(names) && rule.Match.MinimumAgeDays == days
+            && rule.Match.MaximumDepth == depth && rule.RequiresClosed.SequenceEqual(closed)
+            && rule.SelectedByDefault == selected && rule.Risk == (selected ? "low" : "review")
+            && rule.Action == (root == "Downloads" ? "recycle" : "permanent");
 
-    private static bool Text(JsonElement element, string name, out string value)
-    {
-        value = "";
-        if (!element.TryGetProperty(name, out var property) || property.ValueKind != JsonValueKind.String
-            || string.IsNullOrWhiteSpace(property.GetString())) return false;
-        value = property.GetString()!;
-        return true;
+        return rule.Id switch
+        {
+            "user-temp" => Matches("LocalAppData", ["Temp"],
+                ["*"], 3, 64, [], true),
+            "crash-dumps" => Matches("LocalAppData", ["CrashDumps"],
+                ["*"], 7, 1, [], true),
+            "error-reports" => Matches("LocalAppData", ["Microsoft\\Windows\\WER\\ReportArchive", "Microsoft\\Windows\\WER\\ReportQueue"],
+                ["*"], 7, 64, [], true),
+            "shader-cache" => Matches("LocalAppData", ["D3DSCache"],
+                ["*"], 7, 64, [], true),
+            "thumbnails" => Matches("LocalAppData", ["Microsoft\\Windows\\Explorer"],
+                ["thumbcache_*.db"], 0, 1, [], false),
+            "chrome-cache" => Matches("ChromeProfile", ["Cache", "Code Cache", "GPUCache"],
+                ["*"], 0, 64, ["chrome"], true),
+            "edge-cache" => Matches("EdgeProfile", ["Cache", "Code Cache", "GPUCache"],
+                ["*"], 0, 64, ["msedge"], true),
+            "firefox-cache" => Matches("FirefoxProfile", ["cache2"],
+                ["*"], 0, 64, ["firefox"], true),
+            "partial-downloads" => Matches("Downloads", [],
+                ["*.crdownload", "*.part", "*.partial", "*.download"], 7, 1, [], false),
+            "old-installers" => Matches("Downloads", [],
+                ["*.exe", "*.msi", "*.msix", "*.appx"], 30, 1, [], false),
+            "recycle-bin" => Matches("RecycleBin", [],
+                [], 0, 0, [], false),
+            _ => false,
+        };
     }
-
-    private static bool SafeRelativePath(string path) => path.Split('\\').All(part =>
-        part.Length > 0 && part is not ("." or "..") && !part.Any(c => c < ' ' || "/:*?\"<>|".Contains(c)));
 }

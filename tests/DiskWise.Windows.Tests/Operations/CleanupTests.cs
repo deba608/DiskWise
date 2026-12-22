@@ -1,0 +1,76 @@
+using DiskWise.Core.Cleanup;
+using DiskWise.Windows.Operations;
+using DiskWise.Windows.Tests.Scanning;
+
+namespace DiskWise.Windows.Tests.Operations;
+
+public sealed class CleanupTests : IDisposable
+{
+    private readonly TestFolder _folder = new();
+
+    public void Dispose() => _folder.Dispose();
+
+    private Task<IReadOnlyList<CleanupGroup>> Scan(bool busy = false, long count = 0, params string[] excluded) =>
+        new CleanupAnalyzer(_folder.Path, Path.Combine(_folder.Path, "Downloads"), _folder.Path,
+            _ => busy, () => new(count, count * 20), new(_folder.Path, false))
+            .AnalyzeAsync(excluded, new Progress<string>(), default);
+
+    [Theory]
+    [InlineData("user-temp", "Temp", "a.tmp", 3)]
+    [InlineData("crash-dumps", "CrashDumps", "a.dmp", 7)]
+    [InlineData("error-reports", @"Microsoft\Windows\WER\ReportArchive", "a.wer", 7)]
+    [InlineData("error-reports", @"Microsoft\Windows\WER\ReportQueue", "a.wer", 7)]
+    [InlineData("shader-cache", "D3DSCache", "shader", 7)]
+    [InlineData("thumbnails", @"Microsoft\Windows\Explorer", "thumbcache_a.db", 0)]
+    [InlineData("chrome-cache", @"Google\Chrome\User Data\Default\Cache", "a", 0)]
+    [InlineData("edge-cache", @"Microsoft\Edge\User Data\Profile 2\Code Cache", "a", 0)]
+    [InlineData("firefox-cache", @"Mozilla\Firefox\Profiles\default\cache2", "a", 0)]
+    [InlineData("partial-downloads", "Downloads", "a.PART", 7)]
+    [InlineData("old-installers", "Downloads", "a.MSI", 30)]
+    public async Task Checks_only_the_approved_files(string id, string root, string name, int days)
+    {
+        CleanupGroup Group(IReadOnlyList<CleanupGroup> groups) => groups.Single(g => g.Rule.Id == id);
+        Assert.Empty(Group(await Scan()).Items);
+        var path = _folder.File(Path.Combine(root, name), 25);
+        _folder.File(Path.Combine("outside", name), 25);
+        _folder.File(Path.Combine(root, "child", name), 25);
+        var browser = id is "chrome-cache" or "edge-cache" or "firefox-cache";
+        if (browser)
+        {
+            Assert.Empty(Group(await Scan()).Items);
+            _folder.File(Path.Combine(Path.GetDirectoryName(root)!, id == "firefox-cache" ? "prefs.js" : "Preferences"));
+            Assert.Empty(Group(await Scan(true)).Items);
+        }
+
+        if (days > 0)
+        {
+            var old = DateTime.UtcNow.AddDays(-days - 1);
+            File.SetLastWriteTimeUtc(path, old);
+            Assert.Empty(Group(await Scan()).Items);
+            File.SetCreationTimeUtc(path, old);
+        }
+
+        var full = Path.Combine(_folder.Path, root);
+        TestFolder.Run("cmd", "/c", "mklink", "/J", Path.Combine(full, "link"), Path.Combine(_folder.Path, "outside"));
+        var items = Group(await Scan(false, 0, Path.Combine(full, "child"))).Items;
+        Assert.Equal(path[4..], Assert.Single(items).Path);
+        Assert.Empty(Group(await Scan(false, 0, full)).Items);
+    }
+
+    [Fact]
+    public async Task Bin_size_comes_only_from_Windows()
+    {
+        Assert.Equal(0, (await Scan()).Single(g => g.Rule.Id == "recycle-bin").Count);
+        Assert.Equal(40, (await Scan(count: 2)).Single(g => g.Rule.Id == "recycle-bin").Bytes);
+    }
+
+    [Fact]
+    public void Saves_exclusions_and_refuses_unreadable_settings()
+    {
+        var path = Path.Combine(_folder.Path, "excluded.json");
+        new Exclusions(path).Save([_folder.Path]);
+        Assert.Equal(_folder.Path, Assert.Single(new Exclusions(path).Load()));
+        File.WriteAllText(path, "[\"..\"]");
+        Assert.Throws<InvalidDataException>(() => new Exclusions(path).Load());
+    }
+}

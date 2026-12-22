@@ -11,6 +11,9 @@ internal sealed class HeldFolders : IDisposable
 {
     private readonly List<SafeFileHandle> _folders = [];
 
+    public bool Matches(string path) => _folders.Count > 0
+        && string.Equals(NativeFile.ReadRealPath(_folders[^1]), path, StringComparison.OrdinalIgnoreCase);
+
     /// <summary>The drive that holds the last folder, or null when it is unknown.</summary>
     public ulong? Volume => _folders.Count == 0 ? null : NativeFile.ReadIdentity(_folders[^1])?.Volume;
 

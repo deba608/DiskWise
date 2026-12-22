@@ -48,12 +48,16 @@ public partial class MainWindow : Window
                 new FileChecker(),
                 new FileRemover(),
                 PickFolder,
-                Confirm));
+                Confirm),
+            new CleanViewModel(new CleanupAnalyzer(), new FileRemover(), new Exclusions(),
+                () => ChooseFolder("Choose a folder to exclude"), Confirm));
     }
 
-    private static string? PickFolder()
+    private static string? PickFolder() => ChooseFolder("Choose a folder to scan");
+
+    private static string? ChooseFolder(string title)
     {
-        var dialog = new OpenFolderDialog { Title = "Choose a folder to scan" };
+        var dialog = new OpenFolderDialog { Title = title };
         return dialog.ShowDialog() == true ? dialog.FolderName : null;
     }
 

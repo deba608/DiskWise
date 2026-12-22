@@ -1,0 +1,337 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using DiskWise.Core;
+using DiskWise.Core.Cleanup;
+using DiskWise.Core.Operations;
+
+namespace DiskWise.App.ViewModels;
+
+public sealed partial class CleanRow(CleanupGroup group, Action changed) : ObservableObject
+{
+    public CleanupGroup Group => group;
+    public bool Available => group.Count > 0;
+    public string Size => SizeText.Format(group.Bytes);
+    public string Count => $"{group.Count:N0} items";
+    public string Risk => group.Rule.Risk == "low" ? "Low risk" : "Review";
+    public string ActionText => group.Rule.Action == "permanent" ? "Permanent" : "Recycle";
+    public string Details => group.Rule.Explanation + (group.Note is null ? "" : " " + group.Note);
+
+    [ObservableProperty]
+    public partial bool Selected { get; set; }
+
+    partial void OnSelectedChanged(bool value) => changed();
+}
+
+public sealed partial class CleanViewModel : ObservableObject
+{
+    private readonly ICleanupAnalyzer _analyzer;
+    private readonly IFileRemover _remover;
+    private readonly IExclusions _store;
+    private readonly Func<string?> _pick;
+    private readonly Func<Confirmation, bool> _confirm;
+    private bool _settingsReady;
+
+    public CleanViewModel(ICleanupAnalyzer analyzer, IFileRemover remover, IExclusions store,
+        Func<string?> pick, Func<Confirmation, bool> confirm)
+    {
+        _analyzer = analyzer;
+        _remover = remover;
+        _store = store;
+        _pick = pick;
+        _confirm = confirm;
+    }
+
+    [ObservableProperty]
+    public partial string Status { get; private set; } = "Check for files first. You can review each group before cleaning.";
+
+    [ObservableProperty]
+    public partial IReadOnlyList<CleanRow> Rows { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial IReadOnlyList<string> Excluded { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial IReadOnlyList<string> Results { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial CleanRow? Detail { get; set; }
+
+    [ObservableProperty]
+    public partial int Tab { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Idle))]
+    [NotifyCanExecuteChangedFor(nameof(CheckCommand), nameof(CleanCommand))]
+    public partial bool IsScanning { get; private set; }
+
+    public bool Idle => !IsScanning;
+    public Func<bool> OtherActionRunning { get; set; } = () => false;
+    private IEnumerable<CleanupGroup> Selected => Rows.Where(r => r.Selected && r.Available).Select(r => r.Group);
+    private bool MixedBin => Selected.Any(g => g.Bin is not null) && Selected.Count() > 1;
+    public string Summary => MixedBin ? "Select the Recycle Bin separately."
+        : $"Selected  {Selected.Sum(g => g.Count):N0} items   ·   {SizeText.Format(Selected.Sum(g => g.Bytes))}";
+
+    private void Refresh()
+    {
+        OnPropertyChanged(nameof(Summary));
+        CleanCommand.NotifyCanExecuteChanged();
+    }
+
+    private void Reset()
+    {
+        Detail = null;
+        Rows = [];
+        Results = [];
+        Refresh();
+    }
+
+    public void LoadSettings()
+    {
+        try
+        {
+            Excluded = _store.Load();
+            _settingsReady = true;
+        }
+        catch (Exception)
+        {
+            _settingsReady = false;
+            Reset();
+            Status = "Could not read excluded folders. Check your DiskWise settings and try again.";
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(Idle))]
+    private async Task CheckAsync(CancellationToken token)
+    {
+        Reset();
+        Tab = 0;
+        LoadSettings();
+        if (!_settingsReady)
+        {
+            return;
+        }
+
+        IsScanning = true;
+        try
+        {
+            Status = "Checking files…";
+            var progress = new Progress<string>(name =>
+            {
+                if (IsScanning && CheckCommand.IsRunning)
+                {
+                    Status = "Checking " + name + "…";
+                }
+            });
+            var groups = await _analyzer.AnalyzeAsync(Excluded, progress, token);
+            token.ThrowIfCancellationRequested();
+            Rows = groups.Select(g => new CleanRow(g, Refresh)
+            {
+                Selected = g.Count > 0 && g.Rule.SelectedByDefault,
+            }).ToArray();
+            Refresh();
+            Status = groups.Any(g => g.Count > 0) ? "Review the groups before cleaning." : "No matching files found.";
+            if (groups.Any(g => g.Note is not null))
+            {
+                Status += " Some locations were skipped. See the notes below.";
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            Status = "Check cancelled. No files changed.";
+        }
+        catch (Exception)
+        {
+            Status = "Could not check files. Try again.";
+        }
+        finally
+        {
+            IsScanning = false;
+        }
+    }
+
+    [RelayCommand]
+    private void View(CleanRow row)
+    {
+        Detail = row;
+        Tab = 1;
+    }
+
+    [RelayCommand]
+    private void Cancel()
+    {
+        CheckCommand.Cancel();
+        CleanCommand.Cancel();
+    }
+
+    [RelayCommand]
+    private void Add()
+    {
+        if (Idle && _pick() is { } path)
+        {
+            Save(Excluded.Append(path).Distinct(StringComparer.OrdinalIgnoreCase).ToArray());
+        }
+    }
+
+    [RelayCommand]
+    private void Remove(string path) => Save(Excluded.Where(p => p != path).ToArray());
+
+    private void Save(string[] folders)
+    {
+        if (!Idle || !_settingsReady)
+        {
+            return;
+        }
+
+        try
+        {
+            _store.Save(folders);
+            Excluded = folders;
+            Reset();
+            Status = "Excluded folders saved. Check again to update the list.";
+        }
+        catch (Exception)
+        {
+            Status = "Could not save excluded folders. Check the folder and try again.";
+            Reset();
+        }
+    }
+
+    private bool CanClean => Idle && Selected.Any() && !MixedBin && !OtherActionRunning();
+
+    private static Confirmation Question(CleanupGroup[] groups)
+    {
+        if (groups[0].Bin is { } bin)
+        {
+            return new($"Permanently delete all {bin.Count:N0} items in the Recycle Bin?",
+                $"This empties the entire bin on all drives ({SizeText.Format(bin.Bytes)}). This cannot be undone.",
+                "Empty Recycle Bin");
+        }
+
+        var permanent = groups.Where(g => g.Rule.Action == "permanent").Sum(g => g.Count);
+        var recycle = groups.Sum(g => g.Count) - permanent;
+        var lines = new List<string>();
+        if (permanent > 0)
+        {
+            lines.Add($"Permanently delete {permanent:N0} files. This cannot be undone.");
+        }
+
+        if (recycle > 0)
+        {
+            lines.Add($"Move {recycle:N0} files to the Recycle Bin. Space is freed only when you empty it.");
+        }
+
+        return new($"Clean {SizeText.Format(groups.Sum(g => g.Bytes))} of selected files?",
+            string.Join(Environment.NewLine, lines), permanent == 0 ? "Move to Recycle Bin"
+                : recycle == 0 ? "Permanently delete" : "Permanently delete and recycle");
+    }
+
+    [RelayCommand(CanExecute = nameof(CanClean))]
+    private async Task CleanAsync(CancellationToken token)
+    {
+        if (!CanClean)
+        {
+            return;
+        }
+
+        var groups = Selected.ToArray();
+        IsScanning = true;
+        var log = new List<string>();
+        long deleted = 0, recycled = 0, bytes = 0;
+        try
+        {
+            if (!_store.Load().SequenceEqual(Excluded) || !_settingsReady)
+            {
+                Reset();
+                Status = "Excluded folders changed. Check again.";
+                return;
+            }
+
+            if (!_confirm(Question(groups)))
+            {
+                return;
+            }
+
+            foreach (var group in groups)
+            {
+                if (token.IsCancellationRequested)
+                {
+                    break;
+                }
+
+                Status = "Cleaning " + group.Rule.Name + "…";
+                if (group.Bin is { } bin)
+                {
+                    var problem = await _remover.EmptyBinAsync(bin, token);
+                    if (problem is null)
+                    {
+                        deleted += bin.Count;
+                        bytes += bin.Bytes;
+                        log.Add("Emptied the Recycle Bin.");
+                    }
+                    else
+                    {
+                        log.Add("Recycle Bin — " + SkipReasonText.Format(problem.Value));
+                    }
+
+                    continue;
+                }
+
+                foreach (var batch in group.Items.GroupBy(i => i.Folder).SelectMany(g => g.Chunk(64)))
+                {
+                    if (token.IsCancellationRequested)
+                    {
+                        break;
+                    }
+
+                    if (_analyzer.IsRunning(group.Rule))
+                    {
+                        log.Add(group.Rule.Name + " — Skipped remaining files because the browser is open.");
+                        break;
+                    }
+
+                    var files = batch.Select(i => i.File).ToArray();
+                    var permanent = group.Rule.Action == "permanent";
+                    var outcomes = permanent
+                        ? await _remover.DeletePermanentlyAsync(files, batch[0].Folder!, token)
+                        : await _remover.RecycleAsync(files, null, token);
+                    foreach (var outcome in outcomes)
+                    {
+                        if (outcome.Problem is { } reason)
+                        {
+                            log.Add(SkipReasonText.Format(reason) + " — " + outcome.Path);
+                        }
+                        else if (permanent)
+                        {
+                            deleted++;
+                            bytes += files.First(f => f.Path == outcome.Path).Identity.Size;
+                            log.Add("Permanently deleted — " + outcome.Path);
+                        }
+                        else
+                        {
+                            recycled++;
+                            log.Add("Moved to Recycle Bin — " + outcome.Path);
+                        }
+                    }
+
+                    Status = $"Processed {log.Count:N0} files…";
+                }
+            }
+
+            Status = (token.IsCancellationRequested ? "Stopped. " : "")
+                + $"Permanently deleted {deleted:N0} · Recycled {recycled:N0} · Skipped or unconfirmed "
+                + $"{groups.Sum(g => g.Count) - deleted - recycled:N0} · Estimated space freed {SizeText.Format(bytes)}";
+        }
+        catch (Exception)
+        {
+            Status = "Cleaning stopped. Check the results and scan again.";
+        }
+        finally
+        {
+            IsScanning = false;
+        }
+
+        Reset();
+        Results = log.Order(StringComparer.CurrentCultureIgnoreCase).ToArray();
+        Tab = 3;
+    }
+}

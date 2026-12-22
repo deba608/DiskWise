@@ -12,6 +12,9 @@ public sealed record FileOutcome(string Path, SkipReason? Problem)
 /// </summary>
 public interface IFileRemover
 {
+    Task<SkipReason?> EmptyBinAsync(Cleanup.BinInfo approved, CancellationToken token) =>
+        Task.FromResult<SkipReason?>(SkipReason.RecyclingUnavailable);
+
     /// <summary>False while recycling cannot be tied to the checked file. Recycling then changes nothing.</summary>
     bool IsRecyclingAvailable { get; }
 

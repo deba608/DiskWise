@@ -33,6 +33,26 @@ public sealed class FileRemover : IFileRemover
     /// </summary>
     public bool IsRecyclingAvailable => true;
 
+    public Task<SkipReason?> EmptyBinAsync(Core.Cleanup.BinInfo approved, CancellationToken token) =>
+        Task.Run<SkipReason?>(() =>
+        {
+            if (approved.Count <= 0 || CleanupEnvironment.QueryBin() != approved || token.IsCancellationRequested)
+            {
+                return SkipReason.Changed;
+            }
+
+            // Windows owns the bin. The separate confirmation covers its entire contents.
+            if (SHEmptyRecycleBinW(0, null, 1 | 2 | 4) != 0)
+            {
+                return SkipReason.Failed;
+            }
+
+            return CleanupEnvironment.QueryBin() is { Count: 0 } ? null : SkipReason.Unconfirmed;
+        }, CancellationToken.None);
+
+    [DllImport("shell32.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]
+    private static extern int SHEmptyRecycleBinW(nint owner, string? root, uint flags);
+
     public Task<IReadOnlyList<FileOutcome>> RecycleAsync(
         IReadOnlyList<PlannedFile> files, CleanupFolder? folder, CancellationToken cancellationToken)
     {

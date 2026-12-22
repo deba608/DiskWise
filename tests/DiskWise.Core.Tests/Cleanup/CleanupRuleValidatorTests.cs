@@ -12,9 +12,22 @@ public class CleanupRuleValidatorTests
         """;
 
     [Fact]
+    public void Loads_the_complete_catalog()
+    {
+        var rules = CleanupRuleValidator.LoadBuiltIn();
+        Assert.Equal(11, rules.Count);
+        Assert.All(rules.Where(r => r.SelectedByDefault), r => Assert.Equal("low", r.Risk));
+        Assert.All(rules.Where(r => r.KnownFolder == "Downloads"), r => Assert.Equal("recycle", r.Action));
+    }
+
+    [Fact]
     public void Accepts_a_complete_rule() => Assert.True(CleanupRuleValidator.IsValid(Valid));
 
     [Theory]
+    [InlineData("CrashDumps", "Documents")]
+    [InlineData("crash-dumps", "custom")]
+    [InlineData("minimumAgeDays\":7", "minimumAgeDays\":0")]
+    [InlineData("\"*\"", "\"../*\"")]
     [InlineData("\"CrashDumps\"", "\"..\\\\Windows\"")]
     [InlineData("\"CrashDumps\"", "\"C:\\\\Windows\"")]
     [InlineData("\"low\"", "\"review\"")]
