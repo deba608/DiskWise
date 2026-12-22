@@ -37,7 +37,8 @@ Online-only files are checked by hand with OneDrive: scanning must not download 
 | File named `a.` next to a file named `a` | Only the chosen file is affected |
 | File in use | Skipped as "in use" |
 | Recycling not possible | File stays, reason shown |
-| File replaced after the last check, before recycling | The replacement is not recycled, and nothing is reported as success |
+| File replaced after the last check, before recycling | The replacement is put back in its place, and nothing is reported as success |
+| As above, and the name is taken again before the put back | Nothing is overwritten, the replacement stays in the bin, and the user is told to restore it |
 | Destination already exists | Number added, nothing overwritten |
 | Destination appears after the preview | Nothing overwritten |
 | Journal cannot be written | Nothing moves |

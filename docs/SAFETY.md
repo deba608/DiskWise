@@ -52,9 +52,9 @@ Emptying the Recycle Bin uses the Windows function for that purpose. It never to
 - Never use "junk" for personal files.
 - Never use fear, such as "Your PC is at risk".
 
-## Known problem
+## Recycling a file that was swapped
 
-Recycling is turned off. Windows recycles a path, not an opened file, so another program can put a different file at that path after DiskWise's last check, and Windows then recycles that file. Permanent deletion and moves act on the checked handle and are not affected. No cleanup action may recycle until roadmap task M4-7 fixes this and its test passes.
+Windows recycles a path, not an opened file, so another program can put a different file at that path just after DiskWise's last check. Windows then recycles that file instead. After every recycle, DiskWise checks the exact item Windows reports. If it is not the checked file, DiskWise renames that item back to its place at once, through its own handle, and never over another file. This is the only change DiskWise makes inside `$Recycle.Bin`. It never uses the bin's own Restore for this, because Restore overwrites a file that took the name. If the name is taken, the file stays in the bin and the user is told to restore it.
 
 ## Review questions
 

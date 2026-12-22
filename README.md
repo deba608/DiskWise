@@ -18,7 +18,7 @@ DiskWise is a Windows 11 desktop app that shows where your storage goes, then he
 ## Safety first
 
 1. Nothing changes until you have seen it and agreed.
-2. Personal files go to the Recycle Bin, never straight to permanent deletion. Recycling is turned off for now while a safety problem is fixed.
+2. Personal files go to the Recycle Bin, never straight to permanent deletion.
 3. The app says clearly when it could not read, move or delete something.
 4. Partitions are view-only.
 5. Everything stays on the PC. The app makes no network requests.

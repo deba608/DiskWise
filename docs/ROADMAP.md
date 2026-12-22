@@ -52,15 +52,15 @@ Build one milestone at a time. A milestone is finished only when its "Done when"
 
 **Read:** Safety (all), TRD (Removing, Moving, File identity), Test plan (File operations)
 
-- [ ] M4-1 Protected locations and path checks
+- [x] M4-1 Protected locations and path checks
 - [x] M4-2 File identity capture and check
-- [ ] M4-3 Recycle, stopping when recycling is impossible
-- [ ] M4-4 Permanent delete through a checked handle
-- [ ] M4-5 Journal, move, undo and recovery after a crash
-- [ ] M4-6 Add "Move to Recycle Bin" to files on Space used (SP-8). The button is turned off until M4-7 is done.
-- [ ] M4-7 Tie recycling to the checked file. Windows recycles a path, so a file put in its place after the last check is recycled instead. Recycling stays off until `A_file_swapped_in_after_the_last_check_is_never_recycled` passes with it turned on.
+- [x] M4-3 Recycle, stopping when recycling is impossible
+- [x] M4-4 Permanent delete through a checked handle
+- [x] M4-5 Journal, move, undo and recovery after a crash
+- [x] M4-6 Add "Move to Recycle Bin" to files on Space used (SP-8)
+- [x] M4-7 Protect recycling from a file put in the checked file's place after the last check
 
-**Done when:** every safety test passes. Nothing in M5 or M6 may start before this. Cleanup actions stay blocked until M4-7 is done.
+**Done when:** every safety test passes. Nothing in M5 or M6 may start before this.
 
 ## M5: Clean
 
@@ -70,7 +70,7 @@ Build one milestone at a time. A milestone is finished only when its "Done when"
 - [ ] M5-2 Analysis for each version 1 rule
 - [ ] M5-3 Review, confirmation and results screens
 - [ ] M5-4 Excluded folders
-- [ ] M5-5 "Move to Recycle Bin" in Biggest files (done in M4-6, turned off until M4-7)
+- [ ] M5-5 "Move to Recycle Bin" in Biggest files (done in M4-6)
 
 **Done when:** every rule has tests for what it must and must not match.
 
