@@ -169,6 +169,11 @@ public sealed partial class CleanViewModel : ObservableObject
     [RelayCommand]
     private void Add()
     {
+        if (!_settingsReady)
+        {
+            LoadSettings();
+        }
+
         if (Idle && _pick() is { } path)
         {
             Save(Excluded.Append(path).Distinct(StringComparer.OrdinalIgnoreCase).ToArray());
@@ -215,7 +220,7 @@ public sealed partial class CleanViewModel : ObservableObject
         var lines = new List<string>();
         if (permanent > 0)
         {
-            lines.Add($"Permanently delete {Quantity(permanent, "file")}. This cannot be undone.");
+            lines.Add($"Permanently delete {Quantity(permanent, "file")}. Empty subfolders left by these files will also be removed. This cannot be undone.");
         }
 
         if (recycle > 0)
@@ -279,6 +284,7 @@ public sealed partial class CleanViewModel : ObservableObject
                     continue;
                 }
 
+                var removed = new Dictionary<CleanupFolder, List<string>>();
                 foreach (var batch in group.Items.GroupBy(i => i.Folder).SelectMany(g => g.Chunk(64)))
                 {
                     if (token.IsCancellationRequested)
@@ -305,6 +311,16 @@ public sealed partial class CleanViewModel : ObservableObject
                         }
                         else if (permanent)
                         {
+                            if (batch[0].Folder is { } scope)
+                            {
+                                if (!removed.TryGetValue(scope, out var paths))
+                                {
+                                    removed[scope] = paths = [];
+                                }
+
+                                paths.Add(outcome.Path);
+                            }
+
                             deleted++;
                             bytes += files.First(f => f.Path == outcome.Path).Identity.Size;
                             log.Add("Permanently deleted — " + outcome.Path);
@@ -316,7 +332,17 @@ public sealed partial class CleanViewModel : ObservableObject
                         }
                     }
 
-                    Status = $"Processed {log.Count:N0} files…";
+                    Status = $"Processed {log.Count:N0} items…";
+                }
+
+                foreach (var (scope, paths) in removed)
+                {
+                    var folders = await _remover.RemoveEmptiedFoldersAsync(scope, paths, token);
+                    foreach (var folder in folders)
+                    {
+                        log.Add((folder.Problem is { } reason ? SkipReasonText.Format(reason) : "Removed empty folder")
+                            + " — " + folder.Path);
+                    }
                 }
             }
 

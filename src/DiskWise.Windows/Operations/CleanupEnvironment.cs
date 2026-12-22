@@ -83,7 +83,7 @@ public sealed class Exclusions : IExclusions
     }
 
     private static bool IsValid(string path) => !string.IsNullOrWhiteSpace(path)
-        && (ExactPath.Parse(path) is not null || (path.Length == 3 && Path.IsPathFullyQualified(path) && path[2] == '\\'));
+        && (ExactPath.Parse(path) == path || (path.Length == 3 && char.IsAsciiLetter(path[0]) && path[1] == ':' && path[2] == '\\'));
 
     public void Save(IReadOnlyList<string> folders)
     {

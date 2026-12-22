@@ -11,6 +11,7 @@ public static class SkipReasonText
         SkipReason.UnsafePath => "Its path could point to more than one place.",
         SkipReason.Link => "It is a link, or is reached through one.",
         SkipReason.OnlineOnly => "It is stored online only.",
+        SkipReason.NotEmpty => "The folder still contains files.",
         SkipReason.NotAFile => "It is not a file.",
         SkipReason.Missing => "It is no longer there. Scan again to update the list.",
         SkipReason.Changed => "It changed after you chose it. Scan again to see the current version.",

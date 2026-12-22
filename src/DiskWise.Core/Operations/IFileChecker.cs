@@ -16,6 +16,10 @@ public sealed class CleanupFolder
 
     /// <summary>True only for rules marked permanent.</summary>
     public bool AllowsPermanentDelete { get; }
+
+    internal Dictionary<string, FileIdentity> Subfolders { get; } = new(StringComparer.OrdinalIgnoreCase);
+    internal string? Browser { get; init; }
+    internal DateTime? CreatedBefore { get; init; }
 }
 
 /// <param name="Plan">The file to act on, or null when it must be left alone.</param>

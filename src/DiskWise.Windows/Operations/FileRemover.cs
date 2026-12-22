@@ -116,6 +116,83 @@ public sealed class FileRemover : IFileRemover
         return outcomes;
     }
 
+    public Task<IReadOnlyList<FileOutcome>> RemoveEmptiedFoldersAsync(
+        CleanupFolder folder, IReadOnlyList<string> deletedFiles, CancellationToken token) =>
+        Task.Run<IReadOnlyList<FileOutcome>>(() =>
+        {
+            var parents = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var file in deletedFiles)
+            {
+                for (var path = Path.GetDirectoryName(file); path is not null && folder.Subfolders.ContainsKey(path);
+                    path = Path.GetDirectoryName(path))
+                {
+                    if (!parents.Add(path))
+                    {
+                        break;
+                    }
+                }
+            }
+
+            var results = new List<FileOutcome>();
+            foreach (var path in parents.OrderByDescending(p => p.Length))
+            {
+                if (token.IsCancellationRequested || !folder.AllowsPermanentDelete
+                    || (folder.Browser is { } browser && CleanupEnvironment.Running(browser)))
+                {
+                    break;
+                }
+
+                var reason = RemoveEmpty(path, folder);
+                if (reason != SkipReason.NotEmpty)
+                {
+                    results.Add(new(path, reason));
+                }
+            }
+
+            return results;
+        });
+
+    private SkipReason? RemoveEmpty(string path, CleanupFolder folder)
+    {
+        var problem = PathRules.Check(path, folder, _locations, out var plain);
+        if (problem is not null)
+        {
+            return problem;
+        }
+
+        problem = HeldFolders.TryHold(plain, out var parents);
+        using (parents)
+        {
+            if (problem is not null)
+            {
+                return problem;
+            }
+
+            using var handle = NativeFile.Open(plain, NativeFile.DeleteAccess | NativeFile.ReadAttributes, FileShare.ReadWrite);
+            if (handle.IsInvalid || NativeFile.ReadKind(handle) is not { IsFolder: true, IsLink: false, IsOnlineOnly: false }
+                || !string.Equals(NativeFile.ReadRealPath(handle), plain, StringComparison.OrdinalIgnoreCase)
+                || NativeFile.ReadIdentity(handle) is not { } actual || !actual.IsSameFile(folder.Subfolders[path]))
+            {
+                return SkipReason.Changed;
+            }
+
+            if (ProtectedLocations.IsInRepository(plain + @"\entry"))
+            {
+                return SkipReason.Protected;
+            }
+
+            // Windows checks emptiness atomically on the same handle. Never recurse.
+            if (NativeFile.TryDelete(handle) is { } failure)
+            {
+                return failure;
+            }
+
+            handle.Dispose();
+            using var left = NativeFile.OpenForChecking(plain);
+            return left.IsInvalid && NativeFile.LastProblem() == SkipReason.Missing ? null : SkipReason.Unconfirmed;
+        }
+    }
+
     private SkipReason? DeletePermanently(PlannedFile planned, CleanupFolder folder)
     {
         var problem = CheckedFile.TryOpen(planned.Path, planned.Identity, folder, _locations, out var file);
@@ -126,6 +203,16 @@ public sealed class FileRemover : IFileRemover
             if (problem is not null)
             {
                 return problem;
+            }
+
+            if (folder.CreatedBefore is { } cutoff && File.GetCreationTimeUtc(file!.Handle) >= cutoff)
+            {
+                return SkipReason.Changed;
+            }
+
+            if (folder.Browser is { } browser && CleanupEnvironment.Running(browser))
+            {
+                return SkipReason.InUse;
             }
 
             problem = NativeFile.TryDelete(file!.Handle);

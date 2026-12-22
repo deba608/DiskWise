@@ -12,6 +12,10 @@ public sealed record FileOutcome(string Path, SkipReason? Problem)
 /// </summary>
 public interface IFileRemover
 {
+    Task<IReadOnlyList<FileOutcome>> RemoveEmptiedFoldersAsync(
+        CleanupFolder folder, IReadOnlyList<string> deletedFiles, CancellationToken token) =>
+        Task.FromResult<IReadOnlyList<FileOutcome>>([]);
+
     Task<SkipReason?> EmptyBinAsync(Cleanup.BinInfo approved, CancellationToken token) =>
         Task.FromResult<SkipReason?>(SkipReason.RecyclingUnavailable);
 

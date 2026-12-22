@@ -77,10 +77,14 @@ public sealed class CleanupAnalyzer : ICleanupAnalyzer
         {
             token.ThrowIfCancellationRequested();
             roots++;
-            var scope = rule.KnownFolder == "Downloads" ? _testDownloads : new CleanupFolder(root, true);
+            var cutoff = DateTime.UtcNow.AddDays(-rule.Match.MinimumAgeDays);
+            var scope = rule.KnownFolder == "Downloads" ? _testDownloads : new CleanupFolder(root, true)
+            {
+                Browser = rule.RequiresClosed.FirstOrDefault(),
+                CreatedBefore = rule.Match.MinimumAgeDays == 0 ? null : cutoff,
+            };
             var pending = new Stack<(string Path, int Depth)>();
             pending.Push((root, 1));
-            var cutoff = DateTime.UtcNow.AddDays(-rule.Match.MinimumAgeDays);
             while (pending.TryPop(out var current))
             {
                 token.ThrowIfCancellationRequested();
@@ -103,6 +107,11 @@ public sealed class CleanupAnalyzer : ICleanupAnalyzer
                 {
                     skipped++;
                     continue;
+                }
+
+                if (current.Depth > 1 && scope is { AllowsPermanentDelete: true } && held.LastIdentity is { } id)
+                {
+                    scope.Subfolders[current.Path] = id;
                 }
 
                 try

@@ -23,6 +23,7 @@ internal static class NativeFile
     private const int SharingViolation = 32;
     private const int LockViolation = 33;
     private const int DifferentDevice = 17;
+    private const int DirectoryNotEmpty = 145;
     private const int FileExists = 80;
     private const int AlreadyExists = 183;
 
@@ -39,6 +40,7 @@ internal static class NativeFile
     public static SkipReason ToReason(int error) => error switch
     {
         NativeMethods.FileNotFound or NativeMethods.PathNotFound => SkipReason.Missing,
+        DirectoryNotEmpty => SkipReason.NotEmpty,
         AccessDenied => SkipReason.AccessDenied,
         SharingViolation or LockViolation => SkipReason.InUse,
         FileExists or AlreadyExists => SkipReason.DestinationExists,
