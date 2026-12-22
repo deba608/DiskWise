@@ -1,12 +1,20 @@
-<img src="docs/images/logo.png" width="88" alt="DiskWise logo">
-
-# DiskWise
-
-[![Build and test](https://github.com/deba608/DiskWise/actions/workflows/build.yml/badge.svg)](https://github.com/deba608/DiskWise/actions/workflows/build.yml)
-![Platform: Windows 11](https://img.shields.io/badge/platform-Windows%2011-0078D4)
-![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
-
-**See where your storage goes, then clean and organize it safely.**
+<div align="center">
+  <img src="docs/images/logo.png" width="96" alt="DiskWise logo">
+  <h1>DiskWise</h1>
+  <p><strong>See where your storage goes, then clean and organize it safely.</strong></p>
+  <p>
+    <a href="https://github.com/deba608/DiskWise/actions/workflows/build.yml"><img src="https://github.com/deba608/DiskWise/actions/workflows/build.yml/badge.svg" alt="Build and test"></a>
+    <img src="https://img.shields.io/badge/platform-Windows%2011-0078D4" alt="Platform: Windows 11">
+    <img src="https://img.shields.io/badge/.NET-10-512BD4" alt=".NET 10">
+  </p>
+  <p>
+    <a href="https://github.com/deba608/DiskWise/releases"><strong>Download for Windows 11</strong></a>
+    &nbsp;·&nbsp;
+    <a href="#install-and-run">Install guide</a>
+    &nbsp;·&nbsp;
+    <a href="docs/RELEASE_NOTES.md">Release notes</a>
+  </p>
+</div>
 
 DiskWise is a local Windows 11 desktop app. Scans are read-only, every cleanup or move asks first, and the app makes no network requests.
 
@@ -15,6 +23,7 @@ DiskWise is a local Windows 11 desktop app. Scans are read-only, every cleanup o
 ## Contents
 
 - [What you can do](#what-you-can-do)
+- [Safety by design](#safety-by-design)
 - [Interface](#interface)
 - [Install and run](#install-and-run)
 - [Find what uses space](#find-what-uses-space)
@@ -35,6 +44,16 @@ DiskWise is a local Windows 11 desktop app. Scans are read-only, every cleanup o
 | Review temporary files and caches before removing them | Clean |
 | Sort Downloads or Desktop into folders by type | Organize |
 | Undo a move or review past runs | History |
+
+## Safety by design
+
+- Scans are read-only. Nothing changes until you confirm it.
+- Personal files go to the Recycle Bin, never straight to permanent deletion.
+- Permanent deletion is named clearly, and Cancel is always the default.
+- Partitions are view-only.
+- The app is designed to run without administrator rights and makes no network requests.
+
+The full rules are in [Safety](docs/SAFETY.md).
 
 ## Interface
 
@@ -122,6 +141,8 @@ Only files directly in the chosen folder are considered. See the [supported type
 | F5 | Refresh, scan, check or preview again on the current page |
 | Esc | Cancel an operation or dismiss a confirmation |
 | Delete | Request recycling in the file lists, subject to confirmation |
+
+---
 
 ## Build from source
 
