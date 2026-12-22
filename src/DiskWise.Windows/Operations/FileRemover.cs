@@ -118,30 +118,9 @@ public sealed class FileRemover : IFileRemover
                 }
             }
 
-            ShellRecycling.TryRecycle(path, chosen => IsStillPlanned(chosen, path, planned.Identity));
-
-            // The open handle follows the file, so it shows where this exact file ended up.
-            var real = NativeFile.ReadRealPath(file.Handle);
-            if (IsInRecycleBin(real))
-            {
-                return null;
-            }
-
-            // Look again by name, because the open handle still gives the old path for a file that was deleted.
-            return HasIdentity(path, planned.Identity) ? SkipReason.CannotRecycle : SkipReason.Unconfirmed;
+            // The shell acts on a name, which can be replaced after an identity check.
+            // Refuse until recycling can be tied to the checked file without that race.
+            return SkipReason.CannotRecycle;
         }
     }
-
-    private static bool IsStillPlanned(string chosen, string path, FileIdentity identity) =>
-        string.Equals(chosen, path, StringComparison.OrdinalIgnoreCase) && HasIdentity(path, identity);
-
-    private static bool HasIdentity(string path, FileIdentity identity)
-    {
-        using var now = NativeFile.OpenForChecking(path);
-        return !now.IsInvalid && NativeFile.ReadIdentity(now) == identity;
-    }
-
-    private static bool IsInRecycleBin(string? path) =>
-        path is not null && path.Split('\\') is [_, var top, _, ..]
-        && top.Equals("$Recycle.Bin", StringComparison.OrdinalIgnoreCase);
 }

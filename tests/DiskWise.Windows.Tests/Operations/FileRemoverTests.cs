@@ -26,6 +26,17 @@ public sealed class FileRemoverTests : IDisposable
         (await _remover.RecycleAsync([file], RecycleOnly, default)).Single().Problem;
 
     [Fact]
+    public async Task Recycling_is_refused_until_the_checked_file_can_be_held_safely()
+    {
+        var path = _folder.File("untouched.txt", 10);
+        var plan = await Plan(path);
+
+        Assert.Equal(SkipReason.CannotRecycle, await Recycle(plan));
+        Assert.True(File.Exists(path));
+        Assert.Equal(plan.Identity, (await Plan(path)).Identity);
+    }
+
+    [Fact]
     public async Task Permanent_delete_removes_only_the_planned_file()
     {
         var chosen = _folder.File("a.", 10);

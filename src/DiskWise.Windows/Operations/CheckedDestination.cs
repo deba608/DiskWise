@@ -26,7 +26,7 @@ internal sealed class CheckedDestination : IDisposable
             return problem;
         }
 
-        problem = HoldOrCreateFolder(plain, out var folders)
+        problem = HeldFolders.TryHold(plain, out var folders)
             ?? (ProtectedLocations.IsInRepository(plain) ? SkipReason.Protected : (SkipReason?)null)
             ?? (folders.Volume != volume ? SkipReason.DifferentDrive : (SkipReason?)null)
             ?? CheckIsFree(plain);
@@ -49,45 +49,4 @@ internal sealed class CheckedDestination : IDisposable
         return found == SkipReason.Missing ? null : found;
     }
 
-    private static SkipReason? HoldOrCreateFolder(string path, out HeldFolders folders)
-    {
-        var problem = HeldFolders.TryHold(path, out folders);
-        if (problem != SkipReason.Missing)
-        {
-            return problem;
-        }
-
-        // Create only the last folder, and only below folders that are real and held.
-        folders.Dispose();
-        var folder = path[..path.LastIndexOf('\\')];
-        problem = HeldFolders.TryHold(folder, out folders);
-        if (problem is not null)
-        {
-            return problem;
-        }
-
-        // Never make a folder inside a repository, not even an empty one.
-        if (ProtectedLocations.IsInRepository(folder))
-        {
-            return SkipReason.Protected;
-        }
-
-        using (folders)
-        {
-            try
-            {
-                Directory.CreateDirectory(ExactPath.ForWindows(folder));
-            }
-            catch (UnauthorizedAccessException)
-            {
-                return SkipReason.AccessDenied;
-            }
-            catch (IOException)
-            {
-                return SkipReason.Failed;
-            }
-        }
-
-        return HeldFolders.TryHold(path, out folders);
-    }
 }
