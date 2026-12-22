@@ -66,11 +66,11 @@ Build one milestone at a time. A milestone is finished only when its "Done when"
 
 **Read:** Cleanup rules, PRD (Clean), UI specification (Clean)
 
-- [ ] M5-1 Rule loading and validation
-- [ ] M5-2 Analysis for each version 1 rule
-- [ ] M5-3 Review, confirmation and results screens
-- [ ] M5-4 Excluded folders
-- [ ] M5-5 "Move to Recycle Bin" in Biggest files (done in M4-6)
+- [x] M5-1 Rule loading and validation
+- [x] M5-2 Analysis for each version 1 rule
+- [x] M5-3 Review, confirmation and results screens
+- [x] M5-4 Excluded folders
+- [x] M5-5 "Move to Recycle Bin" in Biggest files (done in M4-6)
 
 **Done when:** every rule has tests for what it must and must not match.
 

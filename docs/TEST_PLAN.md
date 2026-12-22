@@ -51,6 +51,10 @@ Online-only files are checked by hand with OneDrive: scanning must not download 
 
 For each rule, test a matching file, a file that is too new, a file outside the folder, a link inside the folder, a missing folder and a running browser where it applies.
 
+Also verify that the embedded catalog rejects unknown IDs, redirected roots and weakened match conditions. Test the Recycle Bin with simulated empty and nonempty totals and a fake remover. Never empty the machine's bin in a test.
+
+Check that a redirected Downloads folder is excluded from permanent cleanup. Only original subfolders left empty by the selected files may be removed. Keep replaced folders, nonempty folders and rule roots. Changing exclusions invalidates the preview. Verify mixed confirmation, cancellation and partial results.
+
 ## Organizer
 
 Test each file type, uppercase extensions, files without an extension, hidden files, shortcuts, unfinished downloads, `desktop.ini`, and a second run on an already organized folder. The second run must propose no moves.

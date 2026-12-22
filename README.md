@@ -4,7 +4,7 @@
 
 DiskWise is a Windows 11 desktop app that shows where your storage goes, then helps you clean junk and organize files without putting the ones you need at risk. It runs entirely on your PC and makes no network requests.
 
-> **Status:** early development. Overview and Space used are working; Clean and Organize are planned. See the [roadmap](docs/ROADMAP.md).
+> **Status:** early development. Overview, Space used and Clean are available. Organize is planned. See the [roadmap](docs/ROADMAP.md).
 
 ## Features
 
@@ -12,7 +12,7 @@ DiskWise is a Windows 11 desktop app that shows where your storage goes, then he
 |---|---|---|
 | Overview | Drives, physical disks and partitions with used and free space, plain-language explanations and low-space warnings | Available |
 | Space used | Scans a drive or folder; biggest folders and files, file types, installed apps and a linked treemap | Available |
-| Clean | Finds temporary files and caches, with review and confirmation before anything is removed | Planned |
+| Clean | Finds temporary files and caches, with review and confirmation before anything is removed | Available |
 | Organize | Sorts Downloads, Desktop or a chosen folder into folders by type, with a preview and undo | Planned |
 
 ## Safety first
