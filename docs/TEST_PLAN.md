@@ -84,8 +84,20 @@ The automated confirmation check reads the WPF automation name, help text, initi
 - [ ] No network traffic seen while using every screen
 - [x] Known limits are listed in the [release notes](RELEASE_NOTES.md)
 
-### 1.0.0 candidate evidence
+### 1.0.0 verification
 
-The Release build passed with no warnings. All 324 tests passed. The ZIP checksum matched after packaging. With the .NET root variables pointed at an empty location, the extracted app loaded its own coreclr.dll. Windows UI Automation selected all six screens. Settings was inspected with light and dark themes. TCP endpoint samples showed no connections during navigation.
+- Release built with zero warnings. All 325 tests passed, including 65 Core, 66 App and 194 Windows tests.
+- The [portable check](../scripts/verify-portable.ps1) matched the ZIP checksum, verified that DiskWise loaded the extracted `coreclr.dll` and selected all six screens through Windows UI Automation. A corrupt sample failed before extraction. The clean-machine check rejected this unelevated administrator account.
+- Keyboard navigation reached all six screens. The Overview disk label exposed the disk number, model and capacity. Six partition sizes matched Windows storage commands. Compare the layout visually with Disk Management as well.
+- Settings was inspected in light and dark themes. With sample data, Clean exposed the question and irreversible action to UI Automation and focused Cancel. Narrator announced Cancel. Verify the full spoken warning and repeated controls. WPF renders at three scales do not cover actual Windows scaling or contrast themes.
+- No TCP endpoints appeared in samples. A launch-to-exit trace during keyboard navigation recorded no managed socket, DNS, HTTP, TLS or QUIC events. A loopback control recorded two socket events. Neither trace lost events. Native traffic and full workflows still need system-level monitoring.
 
-This machine has .NET installed and the account belongs to Administrators with an unelevated token. The local checks do not establish compatibility with a clean PC or a standard account. Repeat with the same ZIP on Windows 11 x64 without .NET 10 installed, from a standard account. Complete the manual checks above and monitor network activity throughout all workflows, including short-lived and UDP traffic.
+### Repeat on a clean PC
+
+Use a fresh Windows 11 x64 desktop without modern .NET installed. Sign in with a standard account outside Administrators. Copy the verification script, ZIP and matching checksum into one folder. Run from that folder in 64-bit Windows PowerShell.
+
+```powershell
+powershell -NoProfile -File .\verify-portable.ps1 -Zip .\DiskWise-1.0.0-win-x64.zip -RequireCleanMachine
+```
+
+The script checks common runtime locations, launches the extracted app and closes that instance after navigation. It leaves the temporary folder for inspection. Record the SHA-256, Windows build and results without personal paths. Only tick the environment checks after confirming the PC configuration and a successful run. Complete the manual checks above using disposable sample files and monitor short-lived connections and UDP throughout.
