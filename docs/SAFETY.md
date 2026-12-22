@@ -28,7 +28,7 @@ Cleaning and organizing must refuse these, and anything inside them:
 - the Windows folder
 - `Program Files`, `Program Files (x86)` and `ProgramData`
 - `System Volume Information`, `$Recycle.Bin`, `Recovery` and `Boot`
-- the root of any drive, and the root of any user profile
+- the root of any drive, and the root of any user profile, including files directly in them
 - `.ssh`, `.gnupg`, `.aws`, `.azure`, `.kube`
 - any folder containing `.git`, `.hg` or `.svn`, and its subfolders
 - other users' profiles
@@ -42,7 +42,8 @@ Emptying the Recycle Bin uses the Windows function for that purpose. It never to
 1. Convert to a full path, keeping names that end in a dot or a space exact. Use the `\\?\` form.
 2. Compare whole folder names, ignoring case. `C:\Temp2` is not inside `C:\Temp`.
 3. Check the real final path from an open handle, not only the text.
-4. If any check fails or is uncertain, refuse.
+4. Keep every folder above the file open until the action ends, so none can be swapped for a link.
+5. If any check fails or is uncertain, refuse.
 
 ## Wording
 

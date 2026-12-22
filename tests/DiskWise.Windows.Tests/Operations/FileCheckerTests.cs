@@ -6,6 +6,13 @@ namespace DiskWise.Windows.Tests.Operations;
 
 public sealed class FileCheckerTests : IDisposable
 {
+    [Fact]
+    public void Cleanup_folder_cannot_be_created_or_modified_by_public_callers()
+    {
+        Assert.Empty(typeof(CleanupFolder).GetConstructors());
+        Assert.All(typeof(CleanupFolder).GetProperties(), property => Assert.Null(property.SetMethod));
+    }
+
     private readonly TestFolder _folder = new();
 
     public void Dispose() => _folder.Dispose();
@@ -103,12 +110,12 @@ public sealed class FileCheckerTests : IDisposable
         var path = _folder.File("a long file name.txt", 10);
         var buffer = new char[1024];
         var length = NativeFile.GetShortPathName(path, buffer, buffer.Length);
-        var shortPath = new string(buffer, 0, length);
-        if (!shortPath.Contains('~'))
+        var shortPath = $@"{_folder.Path}\{Path.GetFileName(new string(buffer, 0, length))}";
+        if (!Path.GetFileName(shortPath).Contains('~'))
         {
             Skip.Test("This drive does not make short names.");
         }
 
-        Assert.NotNull((await Check(shortPath)).Problem);
+        Assert.Equal(SkipReason.UnsafePath, (await Check(shortPath)).Problem);
     }
 }

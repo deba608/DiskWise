@@ -78,13 +78,14 @@ Show this value. It includes protected folders, shadow copies and file system da
 
 See [Safety](SAFETY.md) for the rules this must follow.
 
-- **Recycle:** use `IFileOperation` on a dedicated STA thread with `FOFX_RECYCLEONDELETE`. A progress sink must check `TSF_DELETE_RECYCLE_IF_POSSIBLE` in `PreDeleteItem` and stop the operation if it is missing. Otherwise Windows may delete permanently.
+- **Recycle:** use `ITransferSource.RecycleItem` on a dedicated STA thread. It can only recycle or fail. Do not use `IFileOperation`: when a file is too big for the bin, it deletes it permanently or asks the user in its own window, even though `PreDeleteItem` reports `TSF_DELETE_RECYCLE_IF_POSSIBLE`. After recycling, an open handle to the file must show that it is now in the Recycle Bin.
 - **Permanent:** allowed only for rules marked `permanent`. Open the file without following links, confirm its identity on that handle, then delete through the same handle.
 - After either one, check that the original path is gone before reporting success.
 
 ## Moving files and undo
 
 - Version 1 moves files only within the same volume.
+- Move by renaming through the checked handle, so the file that was checked is the one that moves.
 - Moves must fail if the destination exists. Never use an overwrite option.
 - The journal is an append-only JSON Lines file, one per run. Write and flush the planned move **before** moving. Write the result afterwards.
 - Undo goes in reverse order. It restores a file only if its identity, size and modified time still match and the original path is free. Otherwise it skips the file and explains why.

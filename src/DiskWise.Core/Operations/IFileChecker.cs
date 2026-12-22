@@ -4,8 +4,19 @@ namespace DiskWise.Core.Operations;
 public sealed record PlannedFile(string Path, FileIdentity Identity);
 
 /// <summary>A folder named by a built-in cleanup rule. Only built-in rules may create one.</summary>
-/// <param name="AllowsPermanentDelete">True only for rules marked permanent.</param>
-public sealed record CleanupFolder(string Path, bool AllowsPermanentDelete);
+public sealed class CleanupFolder
+{
+    internal CleanupFolder(string path, bool allowsPermanentDelete)
+    {
+        Path = path;
+        AllowsPermanentDelete = allowsPermanentDelete;
+    }
+
+    public string Path { get; }
+
+    /// <summary>True only for rules marked permanent.</summary>
+    public bool AllowsPermanentDelete { get; }
+}
 
 /// <param name="Plan">The file to act on, or null when it must be left alone.</param>
 public sealed record FileCheck(string Path, PlannedFile? Plan, SkipReason? Problem);

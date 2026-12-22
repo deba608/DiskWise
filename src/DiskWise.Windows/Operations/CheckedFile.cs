@@ -29,32 +29,13 @@ internal sealed class CheckedFile : IDisposable
         string path, FileIdentity? planned, CleanupFolder? folder, ProtectedLocations locations, out CheckedFile? file)
     {
         file = null;
-        if (ExactPath.Parse(path) is not { } plain)
+        var problem = PathRules.Check(path, folder, locations, out var plain);
+        if (problem is not null)
         {
-            return SkipReason.UnsafePath;
+            return problem;
         }
 
-        string? ruleFolder = null;
-        if (folder is not null)
-        {
-            ruleFolder = ExactPath.Parse(folder.Path);
-            if (ruleFolder is null)
-            {
-                return SkipReason.UnsafePath;
-            }
-
-            if (!PathBoundary.IsInside(ruleFolder, plain))
-            {
-                return SkipReason.OutsideRule;
-            }
-        }
-
-        if (locations.IsProtectedByName(plain, ruleFolder))
-        {
-            return SkipReason.Protected;
-        }
-
-        var problem = HeldFolders.TryHold(plain, out var folders);
+        problem = HeldFolders.TryHold(plain, out var folders);
         SafeFileHandle? handle = null;
         var identity = default(FileIdentity);
         try

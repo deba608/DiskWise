@@ -24,7 +24,7 @@ Read `docs/SAFETY.md` and the "Removing files", "Moving files and undo" and "Fil
 
 | Mistake | Result |
 |---|---|
-| Recycling without checking that recycling is possible | Windows may delete permanently |
+| Recycling with `IFileOperation` | Windows deletes a file that is too big for the bin permanently |
 | `path.StartsWith(root)` | `C:\Temp2` is treated as inside `C:\Temp` |
 | `Path.GetFullPath` on names ending in a dot or space | A different file may be affected |
 | Checking only the last part of the path for links | A parent junction can redirect the action |

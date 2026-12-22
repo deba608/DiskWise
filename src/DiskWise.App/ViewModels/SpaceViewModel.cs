@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using DiskWise.Core;
 using DiskWise.Core.Apps;
 using DiskWise.Core.Disks;
+using DiskWise.Core.Operations;
 using DiskWise.Core.Scanning;
 using DiskWise.Core.Shell;
 
@@ -19,7 +20,10 @@ public sealed partial class SpaceViewModel : ObservableObject
     private readonly IFolderFiles _files;
     private readonly IInstalledAppProvider _installedApps;
     private readonly IShellActions _shell;
+    private readonly IFileChecker _checker;
+    private readonly IFileRemover _remover;
     private readonly Func<string?> _pickFolder;
+    private readonly Func<Confirmation, bool> _confirm;
     private readonly Dictionary<string, CompletedScan> _scans = new(StringComparer.OrdinalIgnoreCase);
 
     private FolderNode? _folder;
@@ -34,14 +38,20 @@ public sealed partial class SpaceViewModel : ObservableObject
         IFolderFiles files,
         IInstalledAppProvider installedApps,
         IShellActions shell,
-        Func<string?> pickFolder)
+        IFileChecker checker,
+        IFileRemover remover,
+        Func<string?> pickFolder,
+        Func<Confirmation, bool> confirm)
     {
         _disks = disks;
         _scanner = scanner;
         _files = files;
         _installedApps = installedApps;
         _shell = shell;
+        _checker = checker;
+        _remover = remover;
         _pickFolder = pickFolder;
+        _confirm = confirm;
         CancelCommand = ScanCommand.CreateCancelCommand();
     }
 
@@ -235,6 +245,69 @@ public sealed partial class SpaceViewModel : ObservableObject
     private void Show(string? path) => Notice = _shell.ShowInFileExplorer(path!)
         ? null
         : "That item is no longer there. Scan again to update the list.";
+
+    /// <summary>Checks one file, asks the user, and moves it to the Recycle Bin.</summary>
+    [RelayCommand(CanExecute = nameof(CanShow))]
+    private async Task RecycleAsync(string? path)
+    {
+        var name = Path.GetFileName(path!);
+        Notice = null;
+        try
+        {
+            var check = (await _checker.CheckAsync([path!], null, CancellationToken.None))[0];
+            if (check.Plan is not { } plan)
+            {
+                Notice = LeftAlone(name, check.Problem ?? SkipReason.Failed);
+                return;
+            }
+
+            if (!_confirm(new(
+                $"Move {name} to the Recycle Bin?",
+                $"{plan.Path}\n{SizeText.Format(plan.Identity.Size)}\n\n"
+                    + "You can restore it from the Recycle Bin. It keeps using space until you empty the bin.",
+                "Move to Recycle Bin")))
+            {
+                return;
+            }
+
+            var outcome = (await _remover.RecycleAsync([plan], null, CancellationToken.None))[0];
+            if (outcome.Problem is { } problem)
+            {
+                Notice = LeftAlone(name, problem);
+                return;
+            }
+
+            await RemoveFromListsAsync(path!);
+            Notice = $"{name} is in the Recycle Bin. Its space is freed when you empty the bin. "
+                + "Scan again to update the totals.";
+        }
+        catch (Exception)
+        {
+            Notice = LeftAlone(name, SkipReason.Unconfirmed);
+        }
+    }
+
+    private static string LeftAlone(string name, SkipReason reason) => reason == SkipReason.Unconfirmed
+        ? $"{name}: {SkipReasonText.Format(reason)}"
+        : $"{name} was left alone. {SkipReasonText.Format(reason)}";
+
+    private async Task RemoveFromListsAsync(string path)
+    {
+        foreach (var (target, scan) in _scans.ToList())
+        {
+            _scans[target] = scan with
+            {
+                Result = scan.Result with { BiggestFiles = [.. scan.Result.BiggestFiles.Where(f => f.Path != path)] },
+            };
+        }
+
+        BiggestFiles = [.. BiggestFiles.Where(f => f.Path != path)];
+        if (_folder is { } folder)
+        {
+            // Files are listed from the disk each time, so this shows what is really there now.
+            await OpenFolderAsync(folder, null);
+        }
+    }
 
     [RelayCommand]
     private void OpenInstalledApps() => _shell.OpenInstalledApps();
