@@ -27,7 +27,7 @@ public sealed class ShellViewModel : ObservableObject
             new("Overview", "Overview", "\uE80F", "DiskWise changes nothing until you approve it.", overview),
             new("Space used", "What's using space", "\uEDA2", "Find your biggest folders, files and apps.", space),
             new("Clean", "Clean", "\uEA99", "Review temporary files and caches before removing them.", clean),
-            new("Organize", "Organize", "\uE8B7", "Sort a folder by file type, with preview and undo.", organize),
+            new("Organize", "Organize", "\uE8B7", "Sort a folder by type or month, with preview and undo.", organize),
         ];
 
         _currentPage = MainPages[0];
