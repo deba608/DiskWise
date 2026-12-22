@@ -1,10 +1,38 @@
 # DiskWise
 
 [![Build and test](https://github.com/deba608/DiskWise/actions/workflows/build.yml/badge.svg)](https://github.com/deba608/DiskWise/actions/workflows/build.yml)
+![Platform: Windows 11](https://img.shields.io/badge/platform-Windows%2011-0078D4)
+![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
 
-DiskWise shows where storage goes, helps you review temporary files and sorts personal files by type. Scans are read-only. Cleaning and moving require confirmation.
+**See where your storage goes, then clean and organize it safely.**
 
-**Version 1.0.0 is in release testing.** See the [release notes](docs/RELEASE_NOTES.md) and [remaining checks](docs/TEST_PLAN.md#release-checklist).
+DiskWise is a local Windows 11 desktop app. Scans are read-only, every cleanup or move asks first, and the app makes no network requests.
+
+> **Status:** Version 1.0.0 is in release testing. See the [release notes](docs/RELEASE_NOTES.md) and [remaining checks](docs/TEST_PLAN.md#release-checklist).
+
+## Contents
+
+- [What you can do](#what-you-can-do)
+- [Interface](#interface)
+- [Install and run](#install-and-run)
+- [Find what uses space](#find-what-uses-space)
+- [Review a cleanup](#review-a-cleanup)
+- [Organize a folder](#organize-a-folder)
+- [Settings, history and troubleshooting](#settings-history-and-troubleshooting)
+- [Keyboard shortcuts](#keyboard-shortcuts)
+- [Build from source](#build-from-source)
+- [Documentation](#documentation)
+- [License](#license)
+
+## What you can do
+
+| Task | Where |
+|---|---|
+| See every drive and partition, with used and free space | Overview |
+| Find the biggest folders, files, file types and apps | Space used |
+| Review temporary files and caches before removing them | Clean |
+| Sort Downloads or Desktop into folders by type | Organize |
+| Undo a move or review past runs | History |
 
 ## Interface
 
@@ -35,7 +63,7 @@ DiskWise uses a calm, native Windows 11 style: generous spacing, plain words and
 
 Confirmation is always the safe default, and button text names the action — for example, "Move 42 files" rather than "OK". The app works with the keyboard and a screen reader; see the [UI and UX plan](docs/UX_PLAN.md) and [UI specification](docs/UI_SPEC.md) for the full design.
 
-## Run the portable app
+## Install and run
 
 1. On **Windows 11 x64**, download the ZIP and matching `.sha256` file from [GitHub Releases](https://github.com/deba608/DiskWise/releases) when available. The source archives do not contain the app.
 2. Open PowerShell in the download folder. Compare the two hashes below, ignoring letter case. If they differ, discard the download.
@@ -47,7 +75,7 @@ Confirmation is always the safe default, and button text names the action — fo
 
 3. Choose **Extract All** and open **DiskWise.exe** from the extracted folder. Keep its supporting files together. The app includes .NET and runs without administrator rights.
 
-The app is **unsigned**. Windows may show an unknown publisher warning. The checksum verifies the download against the published ZIP. It does not verify the publisher.
+> **Note:** The app is unsigned, so Windows may show an unknown publisher warning. The checksum verifies the download against the published ZIP. It does not verify the publisher.
 
 ## Find what uses space
 
@@ -63,7 +91,7 @@ The app is **unsigned**. Windows may show an unknown publisher warning. The chec
 3. Review the size, explanation and action for each group. Choose **View files** for exact paths. Untick groups you want to keep. Review unfinished downloads and installers before selecting them.
 4. Choose **Clean…** and read the confirmation. Permanent deletion cannot be undone. **Cancel** is the default. Check **Results** for skipped items and reasons.
 
-Emptying the Recycle Bin is a separate action covering the entire bin on all drives, including items recycled outside DiskWise. Folder exclusions do not protect items already in the bin.
+> **Permanent deletion cannot be undone.** Emptying the Recycle Bin is separate: it covers the whole bin on every drive, including items recycled outside DiskWise. Folder exclusions do not protect items already in the bin.
 
 ## Organize a folder
 
@@ -94,6 +122,8 @@ Only files directly in the chosen folder are considered. See the [supported type
 | Delete | Request recycling in the file lists, subject to confirmation |
 
 ## Build from source
+
+### Requirements
 
 - Windows 11, 64-bit
 - [.NET 10 SDK](docs/PREREQUISITES.md) to build, run and test the app
