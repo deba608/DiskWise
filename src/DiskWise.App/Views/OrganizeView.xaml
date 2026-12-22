@@ -23,6 +23,8 @@
         <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" Height="4" AutomationProperties.Name="Organize progress"
                      Visibility="{Binding IsScanning, Converter={StaticResource Visible}}" />
         <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+            <Button DockPanel.Dock="Right" Content="Move files" Command="{Binding MoveCommand}" Style="{DynamicResource AccentButtonStyle}" />
+            <Button DockPanel.Dock="Right" Content="Undo" Command="{Binding UndoCommand}" Margin="0,0,8,0" />
             <TextBlock Text="{Binding Summary}" VerticalAlignment="Center" FontWeight="SemiBold" />
         </DockPanel>
         <ListBox ItemsSource="{Binding Rows}" AutomationProperties.Name="Move preview" IsEnabled="{Binding Idle}"

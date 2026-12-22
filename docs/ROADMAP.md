@@ -80,7 +80,7 @@ Build one milestone at a time. A milestone is finished only when its "Done when"
 
 - [x] M6-1 Build a plan by file type
 - [x] M6-2 Preview with untick and reasons
-- [ ] M6-3 Move, results and Undo
+- [x] M6-3 Move, results and Undo
 - [ ] M6-4 History screen
 
 **Done when:** a run can be undone after restarting the app.

@@ -46,11 +46,29 @@ public sealed class ShellViewModel : ObservableObject
         if (clean is not null)
         {
             clean.LoadSettings();
-            clean.OtherActionRunning = () => space.RecycleCommand.IsRunning;
-            space.CleanupRunning = () => clean.IsScanning;
+            clean.OtherActionRunning = () => space.RecycleCommand.IsRunning || organize?.IsScanning == true;
+            space.CleanupRunning = () => clean.IsScanning || organize?.IsScanning == true;
             clean.PropertyChanged += (_, _) => space.RecycleCommand.NotifyCanExecuteChanged();
             space.RecycleCommand.PropertyChanged += (_, _) => clean.CleanCommand.NotifyCanExecuteChanged();
         }
+        if (organize is not null)
+        {
+            organize.OtherActionRunning = () => clean?.IsScanning == true || space.RecycleCommand.IsRunning;
+            organize.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(organize.IsScanning))
+                {
+                    space.RecycleCommand.NotifyCanExecuteChanged();
+                    clean?.CleanCommand.NotifyCanExecuteChanged();
+                }
+            };
+            space.RecycleCommand.PropertyChanged += (_, _) => organize.Changed();
+            if (clean is not null)
+            {
+                clean.PropertyChanged += (_, _) => organize.Changed();
+            }
+        }
+
         LoadCommand = new RelayCommand(() =>
         {
             overview.LoadCommand.Execute(null);
