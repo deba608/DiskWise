@@ -2,6 +2,8 @@
 
 Rules are data files built into the app. Users can exclude folders, but cannot add deletion rules in version 1.
 
+Use **Settings** or **Clean → Excluded folders** to edit the same list. After a change, run **Check for files** again. Exclusions apply to Clean and do not control the Organize preview.
+
 ## Rules for version 1
 
 | ID | What | Where | Conditions | Action | Selected by default |

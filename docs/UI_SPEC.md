@@ -63,7 +63,7 @@ C: > Users > Name
 ## Clean
 
 ```text
-[ Check for junk ]
+  [ Check for files ]
 
 [x] Temporary files     2.1 GB    4,210 files   Low risk    [View files]
     Left behind by apps. Nothing from the last 3 days.

@@ -2,31 +2,69 @@
 
 [![Build and test](https://github.com/deba608/DiskWise/actions/workflows/build.yml/badge.svg)](https://github.com/deba608/DiskWise/actions/workflows/build.yml)
 
-DiskWise is a Windows 11 desktop app that shows where your storage goes, then helps you clean junk and organize files without putting the ones you need at risk. It runs entirely on your PC and makes no network requests.
+DiskWise shows where storage goes, helps you review temporary files and sorts personal files by type. Scans are read-only. Cleaning and moving require confirmation.
 
-> **Status:** M6 includes Organize and History. Release checks are still pending. See the [roadmap](docs/ROADMAP.md).
+**Version 1.0.0 is in release testing.** See the [release notes](docs/RELEASE_NOTES.md) and [remaining checks](docs/TEST_PLAN.md#release-checklist).
 
-## Features
+## Run the portable app
 
-| Area | What it does | Status |
-|---|---|---|
-| Overview | Drives, physical disks and partitions with used and free space, plain-language explanations and low-space warnings | Available |
-| Space used | Scans a drive or folder; biggest folders and files, file types, installed apps and a linked treemap | Available |
-| Clean | Finds temporary files and caches, with review and confirmation before anything is removed | Available |
-| Organize | Sorts Downloads, Desktop or a chosen folder by file type with a preview | Available |
-| History | Shows local Clean and Organize results and lets you undo moves after restarting | Available |
+1. On **Windows 11 x64**, download the ZIP and matching `.sha256` file from [GitHub Releases](https://github.com/deba608/DiskWise/releases) when available. The source archives do not contain the app.
+2. Open PowerShell in the download folder. Compare the two hashes below, ignoring letter case. If they differ, discard the download.
 
-## Safety first
+   ```powershell
+   (Get-FileHash .\DiskWise-1.0.0-win-x64.zip -Algorithm SHA256).Hash
+   Get-Content .\DiskWise-1.0.0-win-x64.zip.sha256
+   ```
 
-1. Nothing changes until you have seen it and agreed.
-2. Personal files go to the Recycle Bin, never straight to permanent deletion.
-3. The app says clearly when it could not read, move or delete something.
-4. Partitions are view-only.
-5. Everything stays on the PC. The app makes no network requests.
+3. Choose **Extract All** and open **DiskWise.exe** from the extracted folder. Keep its supporting files together. The app includes .NET and runs without administrator rights.
 
-The full rules are in [SAFETY.md](docs/SAFETY.md).
+The app is **unsigned**. Windows may show an unknown publisher warning. The checksum verifies the download against the published ZIP. It does not verify the publisher.
 
-## Requirements
+## Find what uses space
+
+1. In **Overview**, select a partition for an explanation. The map is read-only. Select **See what's using space** on a drive.
+2. In **Space used**, check the drive or select **Choose folder**, then **Scan**. Cancel stops the scan.
+3. Open a folder from the list or treemap. Use **Up** to go back. Compare **Biggest files**, **File types** and **Apps**. Unreadable folders and unaccounted space can explain differences in totals.
+4. Select a file and choose **Show in File Explorer** to inspect it. **Move to Recycle Bin** requires confirmation. Recycled files still use space until the bin is emptied.
+
+## Review a cleanup
+
+1. In **Settings**, choose **Exclude a folder** for locations Clean should skip. Their subfolders are skipped too. Changing exclusions clears the preview.
+2. Open **Clean** and choose **Check for files**. Close a browser and check again if its cache was skipped.
+3. Review the size, explanation and action for each group. Choose **View files** for exact paths. Untick groups you want to keep. Review unfinished downloads and installers before selecting them.
+4. Choose **Clean…** and read the confirmation. Permanent deletion cannot be undone. **Cancel** is the default. Check **Results** for skipped items and reasons.
+
+Emptying the Recycle Bin is a separate action covering the entire bin on all drives, including items recycled outside DiskWise. Folder exclusions do not protect items already in the bin.
+
+## Organize a folder
+
+1. Open **Organize** with Ctrl+4. Choose Downloads, Desktop or another personal folder.
+2. Select **Preview**. Review the destination for each file and untick anything you want to keep in place. A numbered name avoids a clash.
+3. Select **Move files** and confirm. Cancel stops before the next file. The results show which moves succeeded and why others were skipped.
+4. Select **Undo** immediately or open **History** later and choose the run. Edited files stay where they are. If an original name is taken, free the name before retrying Undo.
+
+Only files directly in the chosen folder are considered. See the [supported types](docs/UI_SPEC.md#folders). Undo restores files and leaves the category folders in place. For recycled files, use the Windows Recycle Bin. Permanent deletion cannot be undone.
+
+## Settings, history and troubleshooting
+
+- **Settings** offers System, Light and Dark. Windows high contrast takes priority. **Open log folder** opens the local diagnostics directory, which may be empty.
+- **History** shows Clean totals and move runs. After an interrupted move, reopen DiskWise and refresh History. Undo skips edited files and name clashes.
+- If a file is in use, close the application using it and check again. DiskWise skips protected locations, links and online-only files.
+- To update, close DiskWise and extract the new ZIP into a fresh folder. To uninstall, close DiskWise and remove the extracted app folder. Settings and history remain in `%LOCALAPPDATA%\DiskWise`. Keep the journal if you still need Undo. It contains local paths.
+
+## Keyboard shortcuts
+
+| Keys | Action |
+|---|---|
+| Ctrl+1 through Ctrl+4 | Open Overview, Space used, Clean or Organize |
+| Tab and Shift+Tab | Move between controls |
+| Enter and Backspace | Open a selected folder or go up in Space used |
+| Space | Toggle a focused checkbox or review row |
+| F5 | Refresh, scan, check or preview again on the current page |
+| Esc | Cancel an operation or dismiss a confirmation |
+| Delete | Request recycling in the file lists, subject to confirmation |
+
+## Build from source
 
 - Windows 11, 64-bit
 - [.NET 10 SDK](docs/PREREQUISITES.md) to build, run and test the app
@@ -34,7 +72,7 @@ The full rules are in [SAFETY.md](docs/SAFETY.md).
 
 DiskWise is designed to run without administrator rights. Visual Studio is not required; Visual Studio Code with the C# extension is optional. See [Prerequisites](docs/PREREQUISITES.md) for setup details.
 
-## Get started
+### Development commands
 
 ```powershell
 git clone https://github.com/deba608/DiskWise.git
@@ -46,15 +84,6 @@ dotnet run --project src/DiskWise.App
 
 Run the commands from the project folder. The app window opens after the last command.
 
-## Organize a folder
-
-1. Open **Organize** with Ctrl+4. Choose Downloads, Desktop or another personal folder.
-2. Select **Preview**. Review the destination for each file and untick anything you want to keep in place. A numbered name avoids a clash.
-3. Select **Move files** and confirm. Cancel stops before the next file. The results show which moves succeeded and why others were skipped.
-4. Select **Undo** immediately or open **History** later and choose the run. Edited files stay where they are. If an original name is taken, free the name before retrying Undo.
-
-Only files directly in the chosen folder are considered. See the [supported types](docs/UI_SPEC.md#folders). Undo restores files and leaves the category folders in place. For recycled files, use the Windows Recycle Bin. Permanent deletion cannot be undone.
-
 ## Documentation
 
 | Document | Answers |
@@ -65,6 +94,7 @@ Only files directly in the chosen folder are considered. See the [supported type
 | [UI and UX plan](docs/UX_PLAN.md) | How does it look, feel and flow? |
 | [UI specification](docs/UI_SPEC.md) | What does each screen show? |
 | [Cleanup rules](docs/CLEANUP_RULES.md) | What can be cleaned, and when? |
+| [Release notes](docs/RELEASE_NOTES.md) | What's included and what are the limits? |
 | [Roadmap](docs/ROADMAP.md) | What gets built, in what order? |
 | [Test plan](docs/TEST_PLAN.md) | How do we know it works? |
 | [Decisions](docs/DECISIONS.md) | What was chosen, and why? |

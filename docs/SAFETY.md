@@ -62,6 +62,10 @@ Preview creates no folders. Confirm only the checked moves. A destination name r
 
 Cancel stops before the next file. After interruption, recovery checks journaled moves without replaying them. Undo works in reverse order, refuses changed files and occupied original names, and leaves category folders in place. History uses the same Undo operation.
 
+## Release verification
+
+Use isolated sample files for release checks. Verify Cancel before approving any operation. Test recycling only with the test suite's own files. Simulate emptying the bin and never use a real user's bin for this check. See the [release checklist](TEST_PLAN.md#release-checklist).
+
 ## Review questions
 
 Answer these for every change that touches files:
