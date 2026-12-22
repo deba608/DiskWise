@@ -11,6 +11,7 @@ public enum SkipReason
     Link,
     OnlineOnly,
     NotAFile,
+    NotEmpty,
     Missing,
     Changed,
     InUse,

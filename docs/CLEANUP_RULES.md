@@ -57,6 +57,14 @@ Never touch cookies, history, bookmarks, passwords, sessions, extensions or site
 }
 ```
 
+## Loading and review
+
+The app reads the embedded `DiskWise.Core/Cleanup/Rules.json` catalog. Each ID has an approved version, source, exact paths, patterns, depth, age, browser requirement, action and default selection. An invalid or incomplete catalog stops analysis. The evidence links are for maintainers and are never fetched by the app.
+
+Depth 1 covers files directly in the root. Recursive rules stop at depth 64. Downloads uses the known folder itself. Chrome and Edge use profile directories with a Preferences file. Firefox uses local profiles with a matching roaming profile containing prefs.js. The bin has no file patterns or paths. Windows supplies its totals and empties it only after a separate confirmation.
+
+Exclusions are saved locally in `%LOCALAPPDATA%\DiskWise\exclusions.json`. Changing them invalidates the preview. They apply to scanned folders. Emptying the Recycle Bin covers the entire bin across drives.
+
 ## Adding a rule
 
 A rule is accepted only when all of these are true:

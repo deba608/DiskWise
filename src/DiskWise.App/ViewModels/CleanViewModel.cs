@@ -9,9 +9,10 @@ namespace DiskWise.App.ViewModels;
 public sealed partial class CleanRow(CleanupGroup group, Action changed) : ObservableObject
 {
     public CleanupGroup Group => group;
+    public bool HasFiles => group.Items.Count > 0;
     public bool Available => group.Count > 0;
     public string Size => SizeText.Format(group.Bytes);
-    public string Count => $"{group.Count:N0} items";
+    public string Count => group.Count == 1 ? "1 item" : $"{group.Count:N0} items";
     public string Risk => group.Rule.Risk == "low" ? "Low risk" : "Review";
     public string ActionText => group.Rule.Action == "permanent" ? "Permanent" : "Recycle";
     public string Details => group.Rule.Explanation + (group.Note is null ? "" : " " + group.Note);
@@ -69,7 +70,9 @@ public sealed partial class CleanViewModel : ObservableObject
     private IEnumerable<CleanupGroup> Selected => Rows.Where(r => r.Selected && r.Available).Select(r => r.Group);
     private bool MixedBin => Selected.Any(g => g.Bin is not null) && Selected.Count() > 1;
     public string Summary => MixedBin ? "Select the Recycle Bin separately."
-        : $"Selected  {Selected.Sum(g => g.Count):N0} items   ·   {SizeText.Format(Selected.Sum(g => g.Bytes))}";
+        : $"Selected  {Quantity(Selected.Sum(g => g.Count), "item")}   ·   {SizeText.Format(Selected.Sum(g => g.Bytes))}";
+
+    private static string Quantity(long count, string noun) => count == 1 ? $"1 {noun}" : $"{count:N0} {noun}s";
 
     private void Refresh()
     {
@@ -166,6 +169,11 @@ public sealed partial class CleanViewModel : ObservableObject
     [RelayCommand]
     private void Add()
     {
+        if (!_settingsReady)
+        {
+            LoadSettings();
+        }
+
         if (Idle && _pick() is { } path)
         {
             Save(Excluded.Append(path).Distinct(StringComparer.OrdinalIgnoreCase).ToArray());
@@ -202,7 +210,7 @@ public sealed partial class CleanViewModel : ObservableObject
     {
         if (groups[0].Bin is { } bin)
         {
-            return new($"Permanently delete all {bin.Count:N0} items in the Recycle Bin?",
+            return new($"Permanently delete all {Quantity(bin.Count, "item")} in the Recycle Bin?",
                 $"This empties the entire bin on all drives ({SizeText.Format(bin.Bytes)}). This cannot be undone.",
                 "Empty Recycle Bin");
         }
@@ -212,12 +220,12 @@ public sealed partial class CleanViewModel : ObservableObject
         var lines = new List<string>();
         if (permanent > 0)
         {
-            lines.Add($"Permanently delete {permanent:N0} files. This cannot be undone.");
+            lines.Add($"Permanently delete {Quantity(permanent, "file")}. Empty subfolders left by these files will also be removed. This cannot be undone.");
         }
 
         if (recycle > 0)
         {
-            lines.Add($"Move {recycle:N0} files to the Recycle Bin. Space is freed only when you empty it.");
+            lines.Add($"Move {Quantity(recycle, "file")} to the Recycle Bin. Space is freed only when you empty it.");
         }
 
         return new($"Clean {SizeText.Format(groups.Sum(g => g.Bytes))} of selected files?",
@@ -276,6 +284,7 @@ public sealed partial class CleanViewModel : ObservableObject
                     continue;
                 }
 
+                var removed = new Dictionary<CleanupFolder, List<string>>();
                 foreach (var batch in group.Items.GroupBy(i => i.Folder).SelectMany(g => g.Chunk(64)))
                 {
                     if (token.IsCancellationRequested)
@@ -302,6 +311,16 @@ public sealed partial class CleanViewModel : ObservableObject
                         }
                         else if (permanent)
                         {
+                            if (batch[0].Folder is { } scope)
+                            {
+                                if (!removed.TryGetValue(scope, out var paths))
+                                {
+                                    removed[scope] = paths = [];
+                                }
+
+                                paths.Add(outcome.Path);
+                            }
+
                             deleted++;
                             bytes += files.First(f => f.Path == outcome.Path).Identity.Size;
                             log.Add("Permanently deleted — " + outcome.Path);
@@ -313,7 +332,17 @@ public sealed partial class CleanViewModel : ObservableObject
                         }
                     }
 
-                    Status = $"Processed {log.Count:N0} files…";
+                    Status = $"Processed {log.Count:N0} items…";
+                }
+
+                foreach (var (scope, paths) in removed)
+                {
+                    var folders = await _remover.RemoveEmptiedFoldersAsync(scope, paths, token);
+                    foreach (var folder in folders)
+                    {
+                        log.Add((folder.Problem is { } reason ? SkipReasonText.Format(reason) : "Removed empty folder")
+                            + " — " + folder.Path);
+                    }
                 }
             }
 

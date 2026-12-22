@@ -57,6 +57,49 @@ public sealed class CleanupTests : IDisposable
         Assert.Empty(Group(await Scan(false, 0, full)).Items);
     }
 
+    [Theory]
+    [InlineData("empty")]
+    [InlineData("replaced")]
+    [InlineData("occupied")]
+    public async Task Removes_only_original_subfolders_left_empty(string state)
+    {
+        var path = _folder.File(@"Temp\sub\a.tmp", 20);
+        var old = DateTime.UtcNow.AddDays(-7);
+        File.SetCreationTimeUtc(path, old);
+        File.SetLastWriteTimeUtc(path, old);
+        var plan = Assert.Single((await Scan()).Single(g => g.Rule.Id == "user-temp").Items);
+        var remover = new FileRemover();
+        var result = await remover.DeletePermanentlyAsync([plan.File], plan.Folder!, default);
+        Assert.True(Assert.Single(result).Succeeded);
+        var sub = Path.GetDirectoryName(path)!;
+        if (state == "replaced")
+        {
+            Directory.Move(sub, sub + "-old");
+            Directory.CreateDirectory(sub);
+        }
+        else if (state == "occupied")
+        {
+            _folder.File(@"Temp\sub\keep.txt");
+        }
+
+        await remover.RemoveEmptiedFoldersAsync(plan.Folder!, [plan.Path], default);
+        Assert.Equal(state != "empty", Directory.Exists(sub));
+        Assert.True(Directory.Exists(Path.GetDirectoryName(sub)));
+    }
+
+    [Fact]
+    public async Task Redirected_downloads_never_become_permanent_temp_files()
+    {
+        var path = _folder.File(@"Temp\Downloads\private.txt", 10);
+        var old = DateTime.UtcNow.AddDays(-10);
+        File.SetCreationTimeUtc(path, old);
+        File.SetLastWriteTimeUtc(path, old);
+        var analyzer = new CleanupAnalyzer(_folder.Path, Path.Combine(_folder.Path, "Temp", "Downloads"),
+            _folder.Path, _ => false, () => null);
+        var groups = await analyzer.AnalyzeAsync([], new Progress<string>(), default);
+        Assert.Empty(groups.Single(g => g.Rule.Id == "user-temp").Items);
+    }
+
     [Fact]
     public async Task Bin_size_comes_only_from_Windows()
     {
