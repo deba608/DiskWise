@@ -6,6 +6,7 @@
     <a href="https://github.com/deba608/DiskWise/actions/workflows/build.yml"><img src="https://github.com/deba608/DiskWise/actions/workflows/build.yml/badge.svg" alt="Build and test"></a>
     <img src="https://img.shields.io/badge/platform-Windows%2011-0078D4" alt="Platform: Windows 11">
     <img src="https://img.shields.io/badge/.NET-10-512BD4" alt=".NET 10">
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License: MIT"></a>
   </p>
   <p>
     <a href="https://github.com/deba608/DiskWise/releases"><strong>Download for Windows 11</strong></a>
@@ -193,4 +194,4 @@ Contributors should start with [AGENTS.md](AGENTS.md).
 
 ## License
 
-No license has been chosen yet. See decision D10 in [Decisions](docs/DECISIONS.md).
+DiskWise is released under the [MIT License](LICENSE). You may use, change and share it if you keep the copyright and license notice. It comes without warranty.
