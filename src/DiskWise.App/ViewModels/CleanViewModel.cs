@@ -9,6 +9,7 @@ namespace DiskWise.App.ViewModels;
 public sealed partial class CleanRow(CleanupGroup group, Action changed) : ObservableObject
 {
     public CleanupGroup Group => group;
+    public bool HasFiles => group.Items.Count > 0;
     public bool Available => group.Count > 0;
     public string Size => SizeText.Format(group.Bytes);
     public string Count => group.Count == 1 ? "1 item" : $"{group.Count:N0} items";
