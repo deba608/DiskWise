@@ -1,0 +1,52 @@
+<UserControl x:Class="DiskWise.App.Views.OrganizeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" FontSize="14">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="Visible" />
+    </UserControl.Resources>
+    <DockPanel Margin="24,16,24,24">
+        <DockPanel DockPanel.Dock="Top">
+            <Button DockPanel.Dock="Right" Content="Cancel" Command="{Binding CancelCommand}"
+                    Visibility="{Binding IsScanning, Converter={StaticResource Visible}}" />
+            <StackPanel Orientation="Horizontal" IsEnabled="{Binding Idle}">
+                <Button Content="Downloads" Command="{Binding ChooseCommand}" CommandParameter="Downloads" />
+                <Button Content="Desktop" Command="{Binding ChooseCommand}" CommandParameter="Desktop" Margin="8,0" />
+                <Button Content="Choose folder…" Command="{Binding ChooseCommand}" CommandParameter="Other" />
+                <Button Content="Preview" Command="{Binding PreviewCommand}" Margin="16,0"
+                        Style="{DynamicResource AccentButtonStyle}" />
+            </StackPanel>
+        </DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Folder}" ToolTip="{Binding Folder}" TextTrimming="CharacterEllipsis"
+                   Margin="0,16,0,4" FontWeight="SemiBold" />
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,0,0,12"
+                   AutomationProperties.LiveSetting="Polite" />
+        <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" Height="4" AutomationProperties.Name="Organize progress"
+                     Visibility="{Binding IsScanning, Converter={StaticResource Visible}}" />
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+            <TextBlock Text="{Binding Summary}" VerticalAlignment="Center" FontWeight="SemiBold" />
+        </DockPanel>
+        <ListBox ItemsSource="{Binding Rows}" AutomationProperties.Name="Move preview" IsEnabled="{Binding Idle}"
+                 HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 VirtualizingPanel.VirtualizationMode="Recycling">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid MinHeight="40" Margin="4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="4*" />
+                            <ColumnDefinition Width="5*" />
+                            <ColumnDefinition Width="3*" />
+                        </Grid.ColumnDefinitions>
+                        <CheckBox IsChecked="{Binding Selected}" IsEnabled="{Binding Available}"
+                                  AutomationProperties.Name="{Binding Row.Name}" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Row.Name}" TextWrapping="Wrap" />
+                        </CheckBox>
+                        <TextBlock Grid.Column="1" Text="{Binding Destination}" TextWrapping="Wrap" Margin="12,0"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Text="{Binding Note}" TextWrapping="Wrap" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</UserControl>

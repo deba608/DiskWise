@@ -86,7 +86,7 @@ Confirmation:
 ## Organize
 
 ```text
-Folder: [ Downloads v ]   [ Preview ]
+[ Downloads ] [ Desktop ] [ Choose folder… ]   [ Preview ]
 
 [x] holiday.jpg        ->  Images\holiday.jpg
 [x] report.pdf         ->  Documents\report.pdf

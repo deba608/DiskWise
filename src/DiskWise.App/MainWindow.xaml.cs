@@ -50,7 +50,8 @@ public partial class MainWindow : Window
                 PickFolder,
                 Confirm),
             new CleanViewModel(new CleanupAnalyzer(), new FileRemover(), new Exclusions(),
-                () => ChooseFolder("Choose a folder to exclude"), Confirm));
+                () => ChooseFolder("Choose a folder to exclude"), Confirm),
+            new OrganizeViewModel(new OrganizePlanner(), () => ChooseFolder("Choose a folder to organize")));
     }
 
     private static string? PickFolder() => ChooseFolder("Choose a folder to scan");
