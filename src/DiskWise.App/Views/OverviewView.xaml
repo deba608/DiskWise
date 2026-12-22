@@ -189,8 +189,10 @@
                     </Style>
                 </TextBlock.Style>
             </TextBlock>
-            <ItemsControl ItemsSource="{Binding Drives}" ItemTemplate="{StaticResource DriveTemplate}" Focusable="False" />
-            <ItemsControl ItemsSource="{Binding Disks}" ItemTemplate="{StaticResource DiskTemplate}" Focusable="False" />
+            <ItemsControl ItemsSource="{Binding Drives}" ItemTemplate="{StaticResource DriveTemplate}" Focusable="False"
+                          AutomationProperties.Name="Drives" />
+            <ItemsControl ItemsSource="{Binding Disks}" ItemTemplate="{StaticResource DiskTemplate}" Focusable="False"
+                          AutomationProperties.Name="Disks and partitions" />
         </StackPanel>
     </ScrollViewer>
 </UserControl>

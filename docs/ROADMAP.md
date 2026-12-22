@@ -93,11 +93,11 @@ Build one milestone at a time. A milestone is finished only when its "Done when"
 - [x] M7-2 Settings, icon and app information
 - [ ] M7-3 Self-contained build, tested on a PC without .NET
 - [x] M7-4 User guide in the README
-- [ ] M7-5 GitHub release
+- [x] M7-5 GitHub release
 
 **Done when:** the release checklist in the test plan is complete.
 
-The 1.0.0 ZIP passed a local launch check using its bundled runtime. See [release verification](TEST_PLAN.md#release-checklist) for remaining environment and accessibility checks. A draft release does not count as publication.
+The 1.0.0 ZIP passed a local launch check using its bundled runtime. See [release verification](TEST_PLAN.md#release-checklist) for remaining environment and accessibility checks. The GitHub release is published; the checklist is not yet complete.
 
 ## Later
 
