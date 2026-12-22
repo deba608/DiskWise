@@ -13,14 +13,15 @@ public sealed class ShellViewModel : ObservableObject
     private PageItem _currentPage;
     private bool _isCompact;
 
-    public ShellViewModel(OverviewViewModel overview, SpaceViewModel space, CleanViewModel? clean = null)
+    public ShellViewModel(OverviewViewModel overview, SpaceViewModel space, CleanViewModel? clean = null,
+        OrganizeViewModel? organize = null)
     {
         MainPages =
         [
             new("Overview", "Overview", "\uE80F", "DiskWise changes nothing until you approve it.", overview),
             new("Space used", "What's using space", "\uEDA2", "Find your biggest folders, files and apps.", space),
             new("Clean", "Clean", "\uEA99", "Review temporary files and caches before removing them.", clean),
-            new("Organize", "Organize", "\uE8B7", "Sort a folder by file type, with preview and undo."),
+            new("Organize", "Organize", "\uE8B7", "Sort a folder by file type, with preview and undo.", organize),
         ];
 
         _currentPage = MainPages[0];
@@ -29,7 +30,11 @@ public sealed class ShellViewModel : ObservableObject
         RefreshCommand = new RelayCommand(Refresh);
         CancelScanCommand = new RelayCommand(() =>
         {
-            if (CurrentPage.Content is CleanViewModel page)
+            if (CurrentPage.Content is OrganizeViewModel organizer)
+            {
+                organizer.CancelCommand.Execute(null);
+            }
+            else if (CurrentPage.Content is CleanViewModel page)
             {
                 page.CancelCommand.Execute(null);
             }
@@ -41,11 +46,29 @@ public sealed class ShellViewModel : ObservableObject
         if (clean is not null)
         {
             clean.LoadSettings();
-            clean.OtherActionRunning = () => space.RecycleCommand.IsRunning;
-            space.CleanupRunning = () => clean.IsScanning;
+            clean.OtherActionRunning = () => space.RecycleCommand.IsRunning || organize?.IsScanning == true;
+            space.CleanupRunning = () => clean.IsScanning || organize?.IsScanning == true;
             clean.PropertyChanged += (_, _) => space.RecycleCommand.NotifyCanExecuteChanged();
             space.RecycleCommand.PropertyChanged += (_, _) => clean.CleanCommand.NotifyCanExecuteChanged();
         }
+        if (organize is not null)
+        {
+            organize.OtherActionRunning = () => clean?.IsScanning == true || space.RecycleCommand.IsRunning;
+            organize.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(organize.IsScanning))
+                {
+                    space.RecycleCommand.NotifyCanExecuteChanged();
+                    clean?.CleanCommand.NotifyCanExecuteChanged();
+                }
+            };
+            space.RecycleCommand.PropertyChanged += (_, _) => organize.Changed();
+            if (clean is not null)
+            {
+                clean.PropertyChanged += (_, _) => organize.Changed();
+            }
+        }
+
         LoadCommand = new RelayCommand(() =>
         {
             overview.LoadCommand.Execute(null);
@@ -120,6 +143,9 @@ public sealed class ShellViewModel : ObservableObject
     {
         switch (CurrentPage.Content)
         {
+            case OrganizeViewModel organizer when organizer.Idle:
+                organizer.PreviewCommand.Execute(null);
+                break;
             case CleanViewModel clean when clean.Idle:
                 clean.CheckCommand.Execute(null);
                 break;

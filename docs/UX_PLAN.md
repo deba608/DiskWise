@@ -46,7 +46,7 @@ Checking never deletes. The result states the space actually freed.
 ### Tidy a folder
 
 ```text
-Organize -> choose a folder -> Preview -> untick files -> Move files
+Organize -> choose a folder -> Preview -> untick files -> Move files -> confirm
          -> result with Undo
 ```
 
