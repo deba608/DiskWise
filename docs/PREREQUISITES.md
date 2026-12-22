@@ -1,6 +1,10 @@
 # Prerequisites
 
-## Required
+## Running the portable build
+
+Use Windows 11 x64. Extract the entire release ZIP into a writable folder and run DiskWise.exe as a normal user. The package includes the .NET runtime. Development tools are only needed to build from source.
+
+## Building from source
 
 | Tool | Why | Check |
 |---|---|---|
@@ -46,4 +50,14 @@ dotnet test
 
 ```powershell
 dotnet run --project src/DiskWise.App
+```
+
+## Packaging
+
+Run the checks and create the self-contained ZIP and SHA-256 file from the project root.
+
+```powershell
+dotnet build -c Release
+dotnet test -c Release --no-build
+powershell -NoProfile -File scripts/package.ps1
 ```
