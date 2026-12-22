@@ -3,7 +3,7 @@ using DiskWise.Core.Operations;
 
 namespace DiskWise.App.Tests;
 
-public sealed class OrganizeViewModelTests : IOrganizePlanner, IFileMover
+public sealed class OrganizeViewModelTests : IOrganizePlanner, IFileMover, IRunHistory
 {
     public string Downloads => @"C:\Downloads";
     public string Desktop => @"C:\Desktop";
@@ -33,6 +33,27 @@ public sealed class OrganizeViewModelTests : IOrganizePlanner, IFileMover
     }
 
     private readonly List<PlannedMove> _moves = [];
+
+    Task IRunHistory.RecordCleanAsync(long deleted, long recycled, long skipped) => Task.CompletedTask;
+
+    public Task<IReadOnlyList<PastRun>> ReadAsync(CancellationToken token) =>
+        Task.FromResult<IReadOnlyList<PastRun>>([
+            new(DateTime.Now, "Clean", "Deleted 2"),
+            new(DateTime.Now, "Organize", "Moved 1", "run", Downloads),
+        ]);
+
+    [Fact]
+    public async Task Only_an_outstanding_move_can_request_undo_from_history()
+    {
+        var history = new HistoryViewModel(this, this);
+        PastRun? requested = null;
+        history.UndoRequested += run => requested = run;
+        await history.RefreshCommand.ExecuteAsync(null);
+        history.UndoCommand.Execute(history.Runs[0]);
+        Assert.Null(requested);
+        history.UndoCommand.Execute(history.Runs[1]);
+        Assert.Equal("run", requested?.RunId);
+    }
 
     public Task<MoveRun> MoveAsync(IReadOnlyList<PlannedMove> moves, CancellationToken cancellationToken)
     {

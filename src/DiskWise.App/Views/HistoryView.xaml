@@ -1,0 +1,34 @@
+<UserControl x:Class="DiskWise.App.Views.HistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" FontSize="14">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="Visible" />
+    </UserControl.Resources>
+    <DockPanel Margin="24,16,24,24">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <Button Content="Refresh" DockPanel.Dock="Right" Command="{Binding RefreshCommand}" />
+            <Button Content="Cancel" DockPanel.Dock="Right" Command="{Binding RefreshCancelCommand}" Margin="0,0,8,0"
+                    Visibility="{Binding RefreshCommand.IsRunning, Converter={StaticResource Visible}}" />
+            <TextBlock Text="{Binding Status}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,16,0"
+                       AutomationProperties.LiveSetting="Polite" />
+        </DockPanel>
+        <ListBox ItemsSource="{Binding Runs}" AutomationProperties.Name="Past runs" HorizontalContentAlignment="Stretch"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.VirtualizationMode="Recycling">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <DockPanel Margin="8,12">
+                        <StackPanel Width="180">
+                            <TextBlock Text="{Binding Type}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding When, StringFormat={}{0:g}}" />
+                        </StackPanel>
+                        <Button DockPanel.Dock="Right" Content="Undo" VerticalAlignment="Center" Margin="16,0,0,0"
+                                Visibility="{Binding CanUndo, Converter={StaticResource Visible}}"
+                                Command="{Binding DataContext.UndoCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                CommandParameter="{Binding}" AutomationProperties.HelpText="{Binding Result}" />
+                        <TextBlock Text="{Binding Result}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </DockPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</UserControl>

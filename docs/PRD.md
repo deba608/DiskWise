@@ -67,6 +67,10 @@ Priority: **Must** is needed for version 1.0. **Later** is not.
 | OR-6 | Leave folders, shortcuts, hidden files and unfinished downloads alone | Must |
 | OR-7 | Sort by date or custom rules | Later |
 
+### History
+
+Show local Clean and Organize runs newest first. Each entry includes the date, action and result. An Organize run remains available for Undo while any confirmed move has no successful reversal. The user can retry after resolving a conflict. Clean history explains when to use the Windows Recycle Bin and when recovery is impossible.
+
 ### Whole app
 
 | ID | Requirement | Priority |

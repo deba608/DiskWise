@@ -53,7 +53,7 @@ Organize -> choose a folder -> Preview -> untick files -> Move files -> confirm
 ### Undo later
 
 ```text
-History -> choose a run -> Undo -> result, including anything not restored
+History -> choose a run -> Undo -> confirm in Organize -> review anything not restored
 ```
 
 ## First launch

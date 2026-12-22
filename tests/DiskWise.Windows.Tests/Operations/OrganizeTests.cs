@@ -42,6 +42,49 @@ public sealed class OrganizeTests : IDisposable
     }
 
     [Fact]
+    public async Task History_finds_a_run_after_restart_and_stops_offering_undo_after_restore()
+    {
+        _folder.File("sample.pdf", 32);
+        var scope = new CleanupFolder(_folder.Path, false);
+        var journals = Path.Combine(_folder.Path, "journal");
+        var plan = Assert.Single((await Preview()).Rows).Move!;
+        await new FileMover(journals, scope).MoveAsync([plan], default);
+        await new RunHistory(_folder.Path).RecordCleanAsync(1, 2, 3);
+        var runs = await new RunHistory(_folder.Path).ReadAsync(default);
+        Assert.Contains("cannot be undone", runs.Single(r => r.Type == "Clean").Result);
+        var move = Assert.Single(runs, r => r.CanUndo);
+        var result = await new FileMover(journals, scope).UndoAsync(move.RunId!, default);
+        Assert.True(Assert.Single(result).Succeeded);
+        Assert.True(File.Exists(plan.File.Path));
+        Assert.DoesNotContain(await new RunHistory(_folder.Path).ReadAsync(default), r => r.CanUndo);
+    }
+
+    [Fact]
+    public async Task An_edit_before_moving_is_counted_even_without_a_rename_record()
+    {
+        var path = _folder.File("report.pdf", 20);
+        var move = Assert.Single((await Preview()).Rows).Move!;
+        File.AppendAllText(path, "changed");
+        var mover = new FileMover(Path.Combine(_folder.Path, "journal"), new(_folder.Path, false));
+        await mover.MoveAsync([move], default);
+        var run = Assert.Single(await new RunHistory(_folder.Path).ReadAsync(default));
+        Assert.False(run.CanUndo);
+        Assert.Contains("Skipped or unconfirmed 1", run.Result);
+    }
+
+    [Fact]
+    public async Task Leaves_a_file_that_became_hidden_after_preview()
+    {
+        var path = _folder.File("photo.jpg", 20);
+        var move = Assert.Single((await Preview()).Rows).Move!;
+        File.SetAttributes(path, FileAttributes.Hidden);
+        var mover = new FileMover(Path.Combine(_folder.Path, "journal"), new(_folder.Path, false));
+        var run = await mover.MoveAsync([move], default);
+        Assert.Equal(SkipReason.Changed, Assert.Single(run.Outcomes).Problem);
+        Assert.True(File.Exists(path));
+    }
+
+    [Fact]
     public async Task Refuses_a_linked_destination()
     {
         _folder.File("a.txt", 1);

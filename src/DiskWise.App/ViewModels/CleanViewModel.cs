@@ -33,14 +33,17 @@ public sealed partial class CleanViewModel : ObservableObject
     private bool _settingsReady;
 
     public CleanViewModel(ICleanupAnalyzer analyzer, IFileRemover remover, IExclusions store,
-        Func<string?> pick, Func<Confirmation, bool> confirm)
+        Func<string?> pick, Func<Confirmation, bool> confirm, IRunHistory? history = null)
     {
         _analyzer = analyzer;
         _remover = remover;
         _store = store;
         _pick = pick;
         _confirm = confirm;
+        _history = history;
     }
+
+    private readonly IRunHistory? _history;
 
     [ObservableProperty]
     public partial string Status { get; private set; } = "Check for files first. You can review each group before cleaning.";
@@ -362,5 +365,16 @@ public sealed partial class CleanViewModel : ObservableObject
         Reset();
         Results = log.Order(StringComparer.CurrentCultureIgnoreCase).ToArray();
         Tab = 3;
+        if (_history is not null)
+        {
+            try
+            {
+                await _history.RecordCleanAsync(deleted, recycled, groups.Sum(g => g.Count) - deleted - recycled);
+            }
+            catch (Exception)
+            {
+                Status += " Could not save this run to History.";
+            }
+        }
     }
 }

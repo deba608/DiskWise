@@ -61,6 +61,10 @@ Test each file type, uppercase extensions, files without an extension, hidden fi
 
 Verify that Preview creates no folders, that existing and proposed names are both reserved, and that a linked destination is refused. Use isolated temporary folders for every move.
 
+Test a file hidden or edited after preview, a declined confirmation and an unticked file. Open the saved journal with a fresh history reader and mover. Verify that a completed reversal disables Undo, a partial reversal remains retryable, and a Clean run never enables Undo.
+
+For a manual restart check, organize sample files in a new temporary folder. Close DiskWise, reopen it and use History to undo the run. Check the original names and contents, then refresh History.
+
 ## Manual checks
 
 - Compare the Overview with Windows Disk Management.

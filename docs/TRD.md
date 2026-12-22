@@ -39,6 +39,7 @@ Dependencies go one way: `App` uses `Windows` and `Core`, `Windows` uses `Core`,
 | `IInstalledAppProvider` | Installed apps and reported sizes |
 | `ICleanupAnalyzer` | Turn rules into a list of files to review |
 | `IOrganizePlanner` | Turn a folder into a list of proposed moves |
+| `IRunHistory` | Read move journals and store local cleanup totals |
 | `IFileRemover` | Recycle or permanently delete approved files |
 | `IFileMover` | Move approved files, and undo |
 | `IOperationJournal` | Record actions before and after they happen |
@@ -82,6 +83,10 @@ See [Safety](SAFETY.md) for the rules this must follow.
 - **Permanent:** allowed only for rules marked `permanent`. Open the file without following links, confirm its identity on that handle, then delete through the same handle.
 - After either one, check that the original path is gone before reporting success.
 
+## Organize preview
+
+Resolve Downloads and Desktop from Windows. Hold the source folder and its ancestors while enumerating direct children. Check source identity, reject unsafe destinations and reserve each proposed name case-insensitively. The preview creates no folders. A name that becomes occupied after preview causes a skip.
+
 ## Moving files and undo
 
 - Version 1 moves files only within the same volume.
@@ -90,6 +95,12 @@ See [Safety](SAFETY.md) for the rules this must follow.
 - The journal is an append-only JSON Lines file, one per run. Write and flush the planned move **before** moving. Write the result afterwards.
 - Undo goes in reverse order. It restores a file only if its identity, size and modified time still match and the original path is free. Otherwise it skips the file and explains why.
 - At startup, look for planned moves with no result. Check both paths, work out what happened, and record it.
+
+## Run history
+
+Each new move journal starts with the requested count, including files later skipped before the rename. Older journals fall back to their original planned entries. History counts successful moves and subtracts successful reversals by original entry ID to determine Undo availability. Recovery checks unresolved moves before display.
+
+Each completed Clean run stores a local timestamp and counts of permanent deletions, recycled items and skipped or unconfirmed items. Clean summaries contain no file names. A history write failure does not repeat the cleanup.
 
 ## File identity
 
@@ -101,6 +112,8 @@ See [Safety](SAFETY.md) for the rules this must follow.
 %LOCALAPPDATA%\DiskWise\
   settings.json
   journal\<run-id>.jsonl
+  history\<run-id>.json
+  exclusions.json
   logs\
 ```
 
