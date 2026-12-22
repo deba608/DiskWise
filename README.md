@@ -6,6 +6,35 @@ DiskWise shows where storage goes, helps you review temporary files and sorts pe
 
 **Version 1.0.0 is in release testing.** See the [release notes](docs/RELEASE_NOTES.md) and [remaining checks](docs/TEST_PLAN.md#release-checklist).
 
+## Interface
+
+DiskWise uses a calm, native Windows 11 style: generous spacing, plain words and one main action per screen. No scores, alarms or animated gauges.
+
+```text
++----------------------------------------------------------+
+| DiskWise                                        _  []  X |
++-----------------+----------------------------------------+
+| Overview        |                                        |
+| Space used      |            Current screen              |
+| Clean           |                                        |
+| Organize        |                                        |
+|                 |                                        |
+| History         |                                        |
+| Settings        |                                        |
++-----------------+----------------------------------------+
+```
+
+| Element | Design |
+|---|---|
+| Navigation | Fixed left rail with the four main pages; History and Settings sit at the bottom. Scans keep running when you change page. |
+| Layout | Default 1,100 × 720, minimum 900 × 600, 24 px page margins and 8 px card corners. |
+| Type | Segoe UI Variable with Segoe UI fallback; sizes right-aligned for easy comparison. |
+| Colour | Windows theme and accent colours only, in light, dark and high contrast. Status colours always come with an icon or words. |
+| Feedback | Progress shows real counts and Cancel; results separate what was done, what was skipped and why. |
+| Motion | Short page and progress transitions (150–200 ms), disabled when Windows animation effects are off. |
+
+Confirmation is always the safe default, and button text names the action — for example, "Move 42 files" rather than "OK". The app works with the keyboard and a screen reader; see the [UI and UX plan](docs/UX_PLAN.md) and [UI specification](docs/UI_SPEC.md) for the full design.
+
 ## Run the portable app
 
 1. On **Windows 11 x64**, download the ZIP and matching `.sha256` file from [GitHub Releases](https://github.com/deba608/DiskWise/releases) when available. The source archives do not contain the app.
