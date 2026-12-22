@@ -9,10 +9,34 @@ public sealed class FileRemover : IFileRemover
     private const int LongestShellPath = 259;
 
     private readonly ProtectedLocations _locations = ProtectedLocations.FromWindows();
+    private readonly Action<string>? _afterLastCheck;
+
+    public FileRemover()
+    {
+    }
+
+    /// <param name="afterLastCheck">
+    /// Called with the path once the last identity check has passed, just before Windows would act.
+    /// Tests use it to change the file at that exact moment.
+    /// </param>
+    internal FileRemover(Action<string> afterLastCheck) => _afterLastCheck = afterLastCheck;
+
+    /// <summary>
+    /// Off, because Windows recycles a path, not the file that was checked. Another program can put a different file
+    /// at that path after the last check, and Windows then recycles that one instead. See M4-7 in docs/ROADMAP.md.
+    /// The test A_file_swapped_in_after_the_last_check_is_never_recycled must pass before this is turned on.
+    /// </summary>
+    public bool IsRecyclingAvailable => false;
 
     public Task<IReadOnlyList<FileOutcome>> RecycleAsync(
         IReadOnlyList<PlannedFile> files, CleanupFolder? folder, CancellationToken cancellationToken)
     {
+        if (!IsRecyclingAvailable)
+        {
+            return Task.FromResult<IReadOnlyList<FileOutcome>>(
+                [.. files.Select(f => new FileOutcome(f.Path, SkipReason.RecyclingUnavailable))]);
+        }
+
         var finished = new TaskCompletionSource<IReadOnlyList<FileOutcome>>(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
         {
@@ -118,9 +142,39 @@ public sealed class FileRemover : IFileRemover
                 }
             }
 
-            // The shell acts on a name, which can be replaced after an identity check.
-            // Refuse until recycling can be tied to the checked file without that race.
-            return SkipReason.CannotRecycle;
+            ShellRecycling.TryRecycle(path, chosen =>
+            {
+                var isPlanned = IsStillPlanned(chosen, path, planned.Identity);
+                if (isPlanned)
+                {
+                    _afterLastCheck?.Invoke(path);
+                }
+
+                return isPlanned;
+            });
+
+            // The open handle follows the file, so it shows where this exact file ended up.
+            var real = NativeFile.ReadRealPath(file.Handle);
+            if (IsInRecycleBin(real))
+            {
+                return null;
+            }
+
+            // Look again by name, because the open handle still gives the old path for a file that was deleted.
+            return HasIdentity(path, planned.Identity) ? SkipReason.CannotRecycle : SkipReason.Unconfirmed;
         }
     }
+
+    private static bool IsStillPlanned(string chosen, string path, FileIdentity identity) =>
+        string.Equals(chosen, path, StringComparison.OrdinalIgnoreCase) && HasIdentity(path, identity);
+
+    private static bool HasIdentity(string path, FileIdentity identity)
+    {
+        using var now = NativeFile.OpenForChecking(path);
+        return !now.IsInvalid && NativeFile.ReadIdentity(now) == identity;
+    }
+
+    private static bool IsInRecycleBin(string? path) =>
+        path is not null && path.Split('\\') is [_, var top, _, ..]
+        && top.Equals("$Recycle.Bin", StringComparison.OrdinalIgnoreCase);
 }

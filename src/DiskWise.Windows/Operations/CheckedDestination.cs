@@ -42,6 +42,50 @@ internal sealed class CheckedDestination : IDisposable
 
     public void Dispose() => _folders.Dispose();
 
+    /// <summary>
+    /// Creates the missing last folder of a destination, as part of a move the user chose. Checks never call this.
+    /// Returns the problem, or null when the folder exists now.
+    /// </summary>
+    public static SkipReason? TryCreateFolder(string path, CleanupFolder? folder, ProtectedLocations locations)
+    {
+        var problem = PathRules.Check(path, folder, locations, out var plain);
+        if (problem is not null)
+        {
+            return problem;
+        }
+
+        // Create only the last folder, and only below folders that are real and held.
+        var parent = plain[..plain.LastIndexOf('\\')];
+        problem = HeldFolders.TryHold(parent, out var folders);
+        using (folders)
+        {
+            if (problem is not null)
+            {
+                return problem;
+            }
+
+            // Never make a folder inside a repository, not even an empty one.
+            if (ProtectedLocations.IsInRepository(parent))
+            {
+                return SkipReason.Protected;
+            }
+
+            try
+            {
+                Directory.CreateDirectory(ExactPath.ForWindows(parent));
+                return null;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return SkipReason.AccessDenied;
+            }
+            catch (IOException)
+            {
+                return SkipReason.Failed;
+            }
+        }
+    }
+
     private static SkipReason? CheckIsFree(string path)
     {
         using var existing = NativeFile.OpenForChecking(path);

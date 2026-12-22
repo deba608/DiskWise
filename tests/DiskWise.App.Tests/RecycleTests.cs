@@ -101,6 +101,18 @@ public class RecycleTests
         Assert.Equal(@"C:\root.bin", space.Rows.Single(r => r.Name == "root.bin").FilePath);
         Assert.False(space.RecycleCommand.CanExecute(null));
         Assert.True(space.RecycleCommand.CanExecute(@"C:\root.bin"));
+        Assert.Null(space.RecycleUnavailableText);
+    }
+
+    [Fact]
+    public async Task Is_off_and_says_why_while_recycling_is_unavailable()
+    {
+        _fakes.IsRecyclingAvailable = false;
+        var space = await Scanned();
+
+        Assert.False(space.RecycleCommand.CanExecute(@"C:\root.bin"));
+        Assert.StartsWith("Not available yet.", space.RecycleUnavailableText);
+        Assert.Empty(_fakes.Questions);
     }
 
     [Fact]

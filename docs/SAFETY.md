@@ -52,6 +52,10 @@ Emptying the Recycle Bin uses the Windows function for that purpose. It never to
 - Never use "junk" for personal files.
 - Never use fear, such as "Your PC is at risk".
 
+## Known problem
+
+Recycling is turned off. Windows recycles a path, not an opened file, so another program can put a different file at that path after DiskWise's last check, and Windows then recycles that file. Permanent deletion and moves act on the checked handle and are not affected. No cleanup action may recycle until roadmap task M4-7 fixes this and its test passes.
+
 ## Review questions
 
 Answer these for every change that touches files:

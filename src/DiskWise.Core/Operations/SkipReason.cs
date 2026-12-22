@@ -25,5 +25,8 @@ public enum SkipReason
 
     /// <summary>The action ended, but its result could not be confirmed.</summary>
     Unconfirmed,
+
+    /// <summary>Recycling is turned off in this version.</summary>
+    RecyclingUnavailable,
     Failed,
 }

@@ -12,6 +12,9 @@ public sealed record FileOutcome(string Path, SkipReason? Problem)
 /// </summary>
 public interface IFileRemover
 {
+    /// <summary>False while recycling cannot be tied to the checked file. Recycling then changes nothing.</summary>
+    bool IsRecyclingAvailable { get; }
+
     /// <summary>Moves files to the Recycle Bin. A file that cannot be recycled stays where it is.</summary>
     /// <param name="folder">Set when the files were found by a built-in cleanup rule.</param>
     Task<IReadOnlyList<FileOutcome>> RecycleAsync(

@@ -57,9 +57,10 @@ Build one milestone at a time. A milestone is finished only when its "Done when"
 - [ ] M4-3 Recycle, stopping when recycling is impossible
 - [ ] M4-4 Permanent delete through a checked handle
 - [ ] M4-5 Journal, move, undo and recovery after a crash
-- [ ] M4-6 Add "Move to Recycle Bin" to files on Space used (SP-8)
+- [ ] M4-6 Add "Move to Recycle Bin" to files on Space used (SP-8). The button is turned off until M4-7 is done.
+- [ ] M4-7 Tie recycling to the checked file. Windows recycles a path, so a file put in its place after the last check is recycled instead. Recycling stays off until `A_file_swapped_in_after_the_last_check_is_never_recycled` passes with it turned on.
 
-**Done when:** every safety test passes. Nothing in M5 or M6 may start before this.
+**Done when:** every safety test passes. Nothing in M5 or M6 may start before this. Cleanup actions stay blocked until M4-7 is done.
 
 ## M5: Clean
 
@@ -69,7 +70,7 @@ Build one milestone at a time. A milestone is finished only when its "Done when"
 - [ ] M5-2 Analysis for each version 1 rule
 - [ ] M5-3 Review, confirmation and results screens
 - [ ] M5-4 Excluded folders
-- [ ] M5-5 "Move to Recycle Bin" in Biggest files (done in M4-6)
+- [ ] M5-5 "Move to Recycle Bin" in Biggest files (done in M4-6, turned off until M4-7)
 
 **Done when:** every rule has tests for what it must and must not match.
 

@@ -145,6 +145,12 @@ public sealed class FileMover : IFileMover
             }
 
             problem = CheckedDestination.TryOpen(destination, file!.Identity.Volume, _folder, _locations, out var target);
+            if (problem == SkipReason.Missing)
+            {
+                problem = CheckedDestination.TryCreateFolder(destination, _folder, _locations)
+                    ?? CheckedDestination.TryOpen(destination, file.Identity.Volume, _folder, _locations, out target);
+            }
+
             using (target)
             {
                 problem ??= file.TryReopen(NativeFile.DeleteAccess, FileShare.ReadWrite | FileShare.Delete);
