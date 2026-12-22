@@ -4,7 +4,7 @@
 
 DiskWise is a Windows 11 desktop app that shows where your storage goes, then helps you clean junk and organize files without putting the ones you need at risk. It runs entirely on your PC and makes no network requests.
 
-> **Status:** early development. Overview, Space used and Clean are available. Organize is planned. See the [roadmap](docs/ROADMAP.md).
+> **Status:** M6 includes Organize and History. Release checks are still pending. See the [roadmap](docs/ROADMAP.md).
 
 ## Features
 
@@ -13,7 +13,8 @@ DiskWise is a Windows 11 desktop app that shows where your storage goes, then he
 | Overview | Drives, physical disks and partitions with used and free space, plain-language explanations and low-space warnings | Available |
 | Space used | Scans a drive or folder; biggest folders and files, file types, installed apps and a linked treemap | Available |
 | Clean | Finds temporary files and caches, with review and confirmation before anything is removed | Available |
-| Organize | Sorts Downloads, Desktop or a chosen folder into folders by type, with a preview and undo | Planned |
+| Organize | Sorts Downloads, Desktop or a chosen folder by file type with a preview | Available |
+| History | Shows local Clean and Organize results and lets you undo moves after restarting | Available |
 
 ## Safety first
 
@@ -44,6 +45,15 @@ dotnet run --project src/DiskWise.App
 ```
 
 Run the commands from the project folder. The app window opens after the last command.
+
+## Organize a folder
+
+1. Open **Organize** with Ctrl+4. Choose Downloads, Desktop or another personal folder.
+2. Select **Preview**. Review the destination for each file and untick anything you want to keep in place. A numbered name avoids a clash.
+3. Select **Move files** and confirm. Cancel stops before the next file. The results show which moves succeeded and why others were skipped.
+4. Select **Undo** immediately or open **History** later and choose the run. Edited files stay where they are. If an original name is taken, free the name before retrying Undo.
+
+Only files directly in the chosen folder are considered. See the [supported types](docs/UI_SPEC.md#folders). Undo restores files and leaves the category folders in place. For recycled files, use the Windows Recycle Bin. Permanent deletion cannot be undone.
 
 ## Documentation
 

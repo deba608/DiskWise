@@ -8,6 +8,8 @@ namespace DiskWise.Windows.Operations;
 
 internal interface IMoveJournal : IDisposable
 {
+    void Begin(int count) { }
+
     /// <summary>Returns only once the line is safely on the disk.</summary>
     /// <param name="undoes">The earlier move that this one reverses, or null.</param>
     void AddPlanned(int id, string from, string to, FileIdentity identity, int? undoes);
@@ -32,7 +34,13 @@ internal sealed class MoveJournal : IMoveJournal
 
     private readonly FileStream _file;
 
+    public int? Requested { get; private set; }
+
+    public void Begin(int count) => Write(new Line("run", 0) { Requested = count });
+
     private MoveJournal(FileStream file) => _file = file;
+
+    public static MoveJournal OpenRead(string path) => new(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read));
 
     public static MoveJournal Create(string folder, string runId)
     {
@@ -72,7 +80,11 @@ internal sealed class MoveJournal : IMoveJournal
                     continue;
                 }
 
-                if (line is { Type: Planned, From: not null, To: not null })
+                if (line.Type == "run")
+                {
+                    Requested = line.Requested;
+                }
+                else if (line is { Type: Planned, From: not null, To: not null })
                 {
                     moves[line.Id] = new(line.Id, line.From, line.To, line.Identity, line.Undoes);
                 }
@@ -125,6 +137,9 @@ internal sealed class MoveJournal : IMoveJournal
 
     private sealed record Line(string Type, int Id)
     {
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public int? Requested { get; init; }
+
         public string? From { get; init; }
 
         public string? To { get; init; }

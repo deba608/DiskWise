@@ -37,6 +37,8 @@ public partial class MainWindow : Window
     private static ShellViewModel CreateShell()
     {
         var disks = new WindowsDiskInfoProvider();
+        var mover = new FileMover();
+        var history = new RunHistory();
         return new ShellViewModel(
             new OverviewViewModel(disks),
             new SpaceViewModel(
@@ -50,9 +52,10 @@ public partial class MainWindow : Window
                 PickFolder,
                 Confirm),
             new CleanViewModel(new CleanupAnalyzer(), new FileRemover(), new Exclusions(),
-                () => ChooseFolder("Choose a folder to exclude"), Confirm),
+                () => ChooseFolder("Choose a folder to exclude"), Confirm, history),
             new OrganizeViewModel(new OrganizePlanner(), () => ChooseFolder("Choose a folder to organize"),
-                new FileMover(), Confirm));
+                mover, Confirm),
+            new HistoryViewModel(history, mover));
     }
 
     private static string? PickFolder() => ChooseFolder("Choose a folder to scan");

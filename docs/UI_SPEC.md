@@ -112,7 +112,7 @@ Files of any other type stay where they are. Folders are created inside the fold
 
 ## History
 
-A list of past runs with date, type, result and "Undo" where possible. Permanent deletions show "Cannot be undone".
+List local runs newest first with date, type and result. Show Undo for runs with outstanding moves. It opens Organize for confirmation and per-file results. Refresh reads the journals again. Show permanent deletions as irreversible and direct users to the Windows Recycle Bin for recycled items.
 
 ## Settings
 

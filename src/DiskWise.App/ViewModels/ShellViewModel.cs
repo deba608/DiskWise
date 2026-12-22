@@ -14,8 +14,14 @@ public sealed class ShellViewModel : ObservableObject
     private bool _isCompact;
 
     public ShellViewModel(OverviewViewModel overview, SpaceViewModel space, CleanViewModel? clean = null,
-        OrganizeViewModel? organize = null)
+        OrganizeViewModel? organize = null, HistoryViewModel? history = null)
     {
+        FooterPages =
+        [
+            new("History", "History", "\uE81C", "See past cleaning and organizing.", history),
+            new("Settings", "Settings", "\uE713", "Choose excluded folders and the theme."),
+        ];
+
         MainPages =
         [
             new("Overview", "Overview", "\uE80F", "DiskWise changes nothing until you approve it.", overview),
@@ -25,12 +31,24 @@ public sealed class ShellViewModel : ObservableObject
         ];
 
         _currentPage = MainPages[0];
+        if (history is not null && organize is not null)
+        {
+            history.UndoRequested += run =>
+            {
+                SelectedMainPage = MainPages[3];
+                organize.UndoFromHistory(run);
+            };
+        }
         _selectedMainPage = _currentPage;
         OpenMainPageCommand = new RelayCommand<string>(OpenMainPage);
         RefreshCommand = new RelayCommand(Refresh);
         CancelScanCommand = new RelayCommand(() =>
         {
-            if (CurrentPage.Content is OrganizeViewModel organizer)
+            if (CurrentPage.Content is HistoryViewModel past)
+            {
+                past.RefreshCommand.Cancel();
+            }
+            else if (CurrentPage.Content is OrganizeViewModel organizer)
             {
                 organizer.CancelCommand.Execute(null);
             }
@@ -83,11 +101,7 @@ public sealed class ShellViewModel : ObservableObject
 
     public IReadOnlyList<PageItem> MainPages { get; }
 
-    public IReadOnlyList<PageItem> FooterPages { get; } =
-    [
-        new("History", "History", "\uE81C", "See past cleaning and organizing."),
-        new("Settings", "Settings", "\uE713", "Choose excluded folders and the theme."),
-    ];
+    public IReadOnlyList<PageItem> FooterPages { get; }
 
     public IRelayCommand<string> OpenMainPageCommand { get; }
 
@@ -127,6 +141,10 @@ public sealed class ShellViewModel : ObservableObject
             {
                 SelectedMainPage = null;
                 CurrentPage = value;
+                if (value.Content is HistoryViewModel past && !past.RefreshCommand.IsRunning)
+                {
+                    past.RefreshCommand.Execute(null);
+                }
             }
         }
     }
@@ -143,6 +161,9 @@ public sealed class ShellViewModel : ObservableObject
     {
         switch (CurrentPage.Content)
         {
+            case HistoryViewModel history when !history.RefreshCommand.IsRunning:
+                history.RefreshCommand.Execute(null);
+                break;
             case OrganizeViewModel organizer when organizer.Idle:
                 organizer.PreviewCommand.Execute(null);
                 break;

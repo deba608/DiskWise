@@ -105,7 +105,8 @@ public sealed partial class OrganizeViewModel(IOrganizePlanner planner, Func<str
     [RelayCommand(CanExecute = nameof(CanUndo))]
     private async Task UndoAsync(CancellationToken token)
     {
-        if (!CanUndo || !confirm(new("Undo this move?", "Only unchanged files with a free original name will move back.", "Undo move")))
+        if (!CanUndo || !confirm(new("Undo this move?", Folder + Environment.NewLine
+            + "Only unchanged files with a free original name will move back.", "Undo move")))
         {
             return;
         }
@@ -129,6 +130,21 @@ public sealed partial class OrganizeViewModel(IOrganizePlanner planner, Func<str
         {
             IsScanning = false;
         }
+    }
+
+    internal void UndoFromHistory(PastRun run)
+    {
+        if (!Idle || OtherActionRunning() || !run.CanUndo)
+        {
+            return;
+        }
+
+        Rows = [];
+        LastRun = run.RunId;
+        Folder = run.Source ?? planner.Downloads;
+        Status = $"Organize run from {run.When:g}. Choose Undo to restore these files.";
+        Changed();
+        UndoCommand.Execute(null);
     }
 
     private void ShowResults(IReadOnlyList<FileOutcome> outcomes, string action, bool stopped, int total,

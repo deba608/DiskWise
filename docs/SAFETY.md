@@ -56,6 +56,12 @@ Emptying the Recycle Bin uses the Windows function for that purpose. It never to
 
 Windows recycles a path, not an opened file, so another program can put a different file at that path just after DiskWise's last check. Windows then recycles that file instead. After every recycle, DiskWise checks the exact item Windows reports. If it is not the checked file, DiskWise renames that item back to its place at once, through its own handle, and never over another file. This is the only change DiskWise makes inside `$Recycle.Bin`. It never uses the bin's own Restore for this, because Restore overwrites a file that took the name. If the name is taken, the file stays in the bin and the user is told to restore it.
 
+## Organize and Undo
+
+Preview creates no folders. Confirm only the checked moves. A destination name reserved during preview may become occupied before the move. Skip that file without overwriting or substituting a different name. Recheck identity and hidden or system attributes on the source handle before renaming.
+
+Cancel stops before the next file. After interruption, recovery checks journaled moves without replaying them. Undo works in reverse order, refuses changed files and occupied original names, and leaves category folders in place. History uses the same Undo operation.
+
 ## Review questions
 
 Answer these for every change that touches files:

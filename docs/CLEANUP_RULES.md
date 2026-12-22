@@ -65,6 +65,10 @@ Depth 1 covers files directly in the root. Recursive rules stop at depth 64. Dow
 
 Exclusions are saved locally in `%LOCALAPPDATA%\DiskWise\exclusions.json`. Changing them invalidates the preview. They apply to scanned folders. Emptying the Recycle Bin covers the entire bin across drives.
 
+## History
+
+Clean records counts locally after a run. The results screen shows file details for the current run. History keeps only totals and the date. Use the Windows Recycle Bin to restore recycled files. Permanent deletions have no Undo.
+
 ## Adding a rule
 
 A rule is accepted only when all of these are true:

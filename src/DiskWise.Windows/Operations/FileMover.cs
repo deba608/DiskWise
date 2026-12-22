@@ -44,6 +44,15 @@ public sealed class FileMover : IFileMover
 
             using (journal)
             {
+                try
+                {
+                    journal.Begin(moves.Count);
+                }
+                catch (Exception problem) when (problem is IOException or UnauthorizedAccessException)
+                {
+                    return new MoveRun(runId, [.. moves.Select(m => new FileOutcome(m.File.Path, SkipReason.JournalFailed))]);
+                }
+
                 var outcomes = new List<FileOutcome>(moves.Count);
                 foreach (var move in moves.TakeWhile(_ => !cancellationToken.IsCancellationRequested))
                 {
@@ -130,8 +139,23 @@ public sealed class FileMover : IFileMover
     // The user may have edited the file since, so only its number is compared. Undo compares the rest.
     private static bool IsAt(string path, FileIdentity identity)
     {
-        using var file = NativeFile.OpenForChecking(path);
-        return !file.IsInvalid && NativeFile.ReadIdentity(file) is { } found && found.IsSameFile(identity);
+        if (ExactPath.Parse(path) is not { } plain)
+        {
+            return false;
+        }
+
+        var problem = HeldFolders.TryHold(plain, out var held);
+        using (held)
+        {
+            if (problem is not null)
+            {
+                return false;
+            }
+
+            using var file = NativeFile.OpenForChecking(plain);
+            return !file.IsInvalid && NativeFile.ReadKind(file) is { IsFolder: false, IsLink: false, IsOnlineOnly: false }
+                && NativeFile.ReadIdentity(file) is { } found && found.IsSameFile(identity);
+        }
     }
 
     private SkipReason? Move(IMoveJournal journal, int id, PlannedFile planned, string destination, int? undoes)
@@ -170,7 +194,10 @@ public sealed class FileMover : IFileMover
             return SkipReason.JournalFailed;
         }
 
-        var problem = NativeFile.TryRename(file.Handle, destination);
+        var problem = NativeFile.ReadIdentity(file.Handle) != file.Identity
+            || NativeFile.ReadKind(file.Handle) is not { IsOnlineOnly: false, IsLink: false } kind
+            || (kind.Attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0
+            ? SkipReason.Changed : NativeFile.TryRename(file.Handle, destination);
         if (problem is null && !IsMoved(file, destination))
         {
             // No result is written, so recovery looks at both paths again.
