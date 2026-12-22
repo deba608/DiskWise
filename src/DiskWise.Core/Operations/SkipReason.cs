@@ -26,6 +26,12 @@ public enum SkipReason
     /// <summary>The action ended, but its result could not be confirmed.</summary>
     Unconfirmed,
 
+    /// <summary>
+    /// Another file took this one's place just before Windows recycled it, so Windows recycled that file instead.
+    /// Its name was taken again, so it could not be put back and is still in the Recycle Bin.
+    /// </summary>
+    ReplacedAndRecycled,
+
     /// <summary>Recycling is turned off in this version.</summary>
     RecyclingUnavailable,
     Failed,

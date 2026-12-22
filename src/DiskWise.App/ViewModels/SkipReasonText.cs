@@ -22,6 +22,8 @@ public static class SkipReasonText
         SkipReason.DifferentDrive => "It would have to move to another drive.",
         SkipReason.JournalFailed => "The move could not be recorded, so it was not made.",
         SkipReason.RecyclingUnavailable => "Moving files to the Recycle Bin is not available in this version yet.",
+        SkipReason.ReplacedAndRecycled =>
+            "Another file took its place just before, and Windows moved that file to the Recycle Bin. Restore it from the bin.",
         SkipReason.Unconfirmed => "Windows did not confirm the result. Check the file and the Recycle Bin.",
         _ => "Something went wrong.",
     };

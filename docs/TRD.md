@@ -78,7 +78,7 @@ Show this value. It includes protected folders, shadow copies and file system da
 
 See [Safety](SAFETY.md) for the rules this must follow.
 
-- **Recycle:** use `ITransferSource.RecycleItem` on a dedicated STA thread. It can only recycle or fail. Do not use `IFileOperation`: when a file is too big for the bin, it deletes it permanently or asks the user in its own window, even though `PreDeleteItem` reports `TSF_DELETE_RECYCLE_IF_POSSIBLE`. After recycling, an open handle to the file must show that it is now in the Recycle Bin.
+- **Recycle:** use `ITransferSource.RecycleItem` on a dedicated STA thread. It can only recycle or fail. Do not use `IFileOperation`: when a file is too big for the bin, it deletes it permanently or asks the user in its own window, even though `PreDeleteItem` reports `TSF_DELETE_RECYCLE_IF_POSSIBLE`. After recycling, an open handle to the file must show that it is now in the Recycle Bin. If it does not, and Windows reports that it recycled a different file, rename that file back to its place through its own handle without replacing anything (see Safety, "Recycling a file that was swapped").
 - **Permanent:** allowed only for rules marked `permanent`. Open the file without following links, confirm its identity on that handle, then delete through the same handle.
 - After either one, check that the original path is gone before reporting success.
 
