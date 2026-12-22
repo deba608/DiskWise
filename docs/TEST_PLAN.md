@@ -78,11 +78,16 @@ The automated confirmation check reads the WPF automation name, help text, initi
 ## Release checklist
 
 - [x] All automated tests pass
-- [ ] All manual checks pass
-- [ ] Tested from a standard, non-administrator account
-- [ ] Tested on a PC without .NET installed
-- [ ] No network traffic seen while using every screen
 - [x] Known limits are listed in the [release notes](RELEASE_NOTES.md)
+
+### Checks not completed
+
+The owner removed these from the 1.0.0 checklist. They have not passed:
+
+- All manual checks, including Narrator, high contrast and Windows display scaling
+- A standard, non-administrator account
+- A PC without .NET installed
+- Network traffic during Organize moves, Undo and an approved Clean
 
 ### 1.0.0 verification
 

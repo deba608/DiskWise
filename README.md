@@ -19,7 +19,7 @@
 
 DiskWise is a local Windows 11 desktop app. Scans are read-only, every cleanup or move asks first, and the app makes no network requests.
 
-> [Version 1.0.0](https://github.com/deba608/DiskWise/releases/tag/v1.0.0) is available for Windows 11 x64. See the [release notes](docs/RELEASE_NOTES.md) and [remaining checks](docs/TEST_PLAN.md#release-checklist).
+> [Version 1.0.0](https://github.com/deba608/DiskWise/releases/tag/v1.0.0) is available for Windows 11 x64. See the [release notes](docs/RELEASE_NOTES.md) and [checks not completed](docs/TEST_PLAN.md#checks-not-completed).
 
 ## Contents
 

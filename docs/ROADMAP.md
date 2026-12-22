@@ -89,16 +89,23 @@ Build one milestone at a time. A milestone is finished only when its "Done when"
 
 **Read:** Test plan (Release), TRD (Release)
 
-- [ ] M7-1 Accessibility check
 - [x] M7-2 Settings, icon and app information
-- [ ] M7-3 Self-contained build, tested on a PC without .NET
 - [x] M7-4 User guide in the README
 - [x] M7-5 GitHub release
 
 **Done when:** the release checklist in the test plan is complete.
 
-The 1.0.0 ZIP passed local checksum, bundled runtime and six-screen navigation checks. The [release checklist](TEST_PLAN.md#release-checklist) tracks remaining accessibility, network and [clean PC checks](TEST_PLAN.md#repeat-on-a-clean-pc).
+The owner removed M7-1 (accessibility check) and M7-3 (test on a PC without .NET) on 22 December 2026. They were started but not finished, so 1.0.0 makes no claim about them. See [checks not completed](TEST_PLAN.md#checks-not-completed).
+
+## M8: After 1.0
+
+**Read:** PRD (Overview, Organize), Safety (Organize and Undo), TRD (Disks and partitions, Organize preview)
+
+- [ ] M8-1 Organize by the month a file was modified (OR-7)
+- [ ] M8-2 Show drive health on Overview (OV-6)
+
+**Done when:** both work in the app, and by-month moves pass the same safety tests as by-type moves.
 
 ## Later
 
-Fast NTFS scan, duplicate finder, scan comparison, drive health, organizing by date and custom rules.
+Duplicate finder, scan comparison and custom organizing rules. A fast NTFS scan needs administrator rights, which safety rule S14 rules out for version 1.
