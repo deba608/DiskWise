@@ -68,6 +68,24 @@ public sealed class FileCheckerTests : IDisposable
     }
 
     [Fact]
+    public async Task A_missing_destination_folder_is_not_created_by_a_check()
+    {
+        var source = _folder.File("source.txt", 10);
+        var identity = (await Check(source)).Plan!.Identity;
+        var missing = System.IO.Path.Combine(_folder.Path, "missing");
+        var destinationPath = System.IO.Path.Combine(missing, "target.txt");
+
+        var problem = CheckedDestination.TryOpen(
+            destinationPath, identity.Volume, new CleanupFolder(_folder.Path, false),
+            ProtectedLocations.FromWindows(), out var destination);
+
+        Assert.Equal(SkipReason.Missing, problem);
+        Assert.Null(destination);
+        Assert.False(Directory.Exists(missing));
+        Assert.True(File.Exists(source));
+    }
+
+    [Fact]
     public async Task A_file_below_a_junction_is_refused()
     {
         _folder.File(@"real\a.txt", 10);

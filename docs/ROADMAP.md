@@ -52,12 +52,12 @@ Build one milestone at a time. A milestone is finished only when its "Done when"
 
 **Read:** Safety (all), TRD (Removing, Moving, File identity), Test plan (File operations)
 
-- [x] M4-1 Protected locations and path checks
+- [ ] M4-1 Protected locations and path checks
 - [x] M4-2 File identity capture and check
-- [x] M4-3 Recycle, stopping when recycling is impossible
-- [x] M4-4 Permanent delete through a checked handle
-- [x] M4-5 Journal, move, undo and recovery after a crash
-- [x] M4-6 Add "Move to Recycle Bin" to files on Space used (SP-8)
+- [ ] M4-3 Recycle, stopping when recycling is impossible
+- [ ] M4-4 Permanent delete through a checked handle
+- [ ] M4-5 Journal, move, undo and recovery after a crash
+- [ ] M4-6 Add "Move to Recycle Bin" to files on Space used (SP-8)
 
 **Done when:** every safety test passes. Nothing in M5 or M6 may start before this.
 
@@ -69,7 +69,7 @@ Build one milestone at a time. A milestone is finished only when its "Done when"
 - [ ] M5-2 Analysis for each version 1 rule
 - [ ] M5-3 Review, confirmation and results screens
 - [ ] M5-4 Excluded folders
-- [x] M5-5 "Move to Recycle Bin" in Biggest files (done in M4-6)
+- [ ] M5-5 "Move to Recycle Bin" in Biggest files (done in M4-6)
 
 **Done when:** every rule has tests for what it must and must not match.
 
