@@ -1,4 +1,5 @@
 using System.Windows;
+using DiskWise.App.Controls;
 using DiskWise.App.ViewModels;
 using DiskWise.App.Views;
 using DiskWise.Windows.Apps;
@@ -24,6 +25,7 @@ public partial class MainWindow : Window
         _shell = shell;
         InitializeComponent();
         DataContext = _shell;
+        FocusKeeper.Attach(this, Pages);
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)

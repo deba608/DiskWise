@@ -154,7 +154,7 @@
                 <TextBlock Text="{Binding ProgressFolder}" FontSize="12" TextTrimming="CharacterEllipsis"
                            Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
             </StackPanel>
-            <Button Grid.Column="1" Content="Cancel" Command="{Binding CancelCommand}" MinWidth="88" Margin="16,0,0,0" />
+            <Button Grid.Column="1" Content="Cancel" controls:FocusKeeper.WhileBusy="True" Command="{Binding CancelCommand}" MinWidth="88" Margin="16,0,0,0" />
         </Grid>
 
         <TextBlock DockPanel.Dock="Top" Text="{Binding Notice}" TextWrapping="Wrap" Margin="0,0,0,8"
