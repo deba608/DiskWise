@@ -30,7 +30,8 @@
         </DockPanel>
         <TabControl SelectedIndex="{Binding Tab}" IsEnabled="{Binding Idle}" AutomationProperties.Name="Cleanup">
             <TabItem Header="Groups">
-                <ListBox ItemsSource="{Binding Rows}" Style="{StaticResource Rows}" AutomationProperties.Name="Cleanup groups">
+                <ListBox ItemsSource="{Binding Rows}" Style="{StaticResource Rows}" AutomationProperties.Name="Cleanup groups"
+                         PreviewKeyDown="OnGroupKeyDown">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
                             <Grid Margin="4,8">
@@ -55,6 +56,7 @@
                                     <TextBlock Text="{Binding ActionText}" FontSize="12" />
                                 </StackPanel>
                                 <Button Grid.Column="3" Content="View files" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                        AutomationProperties.Name="{Binding Group.Rule.Name, StringFormat=View files in {0}}"
                                         Command="{Binding DataContext.ViewCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
                                         CommandParameter="{Binding}" AutomationProperties.HelpText="{Binding Group.Rule.Name}"
                                         Visibility="{Binding HasFiles, Converter={StaticResource Visible}}" />
@@ -88,6 +90,7 @@
                             <DataTemplate>
                                 <DockPanel>
                                     <Button DockPanel.Dock="Right" Content="Stop excluding" CommandParameter="{Binding}"
+                                            AutomationProperties.Name="{Binding StringFormat=Stop excluding {0}}"
                                             Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" />
                                     <TextBlock Text="{Binding}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="8" />
                                 </DockPanel>

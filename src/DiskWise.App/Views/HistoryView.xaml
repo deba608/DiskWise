@@ -22,6 +22,7 @@
                             <TextBlock Text="{Binding When, StringFormat={}{0:g}}" />
                         </StackPanel>
                         <Button DockPanel.Dock="Right" Content="Undo" VerticalAlignment="Center" Margin="16,0,0,0"
+                                AutomationProperties.Name="{Binding When, StringFormat=Undo moves from {0:g}}"
                                 Visibility="{Binding CanUndo, Converter={StaticResource Visible}}"
                                 Command="{Binding DataContext.UndoCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
                                 CommandParameter="{Binding}" AutomationProperties.HelpText="{Binding Result}" />

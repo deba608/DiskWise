@@ -67,6 +67,7 @@
                         <TextBlock Text="{Binding Warning}" />
                     </StackPanel>
                     <Button x:Name="OpenSpace" Grid.Row="3" Content="See what's using space" Margin="0,8,0,0"
+                            AutomationProperties.Name="{Binding Title, StringFormat='See space used on {0}'}"
                             Command="{Binding DataContext.OpenSpaceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                             CommandParameter="{Binding}" />
                 </Grid>

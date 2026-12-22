@@ -160,7 +160,7 @@ Button text names the action: "Move 42 files", not "OK".
 | `F5` | Scan or check again |
 | `Enter` | Open the selected folder |
 | `Backspace` | Go up one folder |
-| `Space` | Tick or untick |
+| `Space` | Tick or untick a focused Clean group or Organize row |
 | `Esc` | Close a dialog, or cancel a scan |
 
 `Delete` sends selected files to the Recycle Bin only after the normal confirmation. No shortcut deletes permanently.

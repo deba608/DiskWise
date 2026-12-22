@@ -28,6 +28,7 @@
             <TextBlock Text="{Binding Summary}" VerticalAlignment="Center" FontWeight="SemiBold" />
         </DockPanel>
         <ListBox ItemsSource="{Binding Rows}" AutomationProperties.Name="Move preview" IsEnabled="{Binding Idle}"
+                 PreviewKeyDown="OnMoveKeyDown"
                  HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                  VirtualizingPanel.VirtualizationMode="Recycling">
             <ListBox.ItemTemplate>

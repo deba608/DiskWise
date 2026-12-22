@@ -177,7 +177,7 @@
             <TextBlock Text="{Binding Details}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" />
         </StackPanel>
 
-        <TabControl>
+        <TabControl AutomationProperties.Name="Space breakdown">
             <TabItem Header="Folders">
                 <Grid Margin="0,8,0,0">
                     <TextBlock Text="Press Scan to see your biggest folders. Scanning only reads, and you can cancel at any time."

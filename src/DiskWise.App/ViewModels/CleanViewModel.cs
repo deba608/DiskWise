@@ -17,6 +17,8 @@ public sealed partial class CleanRow(CleanupGroup group, Action changed) : Obser
     public string ActionText => group.Rule.Action == "permanent" ? "Permanent" : "Recycle";
     public string Details => group.Rule.Explanation + (group.Note is null ? "" : " " + group.Note);
 
+    public override string ToString() => $"{Group.Rule.Name}, {Count}, {Size}, {Risk}, {ActionText}. {Details}";
+
     [ObservableProperty]
     public partial bool Selected { get; set; }
 
