@@ -10,6 +10,7 @@ public sealed class FileRemover : IFileRemover
 
     private readonly ProtectedLocations _locations = ProtectedLocations.FromWindows();
     private readonly Action<string>? _afterLastCheck;
+    private readonly Action<string>? _afterRecycle;
 
     public FileRemover()
     {
@@ -19,14 +20,18 @@ public sealed class FileRemover : IFileRemover
     /// Called with the path once the last identity check has passed, just before Windows would act.
     /// Tests use it to change the file at that exact moment.
     /// </param>
-    internal FileRemover(Action<string> afterLastCheck) => _afterLastCheck = afterLastCheck;
+    /// <param name="afterRecycle">Called with the path once Windows has recycled something, before any put back.</param>
+    internal FileRemover(Action<string> afterLastCheck, Action<string>? afterRecycle = null)
+    {
+        _afterLastCheck = afterLastCheck;
+        _afterRecycle = afterRecycle;
+    }
 
     /// <summary>
-    /// Off, because Windows recycles a path, not the file that was checked. Another program can put a different file
-    /// at that path after the last check, and Windows then recycles that one instead. See M4-7 in docs/ROADMAP.md.
-    /// The test A_file_swapped_in_after_the_last_check_is_never_recycled must pass before this is turned on.
+    /// A switch to turn recycling off for everyone, kept because recycling depends on Windows behaviour that
+    /// DiskWise cannot fully control. When it is off, recycling refuses every file and changes nothing.
     /// </summary>
-    public bool IsRecyclingAvailable => false;
+    public bool IsRecyclingAvailable => true;
 
     public Task<IReadOnlyList<FileOutcome>> RecycleAsync(
         IReadOnlyList<PlannedFile> files, CleanupFolder? folder, CancellationToken cancellationToken)
@@ -142,7 +147,7 @@ public sealed class FileRemover : IFileRemover
                 }
             }
 
-            ShellRecycling.TryRecycle(path, chosen =>
+            var recycled = ShellRecycling.TryRecycle(path, chosen =>
             {
                 var isPlanned = IsStillPlanned(chosen, path, planned.Identity);
                 if (isPlanned)
@@ -160,9 +165,34 @@ public sealed class FileRemover : IFileRemover
                 return null;
             }
 
+            // Windows recycles a path, so a file that took this one's place after the last check is recycled instead.
+            if (IsInRecycleBin(recycled))
+            {
+                _afterRecycle?.Invoke(path);
+                return PutBack(recycled!, path);
+            }
+
             // Look again by name, because the open handle still gives the old path for a file that was deleted.
             return HasIdentity(path, planned.Identity) ? SkipReason.CannotRecycle : SkipReason.Unconfirmed;
         }
+    }
+
+    /// <summary>
+    /// Renames the file Windows recycled by mistake back to its place. The rename acts on that exact file and never
+    /// replaces anything, unlike the Recycle Bin's own Restore, which overwrites a file that took the name.
+    /// Its small restore record stays in the bin, which no longer lists the file.
+    /// </summary>
+    private static SkipReason PutBack(string recycled, string path)
+    {
+        using var wrong = NativeFile.Open(recycled, NativeFile.DeleteAccess, FileShare.ReadWrite | FileShare.Delete);
+        if (wrong.IsInvalid || NativeFile.ReadIdentity(wrong) is not { } identity)
+        {
+            return SkipReason.ReplacedAndRecycled;
+        }
+
+        return NativeFile.TryRename(wrong, path) is null && HasIdentity(path, identity)
+            ? SkipReason.Changed
+            : SkipReason.ReplacedAndRecycled;
     }
 
     private static bool IsStillPlanned(string chosen, string path, FileIdentity identity) =>

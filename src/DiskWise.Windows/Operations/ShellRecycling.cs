@@ -15,11 +15,12 @@ internal static class ShellRecycling
 
     /// <summary>Must run on an STA thread. The caller finds out what happened by looking at the disk.</summary>
     /// <param name="isPlannedFile">Called with the path Windows is about to recycle, just before it does.</param>
-    public static void TryRecycle(string path, Func<string, bool> isPlannedFile)
+    /// <returns>Where Windows says the recycled file is now, or null when it recycled nothing.</returns>
+    public static string? TryRecycle(string path, Func<string, bool> isPlannedFile)
     {
         if (SHCreateItemFromParsingName(path, 0, typeof(IShellItem).GUID, out var item) < 0)
         {
-            return;
+            return null;
         }
 
         IShellItem? folder = null;
@@ -32,10 +33,11 @@ internal static class ShellRecycling
                 || ReadPath(item) is not { } chosen
                 || !isPlannedFile(chosen))
             {
-                return;
+                return null;
             }
 
             ((ITransferSource)source).RecycleItem(item, null, RecycleIfPossible, out recycled);
+            return recycled is null ? null : ReadPath(recycled);
         }
         finally
         {
