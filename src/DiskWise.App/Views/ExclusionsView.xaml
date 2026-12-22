@@ -1,0 +1,36 @@
+<UserControl x:Class="DiskWise.App.Views.ExclusionsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" FontSize="14">
+    <DockPanel IsEnabled="{Binding Idle}">
+        <Button DockPanel.Dock="Top" Content="Exclude a folder…" Command="{Binding AddCommand}"
+                HorizontalAlignment="Left" Margin="0,0,0,8" />
+        <TextBlock DockPanel.Dock="Top" Text="Clean skips these folders and their contents." Margin="0,0,0,8" />
+        <TextBlock DockPanel.Dock="Top" Text="{Binding ExclusionNotice}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+        <Grid>
+            <ListBox x:Name="Folders" ItemsSource="{Binding Excluded}" HorizontalContentAlignment="Stretch"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Excluded folders">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel Margin="4">
+                            <Button DockPanel.Dock="Right" Content="Stop excluding" CommandParameter="{Binding}"
+                                    AutomationProperties.Name="{Binding StringFormat=Stop excluding {0}}"
+                                    Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" />
+                            <TextBlock Text="{Binding}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
+                        </DockPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock Text="No folders excluded." IsHitTestVisible="False" Margin="16">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasItems, ElementName=Folders}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </Grid>
+    </DockPanel>
+</UserControl>

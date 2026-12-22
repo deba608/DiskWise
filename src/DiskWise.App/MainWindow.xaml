@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:viewModels="clr-namespace:DiskWise.App.ViewModels"
         xmlns:views="clr-namespace:DiskWise.App.Views"
-        Title="DiskWise"
+        Title="DiskWise" Icon="DiskWise.ico"
         Width="1100" Height="720"
         MinWidth="900" MinHeight="600"
         WindowStartupLocation="CenterScreen"
@@ -19,6 +19,9 @@
     </Window.InputBindings>
 
     <Window.Resources>
+        <DataTemplate DataType="{x:Type viewModels:SettingsViewModel}">
+            <views:SettingsView />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type viewModels:HistoryViewModel}">
             <views:HistoryView />
         </DataTemplate>

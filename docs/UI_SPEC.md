@@ -63,7 +63,7 @@ C: > Users > Name
 ## Clean
 
 ```text
-[ Check for junk ]
+  [ Check for files ]
 
 [x] Temporary files     2.1 GB    4,210 files   Low risk    [View files]
     Left behind by apps. Nothing from the last 3 days.
@@ -119,6 +119,8 @@ List local runs newest first with date, type and result. Show Undo for runs with
 - Excluded folders
 - Theme: system, light or dark
 - Open the log folder
+- About shows the app icon, version and Windows platform. High contrast takes priority over Light and Dark.
+- Settings and Clean share the same excluded folders. An edit clears the current Clean preview.
 
 ## Every screen needs
 

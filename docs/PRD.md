@@ -71,6 +71,10 @@ Priority: **Must** is needed for version 1.0. **Later** is not.
 
 Show local Clean and Organize runs newest first. Each entry includes the date, action and result. An Organize run remains available for Undo while any confirmed move has no successful reversal. The user can retry after resolving a conflict. Clean history explains when to use the Windows Recycle Bin and when recovery is impossible.
 
+### Settings
+
+Provide the same Clean exclusions in Settings and Clean. Save the theme across restarts, default to System and respect high contrast. Show the version and provide access to the local log folder.
+
 ### Whole app
 
 | ID | Requirement | Priority |

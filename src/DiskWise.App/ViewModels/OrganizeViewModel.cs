@@ -24,6 +24,8 @@ public sealed partial class MoveChoice : ObservableObject
         ? Path.GetRelativePath(Path.GetDirectoryName(move.File.Path)!, move.Destination) : "Left alone");
     public string Note => Row.Problem is { } reason ? SkipReasonText.Format(reason) : Row.Note;
 
+    public override string ToString() => $"{Row.Name}, {Destination}, {Note}";
+
     [ObservableProperty]
     public partial bool Selected { get; set; }
 

@@ -6,6 +6,8 @@ public sealed record CleanupItem(PlannedFile File, CleanupFolder? Folder)
 {
     public string Path => File.Path;
     public string Size => SizeText.Format(File.Identity.Size);
+
+    public override string ToString() => $"{Path}, {Size}";
 }
 
 public sealed record BinInfo(long Count, long Bytes);

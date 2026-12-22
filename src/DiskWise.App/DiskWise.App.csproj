@@ -6,8 +6,11 @@
     <AssemblyName>DiskWise</AssemblyName>
     <RootNamespace>DiskWise.App</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>DiskWise.ico</ApplicationIcon>
+    <Description>Review storage, clean temporary files and organize personal folders.</Description>
   </PropertyGroup>
   <ItemGroup>
+    <Resource Include="DiskWise.ico" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
   </ItemGroup>
   <ItemGroup>

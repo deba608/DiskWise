@@ -67,6 +67,8 @@ For a manual restart check, organize sample files in a new temporary folder. Clo
 
 ## Manual checks
 
+The automated confirmation check reads the WPF automation name, help text, initial focus and default button. On a keyboard, focus both a Clean group and an Organize row. Space must toggle an available item once and leave disabled items alone. Confirm with Narrator that repeated buttons identify the drive, folder or run.
+
 - Compare the Overview with Windows Disk Management.
 - Use every screen with only the keyboard.
 - Use Narrator on the Clean confirmation.
@@ -75,9 +77,15 @@ For a manual restart check, organize sample files in a new temporary folder. Clo
 
 ## Release checklist
 
-- [ ] All automated tests pass
+- [x] All automated tests pass
 - [ ] All manual checks pass
 - [ ] Tested from a standard, non-administrator account
 - [ ] Tested on a PC without .NET installed
 - [ ] No network traffic seen while using every screen
-- [ ] Known limits are listed in the release notes
+- [x] Known limits are listed in the [release notes](RELEASE_NOTES.md)
+
+### 1.0.0 candidate evidence
+
+The Release build passed with no warnings. All 324 tests passed. The ZIP checksum matched after packaging. With the .NET root variables pointed at an empty location, the extracted app loaded its own coreclr.dll. Windows UI Automation selected all six screens. Settings was inspected with light and dark themes. TCP endpoint samples showed no connections during navigation.
+
+This machine has .NET installed and the account belongs to Administrators with an unelevated token. The local checks do not establish compatibility with a clean PC or a standard account. Repeat with the same ZIP on Windows 11 x64 without .NET 10 installed, from a standard account. Complete the manual checks above and monitor network activity throughout all workflows, including short-lived and UDP traffic.

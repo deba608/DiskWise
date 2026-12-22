@@ -1,5 +1,6 @@
 <UserControl x:Class="DiskWise.App.Views.CleanView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:views="clr-namespace:DiskWise.App.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" FontSize="14">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="Visible" />
@@ -30,7 +31,8 @@
         </DockPanel>
         <TabControl SelectedIndex="{Binding Tab}" IsEnabled="{Binding Idle}" AutomationProperties.Name="Cleanup">
             <TabItem Header="Groups">
-                <ListBox ItemsSource="{Binding Rows}" Style="{StaticResource Rows}" AutomationProperties.Name="Cleanup groups">
+                <ListBox ItemsSource="{Binding Rows}" Style="{StaticResource Rows}" AutomationProperties.Name="Cleanup groups"
+                         PreviewKeyDown="OnGroupKeyDown">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
                             <Grid Margin="4,8">
@@ -55,6 +57,7 @@
                                     <TextBlock Text="{Binding ActionText}" FontSize="12" />
                                 </StackPanel>
                                 <Button Grid.Column="3" Content="View files" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                        AutomationProperties.Name="{Binding Group.Rule.Name, StringFormat=View files in {0}}"
                                         Command="{Binding DataContext.ViewCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
                                         CommandParameter="{Binding}" AutomationProperties.HelpText="{Binding Group.Rule.Name}"
                                         Visibility="{Binding HasFiles, Converter={StaticResource Visible}}" />
@@ -80,21 +83,7 @@
                 </DockPanel>
             </TabItem>
             <TabItem Header="Excluded folders">
-                <DockPanel>
-                    <Button DockPanel.Dock="Top" Content="Exclude a folder…" Command="{Binding AddCommand}" Margin="12" />
-                    <TextBlock DockPanel.Dock="Top" Text="Checks skip these folders and everything inside them." Margin="12,0,12,8" />
-                    <ListBox Style="{StaticResource Rows}" ItemsSource="{Binding Excluded}" AutomationProperties.Name="Excluded folders">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <DockPanel>
-                                    <Button DockPanel.Dock="Right" Content="Stop excluding" CommandParameter="{Binding}"
-                                            Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" />
-                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="8" />
-                                </DockPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                </DockPanel>
+                <views:ExclusionsView Margin="12" />
             </TabItem>
             <TabItem Header="Results">
                 <ListBox Style="{StaticResource Rows}" ItemsSource="{Binding Results}" AutomationProperties.Name="Cleanup results">
