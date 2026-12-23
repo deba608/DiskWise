@@ -111,6 +111,7 @@
                     <Setter Property="AutomationProperties.Name" Value="{Binding Spoken}" />
                     <Style.Triggers>
                         <DataTrigger Binding="{Binding IsHeading}" Value="True">
+                            <Setter Property="AutomationProperties.HeadingLevel" Value="Level2" />
                             <Setter Property="Focusable" Value="False" />
                             <Setter Property="IsHitTestVisible" Value="False" />
                         </DataTrigger>

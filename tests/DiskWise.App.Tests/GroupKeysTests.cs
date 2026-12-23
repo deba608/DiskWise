@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -120,6 +121,21 @@ public sealed class GroupKeysTests
         list.SelectedIndex = 0;
         Settle(window);
         Assert.Same(other, Keyboard.FocusedElement);
+    });
+
+    [Fact]
+    public Task Screen_readers_can_jump_to_list_headings() => OnScreen((window, page) =>
+    {
+        page.Resources.MergedDictionaries.Add(new ResourceDictionary
+        {
+            Source = new Uri("pack://application:,,,/DiskWise;component/Styles/Pages.xaml"),
+        });
+        var list = new ListBox { ItemsSource = new object[] { new CleanHeading("Deleted permanently", true), new Leaf() } };
+        list.SetResourceReference(FrameworkElement.StyleProperty, "GroupedRows");
+        page.Children.Add(list);
+        Settle(window);
+        var levels = new ListBoxAutomationPeer(list).GetChildren().Select(c => c.GetHeadingLevel());
+        Assert.Equal([AutomationHeadingLevel.Level2, AutomationHeadingLevel.None], levels);
     });
 
     [Fact]
