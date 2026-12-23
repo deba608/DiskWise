@@ -37,7 +37,7 @@ public sealed partial class CleanViewModel : ObservableObject
     }
 
     private readonly IRunHistory? _history;
-    private IReadOnlyList<CleanResult> _results = [];
+    private IReadOnlyList<ResultLine> _results = [];
     private CleanBin? _bin;
     private CleanFold? _fold;
 
@@ -156,7 +156,7 @@ public sealed partial class CleanViewModel : ObservableObject
     }
 
     // One flat list, so a group with 100,000 files still scrolls smoothly.
-    private void BuildLines(ListLine? changed = null)
+    private void BuildLines(ListLine? changed)
     {
         var lines = new List<ListLine>();
         foreach (var result in _results)
@@ -164,7 +164,7 @@ public sealed partial class CleanViewModel : ObservableObject
             lines.Add(result);
             if (result.IsOpen)
             {
-                lines.AddRange(result.Group.Paths.Select(p => new CleanPath(p)));
+                lines.AddRange(result.Group.Paths.Select(p => new PathLine(p)));
             }
         }
 
@@ -222,13 +222,8 @@ public sealed partial class CleanViewModel : ObservableObject
 
     private void ShowGroups(IReadOnlyList<CleanupGroup> groups)
     {
-        Rows = [.. groups.Where(g => g.Rule.KnownFolder != "RecycleBin").Select(g =>
-        {
-            CleanRow row = null!;
-            row = new CleanRow(g, Refresh, () => BuildLines(row));
-            row.Selected = g.Count > 0 && g.Rule.SelectedByDefault;
-            return row;
-        })];
+        Rows = [.. groups.Where(g => g.Rule.KnownFolder != "RecycleBin")
+            .Select(g => new CleanRow(g, Refresh, BuildLines) { Selected = g.Count > 0 && g.Rule.SelectedByDefault })];
         _bin = groups.FirstOrDefault(g => g.Rule.KnownFolder == "RecycleBin") is { } found
             ? new CleanBin(found, () =>
             {
@@ -239,21 +234,16 @@ public sealed partial class CleanViewModel : ObservableObject
             })
             : null;
         var empty = Rows.Count(IsEmpty) + (_bin is { Available: false, Group.Note: null } ? 1 : 0);
-        _fold = empty == 0 ? null : new CleanFold(empty, Rows.Count(r => IsEmpty(r) && r.HasSkips), () => BuildLines(_fold));
-        BuildLines();
+        _fold = empty == 0 ? null : new CleanFold(empty, Rows.Count(r => IsEmpty(r) && r.HasSkips), BuildLines);
+        BuildLines(null);
         Refresh();
     }
 
     private void ShowResults(IReadOnlyList<ResultGroup> results)
     {
         Results = results;
-        _results = [.. results.Select(r =>
-        {
-            CleanResult line = null!;
-            line = new CleanResult(r, () => BuildLines(line));
-            return line;
-        })];
-        BuildLines();
+        _results = [.. results.Select(r => new ResultLine(r, BuildLines))];
+        BuildLines(null);
     }
 
     private void Reset()

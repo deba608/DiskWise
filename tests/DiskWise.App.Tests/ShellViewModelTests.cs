@@ -40,7 +40,7 @@ public class ShellViewModelTests
     [Fact]
     public void Only_redesigned_pages_draw_their_own_header()
     {
-        Assert.Equal(["Home", "Clean", "History", "Settings"],
+        Assert.Equal(["Home", "Clean", "Organize", "History", "Settings"],
             _shell.MainPages.Concat(_shell.FooterPages).Where(p => p.OwnHeader).Select(p => p.Name));
     }
 

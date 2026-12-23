@@ -46,7 +46,7 @@ Checking never deletes. The result separates permanent and recycled counts. Spac
 ### Tidy a folder
 
 ```text
-Organize -> choose a folder -> Preview -> untick files -> Move files -> confirm
+Organize -> choose a folder -> Preview -> open a group and untick files (optional) -> Move files -> confirm
          -> result with Undo
 ```
 
@@ -130,14 +130,14 @@ Use Segoe Fluent Icons, included with Windows 11. Icons support labels and do no
 
 | Component | Used on | Notes |
 |---|---|---|
-| Page layout | Home, Clean, History and Settings, then every page during M9 | Title, a short note and secondary buttons at the top. The main action sits in a bar at the bottom |
+| Page layout | Home, Clean, Organize, History and Settings, then every page during M9 | Title, a short note and secondary buttons at the top. The main action sits in a bar at the bottom |
 | Usage bar | Home | The Windows drive in parts. Read aloud as one sentence |
 | Drive row | Home | Name, bar, used, free, and a button to view space |
 | Partition map | Home | Keyboard selectable. Each block shows its name and size as text |
 | Folder list | Space used | Sortable and virtualized |
 | Treemap | Space used | Always shown with the list |
-| Grouped list | Clean | Headings, groups with a tick box, and the files of opened groups, in one virtualized list |
-| Move preview | Organize | From, to, and a note for name clashes |
+| Grouped list | Clean, Organize | Headings, groups with a tick box, and the files of opened groups, in one virtualized list |
+| Move preview | Organize | Grouped by new folder, with a note for new names and one line for what stays |
 | Progress panel | All | What is happening, count, Cancel |
 | Result panel | Clean, Organize | Done, skipped and why, Undo if possible |
 | Confirm dialog | Clean, Space used, Organize | Cancel is the default |
@@ -160,10 +160,10 @@ Button text names the action: "Move 42 files", not "OK".
 |---|---|
 | `Ctrl+1` to `Ctrl+4` | Open a main page |
 | `F5` | Scan or check again |
-| `Enter` | Open the selected folder, or open and close a Clean group |
-| `Right`, `Left` | Open or close a Clean group |
+| `Enter` | Open the selected folder, or open and close a group in Clean or Organize |
+| `Right`, `Left` | Open or close a group in Clean or Organize |
 | `Backspace` | Go up one folder |
-| `Space` | Tick or untick a focused Clean group or Organize row |
+| `Space` | Tick or untick a focused group in Clean, or a group or file in Organize |
 | `Esc` | Close a dialog, or cancel a scan |
 
 `Delete` sends selected files to the Recycle Bin only after the normal confirmation. No shortcut deletes permanently.

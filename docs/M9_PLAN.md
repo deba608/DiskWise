@@ -246,7 +246,7 @@ public IReadOnlyList<object> Lines { get; }  public object? SelectedLine { get; 
 public string? BlockedReason { get; }        public bool HasPreview { get; }
 ```
 
-- [ ] **Step 1: Write failing tests** in `OrganizeViewModelTests.cs`. Existing tests stay.
+- [x] **Step 1: Write failing tests** in `OrganizeViewModelTests.cs`. Existing tests stay.
 
 | Test | Must be true |
 |---|---|
@@ -258,11 +258,11 @@ public string? BlockedReason { get; }        public bool HasPreview { get; }
 | `New_names_are_shown` | "Becomes report (2).pdf" |
 | `Bar_text` | "51 files will move. You can undo this later." |
 
-- [ ] **Step 2: Run them.** Expected: build error, `MoveGroup` not found.
-- [ ] **Step 3: Implement.** `Rows` stays the source of truth, so `MoveAsync` and its checks do not change. A group change updates the summary once, not once per file.
-- [ ] **Step 4: Build `OrganizeView`.** "Change folder" is a button with a menu: Downloads, Desktop, Choose folder…. Preview is the main button until there is a preview, then "Move files…". Results replace the list, with Undo in the action bar when `CanUndo`.
-- [ ] **Step 5: Run Move and Undo** in the app on a temporary folder made for the test, never on Downloads. Delete that folder afterwards.
-- [ ] **Step 6: Commit** `feat: review organizing by destination folder (M9-4)`.
+- [x] **Step 2: Run them.** Expected: build error, `MoveGroup` not found.
+- [x] **Step 3: Implement.** `Rows` stays the source of truth, so `MoveAsync` and its checks do not change. A group change updates the summary once, not once per file.
+- [x] **Step 4: Build `OrganizeView`.** "Change folder" is a button with a menu: Downloads, Desktop, Choose folder…. Preview is the main button until there is a preview, then "Move files…". Results replace the list, with Undo in the action bar when `CanUndo`.
+- [x] **Step 5: Run Move and Undo** in the app on a temporary folder made for the test, never on Downloads. Delete that folder afterwards.
+- [x] **Step 6: Commit** `feat: review organizing by destination folder (M9-4)`.
 
 ## Task 6: Space used (M9-5)
 

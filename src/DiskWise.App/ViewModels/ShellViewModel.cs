@@ -28,7 +28,7 @@ public sealed class ShellViewModel : ObservableObject
             new("Home", "Home", "\uE80F", "DiskWise changes nothing until you approve it.", home, true),
             new("Space used", "What's using space", "\uEDA2", "Find your biggest folders, files and apps.", space),
             new("Clean", "Clean", "\uEA99", "Review temporary files and caches before removing them.", clean, true),
-            new("Organize", "Organize", "\uE8B7", "Sort a folder by type or month, with preview and undo.", organize),
+            new("Organize", "Organize", "\uE8B7", "Sort a folder by type or month, with preview and undo.", organize, true),
         ];
 
         _currentPage = MainPages[0];
@@ -74,7 +74,9 @@ public sealed class ShellViewModel : ObservableObject
         }
         if (organize is not null)
         {
-            organize.OtherActionRunning = () => clean?.IsScanning == true || space.RecycleCommand.IsRunning;
+            organize.BlockedBy = () => space.RecycleCommand.IsRunning ? "the file has been recycled"
+                : clean?.IsScanning != true ? null
+                : clean.State == CleanState.Checking ? "the check in Clean finishes" : "cleaning finishes";
             organize.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName == nameof(organize.IsScanning))
@@ -83,10 +85,10 @@ public sealed class ShellViewModel : ObservableObject
                     clean?.BlockedChanged();
                 }
             };
-            space.RecycleCommand.PropertyChanged += (_, _) => organize.Changed();
+            space.RecycleCommand.PropertyChanged += (_, _) => organize.BlockedChanged();
             if (clean is not null)
             {
-                clean.PropertyChanged += (_, _) => organize.Changed();
+                clean.PropertyChanged += (_, _) => organize.BlockedChanged();
             }
         }
 

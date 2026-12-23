@@ -120,16 +120,27 @@ Confirmation:
 ## Organize
 
 ```text
-[ Downloads ] [ Desktop ] [ Choose folder… ]   [ Preview ]
+Organize Downloads                       [Change folder v]  Sort by [Type v]
+C:\Sample\Downloads
 
-[x] holiday.jpg        ->  Images\holiday.jpg
-[x] report.pdf         ->  Documents\report.pdf
-[x] report.pdf (copy)  ->  Documents\report (2).pdf     Name exists
-
-42 files will move. 6 left alone (why?)            [ Move files ]
+[x] Documents                                                  31 files  v
+[-] Images                                       21 files, 20 selected  ^
+      [x] holiday.jpg
+      [ ] receipt.png
+      [x] photo.jpg      Becomes photo (2).jpg
+12 files and 2 folders stay where they are.                              v
+--------------------------------------------------------------------------
+51 files will move. You can undo this later.                [Move files...]
 ```
 
-After moving: "42 files moved. [Undo]". The same Undo is available in History.
+- Files are grouped by the folder they would go to, closed at first. One virtualized list holds every line.
+- The tick box of a group shows all, some or none. Pressing it when some are ticked selects every file. The next press clears them.
+- Everything that stays folds into one line. It opens to show each item with its reason.
+- "Change folder" offers Downloads, Desktop and "Choose folder...". Changing the folder or order clears the preview.
+- Preview is the main button until files can move. Then it is "Move files...", which asks first.
+- If another task blocks moving, the bar says, for example, "Available when cleaning finishes."
+- Results replace the groups: moved, skipped by reason, not moved after a cancel, and not confirmed. Each line opens to show its files. Undo is in the bar and also in History.
+- Keys work as in Clean. `Space` ticks a group or a file.
 
 ### Folders
 
