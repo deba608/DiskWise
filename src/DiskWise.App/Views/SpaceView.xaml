@@ -65,6 +65,11 @@
             </Style.Triggers>
         </Style>
 
+        <!-- Otherwise text takes the colour of the selected tab, which differs in high contrast. -->
+        <Style x:Key="View" TargetType="DockPanel">
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        </Style>
+
         <Style x:Key="Cell" TargetType="TextBlock">
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="TextTrimming" Value="CharacterEllipsis" />
@@ -311,7 +316,7 @@
                 <TabControl x:Name="Breakdown" AutomationProperties.Name="Space breakdown"
                             Visibility="{Binding ShowViews, Converter={StaticResource WhenTrue}}">
                     <TabItem Header="Folders">
-                        <DockPanel Margin="0,12,0,0">
+                        <DockPanel Margin="0,12,0,0" Style="{StaticResource View}">
                             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                                 <Button Content="Up" Command="{Binding UpCommand}" Margin="0,0,8,0" VerticalAlignment="Top"
                                         AutomationProperties.Name="Up one folder" />
@@ -382,6 +387,7 @@
                                 <controls:Treemap Grid.Column="1" Margin="8,0,0,0" ClipToBounds="True"
                                                   Data="{Binding Treemap}" SelectedRow="{Binding SelectedRow}"
                                                   OpenCommand="{Binding OpenCommand}"
+                                                  Outlined="{DynamicResource {x:Static SystemParameters.HighContrastKey}}"
                                                   TileBrush="{DynamicResource AccentFillColorDefaultBrush}"
                                                   TextBrush="{DynamicResource TextFillColorPrimaryBrush}" />
                             </Grid>
@@ -389,7 +395,7 @@
                     </TabItem>
 
                     <TabItem Header="Biggest files">
-                        <DockPanel Margin="0,12,0,0">
+                        <DockPanel Margin="0,12,0,0" Style="{StaticResource View}">
                             <TextBlock DockPanel.Dock="Top" Text="The 500 biggest files found by the last scan." TextWrapping="Wrap"
                                        Margin="0,0,0,12" />
                             <Grid DockPanel.Dock="Top" Margin="12,0,28,4">
@@ -414,7 +420,7 @@
                     </TabItem>
 
                     <TabItem Header="File types">
-                        <DockPanel Margin="0,12,0,0">
+                        <DockPanel Margin="0,12,0,0" Style="{StaticResource View}">
                             <TextBlock DockPanel.Dock="Top" Text="Space used by each type of file in the last scan."
                                        TextWrapping="Wrap" Margin="0,0,0,12" />
                             <Grid DockPanel.Dock="Top" Margin="12,0,28,4">
@@ -435,7 +441,7 @@
                     </TabItem>
 
                     <TabItem Header="Apps">
-                        <DockPanel Margin="0,12,0,0">
+                        <DockPanel Margin="0,12,0,0" Style="{StaticResource View}">
                             <TextBlock DockPanel.Dock="Top" Text="Sizes are estimates reported by each app. Microsoft Store apps are not listed."
                                        TextWrapping="Wrap" Margin="0,0,0,12" />
                             <Grid DockPanel.Dock="Top" Margin="12,0,28,4">
