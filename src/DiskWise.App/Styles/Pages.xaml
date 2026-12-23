@@ -126,8 +126,10 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="controls:PageFrame">
+                    <!-- Tab follows the page from top to bottom. The bar is docked before the content, so it needs an order. -->
                     <DockPanel>
-                        <Grid DockPanel.Dock="Top" Margin="24,24,24,0">
+                        <Grid DockPanel.Dock="Top" Margin="24,24,24,0" KeyboardNavigation.TabIndex="0"
+                              KeyboardNavigation.TabNavigation="Local">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
@@ -145,10 +147,11 @@
                             <ContentPresenter x:Name="PART_Actions" Grid.Column="2" ContentSource="Actions" Margin="16,0,0,0"
                                               VerticalAlignment="Center" />
                         </Grid>
-                        <Border x:Name="PART_Bar" DockPanel.Dock="Bottom" Style="{StaticResource ActionBar}">
+                        <Border x:Name="PART_Bar" DockPanel.Dock="Bottom" Style="{StaticResource ActionBar}"
+                                KeyboardNavigation.TabIndex="2" KeyboardNavigation.TabNavigation="Local">
                             <ContentPresenter ContentSource="Bar" VerticalAlignment="Center" />
                         </Border>
-                        <ContentPresenter Margin="24,16" />
+                        <ContentPresenter Margin="24,16" KeyboardNavigation.TabIndex="1" KeyboardNavigation.TabNavigation="Local" />
                     </DockPanel>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsNarrow" Value="True">

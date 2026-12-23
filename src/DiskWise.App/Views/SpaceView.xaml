@@ -190,28 +190,30 @@
                                 </Style.Triggers>
                             </Style>
                         </DockPanel.Style>
-                        <Button DockPanel.Dock="Right" Content="Open folder" Command="{Binding OpenCommand}"
-                                CommandParameter="{Binding SelectedRow}" Style="{StaticResource MainBarButton}"
-                                Visibility="{Binding CanOpenFolder, Converter={StaticResource WhenTrue}}" />
-                        <Button DockPanel.Dock="Right" Content="Show in File Explorer" Command="{Binding ShowCommand}"
-                                CommandParameter="{Binding SelectedRow.Path}">
-                            <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource MainBarButton}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding CanOpenFolder}" Value="True">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                        </Button>
-                        <Button DockPanel.Dock="Right" Content="Show in File Explorer" Command="{Binding ShowCommand}"
-                                CommandParameter="{Binding SelectedRow.Path}" Style="{StaticResource BarButton}"
-                                Visibility="{Binding CanOpenFolder, Converter={StaticResource WhenTrue}}" />
-                        <Button DockPanel.Dock="Right" Content="Move to Recycle Bin" Command="{Binding RecycleCommand}"
-                                CommandParameter="{Binding SelectedRow.FilePath}" Style="{StaticResource BarButton}"
-                                ToolTip="{Binding RecycleHelp}" ToolTipService.ShowOnDisabled="True"
-                                AutomationProperties.HelpText="{Binding RecycleHelp}" />
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Content="Move to Recycle Bin" Command="{Binding RecycleCommand}"
+                                    CommandParameter="{Binding SelectedRow.FilePath}" Style="{StaticResource BarButton}"
+                                    ToolTip="{Binding RecycleHelp}" ToolTipService.ShowOnDisabled="True"
+                                    AutomationProperties.HelpText="{Binding RecycleHelp}" />
+                            <Button Content="Show in File Explorer" Command="{Binding ShowCommand}"
+                                    CommandParameter="{Binding SelectedRow.Path}" Style="{StaticResource BarButton}"
+                                    Visibility="{Binding CanOpenFolder, Converter={StaticResource WhenTrue}}" />
+                            <Button Content="Show in File Explorer" Command="{Binding ShowCommand}"
+                                    CommandParameter="{Binding SelectedRow.Path}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource MainBarButton}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding CanOpenFolder}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <Button Content="Open folder" Command="{Binding OpenCommand}"
+                                    CommandParameter="{Binding SelectedRow}" Style="{StaticResource MainBarButton}"
+                                    Visibility="{Binding CanOpenFolder, Converter={StaticResource WhenTrue}}" />
+                        </StackPanel>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="{Binding SelectionText}" TextWrapping="Wrap" MaxHeight="56" TextTrimming="CharacterEllipsis"
                                        ToolTip="{Binding SelectionText}" />
@@ -230,12 +232,14 @@
                                 </Style.Triggers>
                             </Style>
                         </DockPanel.Style>
-                        <Button DockPanel.Dock="Right" Content="Show in File Explorer" Command="{Binding ShowCommand}"
-                                CommandParameter="{Binding SelectedFile.Path}" Style="{StaticResource MainBarButton}" />
-                        <Button DockPanel.Dock="Right" Content="Move to Recycle Bin" Command="{Binding RecycleCommand}"
-                                CommandParameter="{Binding SelectedFile.Path}" Style="{StaticResource BarButton}"
-                                ToolTip="{Binding RecycleUnavailableText}" ToolTipService.ShowOnDisabled="True"
-                                AutomationProperties.HelpText="{Binding RecycleUnavailableText}" />
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Content="Move to Recycle Bin" Command="{Binding RecycleCommand}"
+                                    CommandParameter="{Binding SelectedFile.Path}" Style="{StaticResource BarButton}"
+                                    ToolTip="{Binding RecycleUnavailableText}" ToolTipService.ShowOnDisabled="True"
+                                    AutomationProperties.HelpText="{Binding RecycleUnavailableText}" />
+                            <Button Content="Show in File Explorer" Command="{Binding ShowCommand}"
+                                    CommandParameter="{Binding SelectedFile.Path}" Style="{StaticResource MainBarButton}" />
+                        </StackPanel>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="{Binding FileSelectionText}" TextWrapping="Wrap" MaxHeight="56" TextTrimming="CharacterEllipsis"
                                        ToolTip="{Binding FileSelectionText}" />
