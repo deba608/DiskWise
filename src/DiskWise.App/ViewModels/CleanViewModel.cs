@@ -267,10 +267,15 @@ public sealed partial class CleanViewModel : ObservableObject
         }
         catch (Exception)
         {
-            _settingsReady = false;
-            Reset();
-            Status = ExclusionNotice = "Could not read excluded folders. Check your DiskWise settings and try again.";
+            SettingsUnreadable();
         }
+    }
+
+    private void SettingsUnreadable()
+    {
+        _settingsReady = false;
+        Reset();
+        Status = ExclusionNotice = "Could not read excluded folders. Check your DiskWise settings and try again.";
     }
 
     [RelayCommand(CanExecute = nameof(Idle))]
@@ -405,15 +410,25 @@ public sealed partial class CleanViewModel : ObservableObject
     // The plan was made with the folders excluded at that time.
     private bool ExclusionsUnchanged()
     {
-        if (_store.Load().SequenceEqual(Excluded) && _settingsReady)
+        try
         {
-            return true;
+            if (_store.Load().SequenceEqual(Excluded) && _settingsReady)
+            {
+                return true;
+            }
+        }
+        catch (Exception)
+        {
+            SettingsUnreadable();
+            return false;
         }
 
         Reset();
         Status = "Excluded folders changed. Check again.";
         return false;
     }
+
+    private const string BinNotConfirmed = "The Recycle Bin was not confirmed empty. Check it in Windows.";
 
     [RelayCommand(CanExecute = nameof(CanEmptyBin))]
     private async Task EmptyBinAsync(CancellationToken token)
@@ -437,13 +452,18 @@ public sealed partial class CleanViewModel : ObservableObject
             Status = "Emptying the Recycle Bin…";
             var problem = await _remover.EmptyBinAsync(bin, token);
             deleted = problem is null ? bin.Count : 0;
-            result = new(problem is null ? $"Emptied the Recycle Bin: {Quantity(bin.Count, "item")}"
-                : "The Recycle Bin was not emptied. " + SkipReasonText.Format(problem.Value), []);
+            result = new(problem switch
+            {
+                null => $"Emptied the Recycle Bin: {Quantity(bin.Count, "item")}",
+                // Windows may have deleted some or all of it before the problem.
+                SkipReason.Unconfirmed or SkipReason.Failed => BinNotConfirmed,
+                { } reason => "The Recycle Bin was not emptied. " + SkipReasonText.Format(reason),
+            }, []);
             Status = Totals(deleted, 0, bin.Count - deleted, problem is null ? bin.Bytes : 0);
         }
         catch (Exception)
         {
-            result = new("The Recycle Bin was not confirmed empty. Check it in Windows.", []);
+            result = new(BinNotConfirmed, []);
             Status = "Cleaning stopped. Check the results and scan again.";
         }
         finally
@@ -537,7 +557,7 @@ public sealed partial class CleanViewModel : ObservableObject
                     {
                         if (outcome.Problem is { } reason)
                         {
-                            log.Skipped(outcome.Path, SkipReasonText.Format(reason));
+                            log.Problem(outcome.Path, reason);
                         }
                         else if (permanent)
                         {
@@ -570,14 +590,14 @@ public sealed partial class CleanViewModel : ObservableObject
                     var folders = await _remover.RemoveEmptiedFoldersAsync(scope, paths, token);
                     foreach (var folder in folders)
                     {
-                        log.Folder(folder.Path, folder.Problem is { } reason ? SkipReasonText.Format(reason) : null);
+                        log.Folder(folder.Path, folder.Problem);
                     }
                 }
             }
 
             log.Leave(groups.SelectMany(g => g.Items), token.IsCancellationRequested
                 ? "not processed: You stopped before these files."
-                : "not confirmed: Windows did not confirm the result. Check these files.");
+                : CleanLog.NotConfirmed);
             Status = (token.IsCancellationRequested ? "Stopped. " : "")
                 + Totals(deleted, recycled, groups.Sum(g => g.Count) - deleted - recycled, bytes);
         }

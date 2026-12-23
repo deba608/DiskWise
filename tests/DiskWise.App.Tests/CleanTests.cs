@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
+using System.Runtime.CompilerServices;
 using DiskWise.App.ViewModels;
 using DiskWise.Core.Cleanup;
 using DiskWise.Core.Disks;
@@ -23,6 +25,8 @@ public sealed class CleanTests : ICleanupAnalyzer, IExclusions, IFileRemover, IO
     private bool _accept;
     private bool _browserOpen;
     private bool _losesResults;
+    private bool _settingsFail;
+    private IReadOnlyList<FileOutcome> _folders = [];
     private SkipReason? _deleteProblem = SkipReason.Changed;
     private SkipReason? _binProblem;
     private Action? _afterBatch;
@@ -129,14 +133,26 @@ public sealed class CleanTests : ICleanupAnalyzer, IExclusions, IFileRemover, IO
         Assert.Equal(CleanState.Cleaned, page.State);
     }
 
-    [Fact]
-    public async Task Bin_that_was_not_emptied_says_why()
+    [Theory]
+    [InlineData(SkipReason.Unconfirmed)]
+    [InlineData(SkipReason.Failed)]
+    public async Task Bin_that_may_be_empty_is_not_called_untouched(SkipReason problem)
     {
-        _binProblem = SkipReason.Unconfirmed;
+        _binProblem = problem;
         _accept = true;
         var page = await Checked();
         await page.EmptyBinCommand.ExecuteAsync(null);
-        Assert.StartsWith("The Recycle Bin was not emptied. Windows did not confirm", Assert.Single(page.Results).Title);
+        Assert.Equal("The Recycle Bin was not confirmed empty. Check it in Windows.", Assert.Single(page.Results).Title);
+    }
+
+    [Fact]
+    public async Task Bin_that_was_not_emptied_says_why()
+    {
+        _binProblem = SkipReason.Changed;
+        _accept = true;
+        var page = await Checked();
+        await page.EmptyBinCommand.ExecuteAsync(null);
+        Assert.StartsWith("The Recycle Bin was not emptied. It changed", Assert.Single(page.Results).Title);
         Assert.Equal(CleanState.NotChecked, page.State);
         Assert.True(page.ShowList);
     }
@@ -304,6 +320,49 @@ public sealed class CleanTests : ICleanupAnalyzer, IExclusions, IFileRemover, IO
     }
 
     [Fact]
+    public async Task Unconfirmed_file_is_not_called_skipped()
+    {
+        _accept = true;
+        _deleteProblem = SkipReason.Unconfirmed;
+        _groups = [Group("user-temp", ["a"])];
+        var page = await Checked();
+        await page.CleanCommand.ExecuteAsync(null);
+        Assert.Equal("1 not confirmed: Windows did not confirm the result. Check these files.", Assert.Single(page.Results).Title);
+    }
+
+    [Fact]
+    public async Task Unconfirmed_folder_is_not_called_kept()
+    {
+        _accept = true;
+        _deleteProblem = null;
+        _folders = [new("a", SkipReason.Unconfirmed), new("b", SkipReason.AccessDenied)];
+        var group = Group("user-temp", ["f"]);
+        // Only DiskWise.Windows may make a real one. The remover here is a fake, so an empty one is enough.
+        var folder = (CleanupFolder)RuntimeHelpers.GetUninitializedObject(typeof(CleanupFolder));
+        _groups = [group with { Items = [group.Items[0] with { Folder = folder }] }];
+        var page = await Checked();
+        await page.CleanCommand.ExecuteAsync(null);
+        Assert.Equal(["Permanently deleted 1 file",
+            "1 folder not confirmed: Windows did not confirm the result. Check these folders.",
+            "Kept 1 folder: Windows does not let you change it."], page.Results.Select(g => g.Title));
+    }
+
+    [Fact]
+    public async Task Unreadable_settings_stop_a_clean_before_it_starts()
+    {
+        _accept = true;
+        var page = await Checked();
+        _actions.Clear();
+        _question = null;
+        _settingsFail = true;
+        await page.CleanCommand.ExecuteAsync(null);
+        Assert.Null(_question);
+        Assert.Empty(_actions);
+        Assert.Empty(page.Results);
+        Assert.StartsWith("Could not read excluded folders.", page.Status);
+    }
+
+    [Fact]
     public async Task Files_with_an_unknown_result_are_never_called_untouched()
     {
         _accept = true;
@@ -378,7 +437,7 @@ public sealed class CleanTests : ICleanupAnalyzer, IExclusions, IFileRemover, IO
         Task.FromResult<IReadOnlyList<CleanupGroup>>(_groups);
 
     public bool IsRunning(CleanupRule rule) => _browserOpen;
-    public IReadOnlyList<string> Load() => _excluded;
+    public IReadOnlyList<string> Load() => _settingsFail ? throw new InvalidDataException("raw detail") : _excluded;
     void IExclusions.Save(IReadOnlyList<string> folders) => _excluded = folders;
     public bool IsRecyclingAvailable => true;
 
@@ -387,6 +446,9 @@ public sealed class CleanTests : ICleanupAnalyzer, IExclusions, IFileRemover, IO
         _actions.Add("bin");
         return Task.FromResult(_binProblem);
     }
+
+    public Task<IReadOnlyList<FileOutcome>> RemoveEmptiedFoldersAsync(
+        CleanupFolder folder, IReadOnlyList<string> deletedFiles, CancellationToken token) => Task.FromResult(_folders);
 
     public Task<IReadOnlyList<FileOutcome>> RecycleAsync(
         IReadOnlyList<PlannedFile> files, CleanupFolder? folder, CancellationToken cancellationToken) => Act("recycle", files, null);

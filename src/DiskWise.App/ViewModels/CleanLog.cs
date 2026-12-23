@@ -1,15 +1,19 @@
 using DiskWise.Core.Cleanup;
+using DiskWise.Core.Operations;
 
 namespace DiskWise.App.ViewModels;
 
 /// <summary>Collects what happened to each file during one clean, grouped for the results.</summary>
 internal sealed class CleanLog
 {
+    public const string NotConfirmed = "not confirmed: Windows did not confirm the result. Check these files.";
+
     private readonly HashSet<string> _reached = [];
     private readonly List<string> _deleted = [];
     private readonly List<string> _recycled = [];
     private readonly List<string> _folders = [];
     private readonly Dictionary<string, List<string>> _left = [];
+    private readonly List<string> _unconfirmedFolders = [];
     private readonly Dictionary<string, List<string>> _keptFolders = [];
 
     public int Count => _reached.Count;
@@ -18,7 +22,9 @@ internal sealed class CleanLog
 
     public void Recycled(string path) => Reach(path, _recycled);
 
-    public void Skipped(string path, string reason) => Reach(path, ListFor(_left, "skipped: " + reason));
+    /// <summary>Records a file with a problem. An unconfirmed file may be gone, so it is not called skipped.</summary>
+    public void Problem(string path, SkipReason reason) => Reach(path, ListFor(_left,
+        reason == SkipReason.Unconfirmed ? NotConfirmed : "skipped: " + SkipReasonText.Format(reason)));
 
     /// <summary>Records every file without an outcome yet, with what to say about it.</summary>
     public void Leave(IEnumerable<CleanupItem> items, string what)
@@ -29,7 +35,13 @@ internal sealed class CleanLog
         }
     }
 
-    public void Folder(string path, string? problem) => (problem is null ? _folders : ListFor(_keptFolders, problem)).Add(path);
+    public void Folder(string path, SkipReason? problem) =>
+        (problem switch
+        {
+            null => _folders,
+            SkipReason.Unconfirmed => _unconfirmedFolders,
+            { } reason => ListFor(_keptFolders, SkipReasonText.Format(reason)),
+        }).Add(path);
 
     public IReadOnlyList<ResultGroup> ToGroups()
     {
@@ -42,6 +54,7 @@ internal sealed class CleanLog
         }
 
         Add(_folders, n => $"Removed {Quantity(n, "empty folder")}");
+        Add(_unconfirmedFolders, n => $"{Quantity(n, "folder")} not confirmed: Windows did not confirm the result. Check these folders.");
         foreach (var (reason, paths) in _keptFolders)
         {
             Add(paths, n => $"Kept {Quantity(n, "folder")}: {reason}");
