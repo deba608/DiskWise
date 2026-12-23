@@ -1,13 +1,14 @@
 # DiskWise 1.1.0
 
-DiskWise is a portable storage viewer, cleaner and file organizer for Windows 11 x64. The ZIP includes the .NET runtime. Extract the entire ZIP and open DiskWise.exe. No installer or administrator privileges are required.
+DiskWise is a portable storage viewer, cleaner and file organizer for Windows 11 x64. Both downloads include the .NET runtime. Download the single-file EXE and double-click it, or extract the ZIP and open DiskWise.exe. No installer or administrator privileges are required.
 
-**This build is unsigned.** Windows may show an unknown publisher warning. Compare the ZIP's SHA-256 hash with the matching checksum file before running it.
+**This build is unsigned.** Windows may show an unknown publisher warning. Compare the file's SHA-256 hash with the matching checksum file before running it.
 
-The [1.1.0 release](https://github.com/deba608/DiskWise/releases/tag/v1.1.0) includes `DiskWise-1.1.0-win-x64.zip` with SHA-256 `e15d883cd6b59981f8c11afc280925609a88229a450182c91faaf5528404d222`. See the [verification results and open checks](TEST_PLAN.md#110-verification) for test coverage.
+The [1.1.0 release](https://github.com/deba608/DiskWise/releases/tag/v1.1.0) includes `DiskWise-1.1.0-win-x64.exe` with SHA-256 `d95b013b07b5f9e9a30610c2fce8be8470e1a0e87994abc20395bc8ee551fa9f` and `DiskWise-1.1.0-win-x64.zip` with SHA-256 `19ac3aff3ccdf8c68f13f59714039a2ba77af0d097a0d5d7c1cc13a63635eecf`. See the [verification results and open checks](TEST_PLAN.md#110-verification) for test coverage.
 
 ## What's new in 1.1.0
 
+- **Direct download:** A single-file Windows executable is available for a one-step download. The portable ZIP is still available for a folder you can keep and move.
 - **Guided Home:** Home shows free space, drive health and the next useful action. Every page now shares one header, list and action bar.
 - **Clearer Clean review:** All cleanup groups sit in one list. Expanded groups show their exact files, and results separate skipped files from unconfirmed ones.
 - **Better Organize:** Files are grouped by destination folder, new names appear in the preview, and files can be organized by the month they were last modified. Finished results stay visible if you change the sort order.

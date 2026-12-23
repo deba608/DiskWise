@@ -92,7 +92,7 @@ The owner removed these from the 1.0.0 checklist. They have not passed. The 1.1.
 ### 1.1.0 verification
 
 - Release built with zero warnings. All 440 tests passed, including 71 Core, 199 Windows and 170 App tests.
-- The [portable check](../scripts/verify-portable.ps1) matched the ZIP checksum, verified that the extracted app loaded its bundled `coreclr.dll` and selected all six screens through Windows UI Automation. This was a local smoke test only: a clean PC, a standard account and a PC without .NET installed were not checked for 1.1.0.
+- The [portable check](../scripts/verify-portable.ps1) matched both checksums. The ZIP extracted and loaded its bundled `coreclr.dll`; the single-file exe loaded its bundled native runtime from the temporary extraction folder. Both selected all six screens through Windows UI Automation. This was a local smoke test only: a clean PC, a standard account and a PC without .NET installed were not checked for 1.1.0.
 - Redesign screenshots and keyboard checks are recorded under [redesign checks](#redesign-checks-m9-6). The missing checks there still apply.
 
 ### 1.0.0 verification
@@ -132,10 +132,10 @@ Not checked:
 
 ### Repeat on a clean PC
 
-Use a fresh Windows 11 x64 desktop without modern .NET installed. Sign in with a standard account outside Administrators. Copy the verification script, ZIP and matching checksum into one folder. Run from that folder in 64-bit Windows PowerShell.
+Use a fresh Windows 11 x64 desktop without modern .NET installed. Sign in with a standard account outside Administrators. Copy the verification script, your chosen download (the single-file EXE or the portable ZIP) and its matching checksum into one folder. Run from that folder in 64-bit Windows PowerShell.
 
 ```powershell
-powershell -NoProfile -File .\verify-portable.ps1 -Zip .\DiskWise-1.1.0-win-x64.zip -RequireCleanMachine
+powershell -NoProfile -File .\verify-portable.ps1 -Exe .\DiskWise-1.1.0-win-x64.exe -RequireCleanMachine
 ```
 
-The script checks common runtime locations, launches the extracted app and closes that instance after navigation. It leaves the temporary folder for inspection. Record the SHA-256, Windows build and results without personal paths. Only tick the environment checks after confirming the PC configuration and a successful run. Complete the manual checks above using disposable sample files and monitor short-lived connections and UDP throughout.
+For the portable ZIP, use `-Zip .\DiskWise-1.1.0-win-x64.zip` instead. The script checks common runtime locations, launches the app and closes that instance after navigating all six screens. For the ZIP it extracts into a temporary folder; both downloads leave their runtime files under `%TEMP%\.net\DiskWise` for inspection. Record the SHA-256, Windows build and results without personal paths. Only tick the environment checks after confirming the PC configuration and a successful run. Complete the manual checks above using disposable sample files and monitor short-lived connections and UDP throughout.
