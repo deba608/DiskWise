@@ -47,8 +47,14 @@ public sealed class SpaceRow(string name, string path, long size, double share, 
 
     public string ShareLabel => ShareText.Format(share);
 
+    /// <summary>A warning for the big files that Windows keeps in the root of a drive, or null.</summary>
+    public string? Hint => folder is null && path.Length == name.Length + 3 && path[1] == ':'
+        && name.ToUpperInvariant() is "PAGEFILE.SYS" or "HIBERFIL.SYS" or "SWAPFILE.SYS"
+        ? "Windows manages this file. Leave it alone." : null;
+
     // Read aloud by screen readers.
-    public override string ToString() => $"{Name}, {(folder is null ? "file" : "folder")}, {SizeLabel}, {ShareLabel}";
+    public override string ToString() => $"{Name}, {(folder is null ? "file" : "folder")}, {SizeLabel}, {ShareLabel}"
+        + (Hint is null ? "" : ". " + Hint);
 }
 
 public sealed class BigFileRow(BigFile file)

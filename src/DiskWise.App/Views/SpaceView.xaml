@@ -6,56 +6,37 @@
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="WhenTrue" />
 
-        <Style x:Key="Row" TargetType="ListBoxItem">
-            <Setter Property="Height" Value="40" />
-            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
-            <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
-            <Setter Property="AutomationProperties.Name" Value="{Binding}" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ListBoxItem">
-                        <Border x:Name="Back" Background="Transparent" CornerRadius="4">
-                            <Grid>
-                                <Rectangle x:Name="AccentBar" Width="3" Height="16" RadiusX="1.5" RadiusY="1.5"
-                                           HorizontalAlignment="Left" Visibility="Collapsed"
-                                           Fill="{DynamicResource AccentFillColorDefaultBrush}" />
-                                <ContentPresenter Margin="12,0" />
-                            </Grid>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Back" Property="Background"
-                                        Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
-                            </Trigger>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Back" Property="Background"
-                                        Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
-                                <Setter TargetName="AccentBar" Property="Visibility" Value="Visible" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
+        <!-- Headings above a list line up with its columns: 12 inside each row, and 16 for the scroll bar. -->
+        <Style x:Key="TableRows" TargetType="ListBox" BasedOn="{StaticResource Rows}">
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Padding" Value="0,0,16,0" />
         </Style>
 
-        <Style x:Key="Rows" TargetType="ListBox">
-            <Setter Property="ItemContainerStyle" Value="{StaticResource Row}" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-            <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
-            <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
-            <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <!-- The scroll bar lies over the rows, so columns stay in line with their headings. -->
-                    <ControlTemplate TargetType="ListBox">
-                        <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Visible"
-                                      HorizontalScrollBarVisibility="Disabled">
-                            <ItemsPresenter />
-                        </ScrollViewer>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
+        <Style x:Key="Icon" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="BarButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="MinWidth" Value="120" />
+            <Setter Property="Margin" Value="8,0,0,0" />
+        </Style>
+
+        <Style x:Key="MainBarButton" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
+            <Setter Property="MinWidth" Value="120" />
+            <Setter Property="Margin" Value="8,0,0,0" />
+        </Style>
+
+        <!-- Shown while recycling has to wait for another page. -->
+        <Style x:Key="Blocked" TargetType="TextBlock">
+            <Setter Property="Text" Value="{Binding BlockedReason}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="AutomationProperties.LiveSetting" Value="Polite" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding BlockedReason}" Value="{x:Null}">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </Style.Triggers>
         </Style>
 
         <Style x:Key="Cell" TargetType="TextBlock">
@@ -83,12 +64,19 @@
                     <ColumnDefinition Width="80" />
                     <ColumnDefinition Width="56" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="{Binding Icon}" VerticalAlignment="Center"
-                           FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" />
-                <TextBlock Grid.Column="1" Text="{Binding Name}" Style="{StaticResource Cell}" />
+                <TextBlock Text="{Binding Icon}" Style="{StaticResource Icon}" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" Style="{StaticResource Cell}" />
+                    <TextBlock x:Name="Hint" Text="{Binding Hint}" TextWrapping="Wrap" Margin="0,2,12,0" Style="{StaticResource Secondary}" />
+                </StackPanel>
                 <TextBlock Grid.Column="2" Text="{Binding SizeLabel}" Style="{StaticResource NumberCell}" />
                 <TextBlock Grid.Column="3" Text="{Binding ShareLabel}" Style="{StaticResource NumberCell}" />
             </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Hint}" Value="{x:Null}">
+                    <Setter TargetName="Hint" Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
         </DataTemplate>
 
         <DataTemplate x:Key="BigFileRow">
@@ -133,219 +121,309 @@
         </DataTemplate>
     </UserControl.Resources>
 
-    <DockPanel Margin="24,16,24,24">
-        <WrapPanel DockPanel.Dock="Top">
-            <ComboBox ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget}" MinWidth="160" MaxWidth="320"
-                      IsEnabled="{Binding CanChooseTarget}" Margin="0,0,8,8"
-                      AutomationProperties.Name="Drive or folder to scan" />
-            <Button Content="Choose folder..." Command="{Binding ChooseFolderCommand}" Margin="0,0,8,8" />
-            <Button Content="Scan" Command="{Binding ScanCommand}" MinWidth="88" Margin="0,0,8,8"
-                    Style="{DynamicResource AccentButtonStyle}" />
-        </WrapPanel>
-
-        <Grid DockPanel.Dock="Top" Margin="0,4,0,8"
-              Visibility="{Binding IsScanning, Converter={StaticResource WhenTrue}}">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <StackPanel>
-                <TextBlock Text="{Binding ProgressText}" />
-                <TextBlock Text="{Binding ProgressFolder}" FontSize="12" TextTrimming="CharacterEllipsis"
-                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+    <controls:PageFrame Title="{Binding Title}" Note="{Binding ScannedText}">
+        <controls:PageFrame.Actions>
+            <StackPanel Orientation="Horizontal" IsEnabled="{Binding CanChooseTarget}">
+                <Button Click="OnChange" AutomationProperties.Name="Change drive or folder">
+                    <Button.ContextMenu>
+                        <ContextMenu Placement="Bottom" />
+                    </Button.ContextMenu>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Change" />
+                        <TextBlock Text="&#xE70D;" Style="{StaticResource Icon}" FontSize="12" Margin="8,0,0,0" />
+                    </StackPanel>
+                </Button>
+                <Button Content="Scan again" Command="{Binding ScanCommand}" Margin="8,0,0,0"
+                        Visibility="{Binding ShowViews, Converter={StaticResource WhenTrue}}" />
             </StackPanel>
-            <Button Grid.Column="1" Content="Cancel" controls:FocusKeeper.WhileBusy="True" Command="{Binding CancelCommand}" MinWidth="88" Margin="16,0,0,0" />
-        </Grid>
+        </controls:PageFrame.Actions>
 
-        <TextBlock DockPanel.Dock="Top" Text="{Binding Notice}" TextWrapping="Wrap" Margin="0,0,0,8"
-                   AutomationProperties.LiveSetting="Polite">
-            <TextBlock.Style>
-                <Style TargetType="TextBlock">
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding Notice}" Value="{x:Null}">
-                            <Setter Property="Visibility" Value="Collapsed" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </TextBlock.Style>
-        </TextBlock>
+        <controls:PageFrame.Bar>
+            <Grid>
+                <DockPanel Visibility="{Binding ShowIntro, Converter={StaticResource WhenTrue}}">
+                    <Button DockPanel.Dock="Right" Content="{Binding ScanText}" Command="{Binding ScanCommand}"
+                            Style="{StaticResource MainBarButton}" />
+                    <TextBlock Text="Scanning only reads. You can cancel at any time." TextWrapping="Wrap" VerticalAlignment="Center" />
+                </DockPanel>
 
-        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8"
-                    Visibility="{Binding HasResult, Converter={StaticResource WhenTrue}}">
-            <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" TextWrapping="Wrap"
-                       AutomationProperties.LiveSetting="Polite" />
-            <TextBlock Text="{Binding Details}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" />
-        </StackPanel>
+                <DockPanel Visibility="{Binding IsScanning, Converter={StaticResource WhenTrue}}">
+                    <Button DockPanel.Dock="Right" Content="Cancel" controls:FocusKeeper.WhileBusy="True" Command="{Binding CancelCommand}"
+                            Style="{StaticResource BarButton}" />
+                    <TextBlock Text="You can open other pages while this runs." TextWrapping="Wrap" VerticalAlignment="Center" />
+                </DockPanel>
 
-        <TabControl AutomationProperties.Name="Space breakdown">
-            <TabItem Header="Folders">
-                <Grid Margin="0,8,0,0">
-                    <TextBlock Text="Press Scan to see your biggest folders. Scanning only reads, and you can cancel at any time."
-                               TextWrapping="Wrap" Margin="4,8">
+                <Grid Visibility="{Binding ShowViews, Converter={StaticResource WhenTrue}}">
+                    <DockPanel>
+                        <DockPanel.Style>
+                            <Style TargetType="DockPanel">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SelectedIndex, ElementName=Breakdown}" Value="0">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DockPanel.Style>
+                        <Button DockPanel.Dock="Right" Content="Open folder" Command="{Binding OpenCommand}"
+                                CommandParameter="{Binding SelectedRow}" Style="{StaticResource MainBarButton}"
+                                Visibility="{Binding CanOpenFolder, Converter={StaticResource WhenTrue}}" />
+                        <Button DockPanel.Dock="Right" Content="Show in File Explorer" Command="{Binding ShowCommand}"
+                                CommandParameter="{Binding SelectedRow.Path}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource MainBarButton}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding CanOpenFolder}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <Button DockPanel.Dock="Right" Content="Show in File Explorer" Command="{Binding ShowCommand}"
+                                CommandParameter="{Binding SelectedRow.Path}" Style="{StaticResource BarButton}"
+                                Visibility="{Binding CanOpenFolder, Converter={StaticResource WhenTrue}}" />
+                        <Button DockPanel.Dock="Right" Content="Move to Recycle Bin" Command="{Binding RecycleCommand}"
+                                CommandParameter="{Binding SelectedRow.FilePath}" Style="{StaticResource BarButton}"
+                                ToolTip="{Binding RecycleHelp}" ToolTipService.ShowOnDisabled="True"
+                                AutomationProperties.HelpText="{Binding RecycleHelp}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding SelectionText}" TextWrapping="Wrap" MaxHeight="56" TextTrimming="CharacterEllipsis"
+                                       ToolTip="{Binding SelectionText}" />
+                            <TextBlock Style="{StaticResource Blocked}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <DockPanel>
+                        <DockPanel.Style>
+                            <Style TargetType="DockPanel">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SelectedIndex, ElementName=Breakdown}" Value="1">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DockPanel.Style>
+                        <Button DockPanel.Dock="Right" Content="Show in File Explorer" Command="{Binding ShowCommand}"
+                                CommandParameter="{Binding SelectedFile.Path}" Style="{StaticResource MainBarButton}" />
+                        <Button DockPanel.Dock="Right" Content="Move to Recycle Bin" Command="{Binding RecycleCommand}"
+                                CommandParameter="{Binding SelectedFile.Path}" Style="{StaticResource BarButton}"
+                                ToolTip="{Binding RecycleUnavailableText}" ToolTipService.ShowOnDisabled="True"
+                                AutomationProperties.HelpText="{Binding RecycleUnavailableText}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding FileSelectionText}" TextWrapping="Wrap" MaxHeight="56" TextTrimming="CharacterEllipsis"
+                                       ToolTip="{Binding FileSelectionText}" />
+                            <TextBlock Style="{StaticResource Blocked}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <TextBlock Text="{Binding TypesTotal}" VerticalAlignment="Center">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
                                 <Setter Property="Visibility" Value="Collapsed" />
                                 <Style.Triggers>
-                                    <MultiDataTrigger>
-                                        <MultiDataTrigger.Conditions>
-                                            <Condition Binding="{Binding HasResult}" Value="False" />
-                                            <Condition Binding="{Binding IsScanning}" Value="False" />
-                                        </MultiDataTrigger.Conditions>
+                                    <DataTrigger Binding="{Binding SelectedIndex, ElementName=Breakdown}" Value="2">
                                         <Setter Property="Visibility" Value="Visible" />
-                                    </MultiDataTrigger>
+                                    </DataTrigger>
                                 </Style.Triggers>
                             </Style>
                         </TextBlock.Style>
                     </TextBlock>
-                    <DockPanel Visibility="{Binding HasResult, Converter={StaticResource WhenTrue}}">
-                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                            <Button Content="Up" Command="{Binding UpCommand}" Margin="0,0,8,0" VerticalAlignment="Top"
-                                    AutomationProperties.Name="Up one folder" />
-                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
-                                <Button Content="Show in File Explorer" Margin="8,0,0,0" Command="{Binding ShowCommand}"
-                                        CommandParameter="{Binding SelectedRow.Path}" />
-                                <Button Content="Move to Recycle Bin" Margin="8,0,0,0" Command="{Binding RecycleCommand}"
-                                    ToolTip="{Binding RecycleUnavailableText}" ToolTipService.ShowOnDisabled="True"
-                                    AutomationProperties.HelpText="{Binding RecycleUnavailableText}"
-                                        CommandParameter="{Binding SelectedRow.FilePath}" />
-                            </StackPanel>
-                            <ItemsControl ItemsSource="{Binding Breadcrumbs}" Focusable="False" VerticalAlignment="Center"
-                                          AutomationProperties.Name="Open folder">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <WrapPanel />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <StackPanel Orientation="Horizontal">
-                                            <Button Content="{Binding Label}" CommandParameter="{Binding}"
-                                                    Style="{StaticResource FlatButton}"
-                                                    Command="{Binding DataContext.GoToCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
-                                            <TextBlock Text="\" VerticalAlignment="Center" Margin="2,0" />
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </DockPanel>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="11*" />
-                                <ColumnDefinition Width="9*" />
-                            </Grid.ColumnDefinitions>
-                            <DockPanel>
-                                <Grid DockPanel.Dock="Top" Margin="4,0,12,4">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="56" />
-                                    </Grid.ColumnDefinitions>
-                                    <Button Content="Name" Command="{Binding SortCommand}" CommandParameter="Name"
-                                            Style="{StaticResource FlatButton}" HorizontalAlignment="Left"
-                                            AutomationProperties.Name="Sort by name" />
-                                    <Button Grid.Column="1" Content="Size" Command="{Binding SortCommand}"
-                                            CommandParameter="Size" Style="{StaticResource FlatButton}" Padding="8,4,0,4"
-                                            AutomationProperties.Name="Sort by size" />
-                                    <TextBlock Grid.Column="2" Text="Share" Style="{StaticResource NumberCell}" />
-                                </Grid>
-                                <ListBox x:Name="FolderList" Style="{StaticResource Rows}"
-                                         ItemTemplate="{StaticResource FolderRow}"
-                                         ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
-                                         PreviewKeyDown="OnFolderKeyDown" MouseDoubleClick="OnFolderDoubleClick"
-                                         AutomationProperties.Name="Folders and files">
-                                    <ListBox.InputBindings>
-                                        <KeyBinding Key="Delete" Command="{Binding RecycleCommand}"
-                                                    CommandParameter="{Binding SelectedRow.FilePath}" />
-                                    </ListBox.InputBindings>
-                                </ListBox>
-                            </DockPanel>
-                            <controls:Treemap Grid.Column="1" Margin="16,0,0,0" ClipToBounds="True"
-                                              Data="{Binding Treemap}" SelectedRow="{Binding SelectedRow}"
-                                              OpenCommand="{Binding OpenCommand}"
-                                              TileBrush="{DynamicResource AccentFillColorDefaultBrush}"
-                                              TextBrush="{DynamicResource TextFillColorPrimaryBrush}" />
-                        </Grid>
+
+                    <DockPanel>
+                        <DockPanel.Style>
+                            <Style TargetType="DockPanel">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SelectedIndex, ElementName=Breakdown}" Value="3">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DockPanel.Style>
+                        <Button DockPanel.Dock="Right" Content="Open Installed apps" Command="{Binding OpenInstalledAppsCommand}"
+                                Style="{StaticResource MainBarButton}" />
+                        <TextBlock Text="{Binding AppsTotal}" VerticalAlignment="Center" />
                     </DockPanel>
                 </Grid>
-            </TabItem>
+            </Grid>
+        </controls:PageFrame.Bar>
 
-            <TabItem Header="Biggest files">
-                <DockPanel Margin="0,8,0,0">
-                    <DockPanel DockPanel.Dock="Top" Margin="4,0,0,8">
-                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <Button Content="Show in File Explorer" Margin="8,0,0,0" Command="{Binding ShowCommand}"
-                                    CommandParameter="{Binding SelectedItem.Path, ElementName=BigFileList}" />
-                            <Button Content="Move to Recycle Bin" Margin="8,0,0,0" Command="{Binding RecycleCommand}"
-                                    ToolTip="{Binding RecycleUnavailableText}" ToolTipService.ShowOnDisabled="True"
-                                    AutomationProperties.HelpText="{Binding RecycleUnavailableText}"
-                                    CommandParameter="{Binding SelectedItem.Path, ElementName=BigFileList}" />
-                        </StackPanel>
-                        <TextBlock Text="The 500 biggest files found by the last scan." TextWrapping="Wrap"
-                                   VerticalAlignment="Center" />
-                    </DockPanel>
-                    <Grid DockPanel.Dock="Top" Margin="12,0,12,4">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="2*" />
-                            <ColumnDefinition Width="3*" />
-                            <ColumnDefinition Width="96" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="Name" />
-                        <TextBlock Grid.Column="1" Text="Folder" />
-                        <TextBlock Grid.Column="2" Text="Size" Style="{StaticResource NumberCell}" />
-                    </Grid>
-                    <ListBox x:Name="BigFileList" Style="{StaticResource Rows}" ItemTemplate="{StaticResource BigFileRow}"
-                             ItemsSource="{Binding BiggestFiles}" AutomationProperties.Name="Biggest files">
-                        <ListBox.InputBindings>
-                            <KeyBinding Key="Delete" Command="{Binding RecycleCommand}"
-                                        CommandParameter="{Binding SelectedItem.Path, ElementName=BigFileList}" />
-                        </ListBox.InputBindings>
-                    </ListBox>
-                </DockPanel>
-            </TabItem>
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="{Binding Notice}" TextWrapping="Wrap" Margin="0,0,0,12"
+                       AutomationProperties.LiveSetting="Polite">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Notice}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+            <Grid>
+                <StackPanel Visibility="{Binding ShowIntro, Converter={StaticResource WhenTrue}}">
+                    <TextBlock Text="{Binding IntroTitle}" TextWrapping="Wrap" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="A scan finds the biggest folders, files and file types. It also opens a list of installed apps by size."
+                               TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                </StackPanel>
 
-            <TabItem Header="File types">
-                <DockPanel Margin="0,8,0,0">
-                    <TextBlock DockPanel.Dock="Top" Text="Space used by each type of file in the last scan."
-                               TextWrapping="Wrap" Margin="4,4,0,12" />
-                    <Grid DockPanel.Dock="Top" Margin="12,0,12,4">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="120" />
-                            <ColumnDefinition Width="96" />
-                            <ColumnDefinition Width="64" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="Type" />
-                        <TextBlock Grid.Column="1" Text="Files" Style="{StaticResource NumberCell}" />
-                        <TextBlock Grid.Column="2" Text="Size" Style="{StaticResource NumberCell}" />
-                        <TextBlock Grid.Column="3" Text="Share" Style="{StaticResource NumberCell}" />
-                    </Grid>
-                    <ListBox Style="{StaticResource Rows}" ItemTemplate="{StaticResource FileTypeRow}"
-                             ItemsSource="{Binding FileTypes}" AutomationProperties.Name="File types" />
-                </DockPanel>
-            </TabItem>
+                <StackPanel Width="480" VerticalAlignment="Center" Visibility="{Binding IsScanning, Converter={StaticResource WhenTrue}}">
+                    <TextBlock Text="{Binding ProgressText}" TextAlignment="Center" TextWrapping="Wrap" Style="{StaticResource SectionTitle}" />
+                    <ProgressBar IsIndeterminate="{Binding IsScanning, Mode=OneWay}" Height="4" Margin="0,16"
+                                 AutomationProperties.Name="Scan progress" />
+                    <TextBlock Text="{Binding ProgressFiles}" TextAlignment="Center" />
+                    <TextBlock Text="{Binding ProgressFolder}" TextAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"
+                               Style="{StaticResource Secondary}" />
+                </StackPanel>
 
-            <TabItem Header="Apps">
-                <DockPanel Margin="0,8,0,0">
-                    <DockPanel DockPanel.Dock="Top" Margin="4,0,0,8">
-                        <Button DockPanel.Dock="Right" Content="Open Installed apps" Margin="8,0,0,0"
-                                Command="{Binding OpenInstalledAppsCommand}" />
-                        <TextBlock Text="Sizes are estimates reported by each app. Microsoft Store apps are not listed."
-                                   TextWrapping="Wrap" VerticalAlignment="Center" />
-                    </DockPanel>
-                    <Grid DockPanel.Dock="Top" Margin="12,0,12,4">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="3*" />
-                            <ColumnDefinition Width="2*" />
-                            <ColumnDefinition Width="96" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="Name" />
-                        <TextBlock Grid.Column="1" Text="Publisher" />
-                        <TextBlock Grid.Column="2" Text="Size" Style="{StaticResource NumberCell}" />
-                    </Grid>
-                    <ListBox Style="{StaticResource Rows}" ItemTemplate="{StaticResource AppRow}"
-                             ItemsSource="{Binding Apps}" AutomationProperties.Name="Installed apps" />
-                </DockPanel>
-            </TabItem>
-        </TabControl>
-    </DockPanel>
+                <TabControl x:Name="Breakdown" AutomationProperties.Name="Space breakdown"
+                            Visibility="{Binding ShowViews, Converter={StaticResource WhenTrue}}">
+                    <TabItem Header="Folders">
+                        <DockPanel Margin="0,12,0,0">
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                                <Button Content="Up" Command="{Binding UpCommand}" Margin="0,0,8,0" VerticalAlignment="Top"
+                                        AutomationProperties.Name="Up one folder" />
+                                <ItemsControl ItemsSource="{Binding Breadcrumbs}" Focusable="False" VerticalAlignment="Center"
+                                              AutomationProperties.Name="Open folder">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal">
+                                                <!-- A text block, because a button takes an underscore for a shortcut key and hides it. -->
+                                                <Button CommandParameter="{Binding}" Style="{StaticResource FlatButton}"
+                                                        AutomationProperties.Name="{Binding Label}"
+                                                        Command="{Binding DataContext.GoToCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                                    <TextBlock Text="{Binding Label}" />
+                                                </Button>
+                                                <TextBlock Text="\" VerticalAlignment="Center" Margin="2,0" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </DockPanel>
+
+                            <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0"
+                                       Visibility="{Binding HasGaps, Converter={StaticResource WhenTrue}}">
+                                <TextBlock DockPanel.Dock="Bottom" Text="{Binding GapsReason}" TextWrapping="Wrap" Margin="0,8,0,0"
+                                           AutomationProperties.LiveSetting="Polite"
+                                           Visibility="{Binding IsChecked, ElementName=Why, Converter={StaticResource WhenTrue}}" />
+                                <ToggleButton x:Name="Why" DockPanel.Dock="Right" Content="Why?" Margin="16,0,0,0" VerticalAlignment="Center"
+                                              AutomationProperties.Name="Why some space is missing" />
+                                <TextBlock Text="{Binding Gaps}" TextWrapping="Wrap" VerticalAlignment="Center" Style="{StaticResource Secondary}" />
+                            </DockPanel>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="11*" />
+                                    <ColumnDefinition Width="9*" />
+                                </Grid.ColumnDefinitions>
+                                <DockPanel>
+                                    <Grid DockPanel.Dock="Top" Margin="4,0,28,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="56" />
+                                        </Grid.ColumnDefinitions>
+                                        <Button Content="Name" Command="{Binding SortCommand}" CommandParameter="Name"
+                                                Style="{StaticResource FlatButton}" HorizontalAlignment="Left"
+                                                AutomationProperties.Name="Sort by name" />
+                                        <Button Grid.Column="1" Content="Size" Command="{Binding SortCommand}"
+                                                CommandParameter="Size" Style="{StaticResource FlatButton}" Padding="8,4,0,4"
+                                                AutomationProperties.Name="Sort by size" />
+                                        <TextBlock Grid.Column="2" Text="Share" Style="{StaticResource NumberCell}" />
+                                    </Grid>
+                                    <ListBox x:Name="FolderList" Style="{StaticResource TableRows}"
+                                             ItemTemplate="{StaticResource FolderRow}"
+                                             ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
+                                             PreviewKeyDown="OnFolderKeyDown" MouseDoubleClick="OnFolderDoubleClick"
+                                             AutomationProperties.Name="Folders and files">
+                                        <ListBox.InputBindings>
+                                            <KeyBinding Key="Delete" Command="{Binding RecycleCommand}"
+                                                        CommandParameter="{Binding SelectedRow.FilePath}" />
+                                        </ListBox.InputBindings>
+                                    </ListBox>
+                                </DockPanel>
+                                <controls:Treemap Grid.Column="1" Margin="8,0,0,0" ClipToBounds="True"
+                                                  Data="{Binding Treemap}" SelectedRow="{Binding SelectedRow}"
+                                                  OpenCommand="{Binding OpenCommand}"
+                                                  TileBrush="{DynamicResource AccentFillColorDefaultBrush}"
+                                                  TextBrush="{DynamicResource TextFillColorPrimaryBrush}" />
+                            </Grid>
+                        </DockPanel>
+                    </TabItem>
+
+                    <TabItem Header="Biggest files">
+                        <DockPanel Margin="0,12,0,0">
+                            <TextBlock DockPanel.Dock="Top" Text="The 500 biggest files found by the last scan." TextWrapping="Wrap"
+                                       Margin="0,0,0,12" />
+                            <Grid DockPanel.Dock="Top" Margin="12,0,28,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="3*" />
+                                    <ColumnDefinition Width="96" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Name" />
+                                <TextBlock Grid.Column="1" Text="Folder" />
+                                <TextBlock Grid.Column="2" Text="Size" Style="{StaticResource NumberCell}" />
+                            </Grid>
+                            <ListBox Style="{StaticResource TableRows}" ItemTemplate="{StaticResource BigFileRow}"
+                                     ItemsSource="{Binding BiggestFiles}" SelectedItem="{Binding SelectedFile}"
+                                     AutomationProperties.Name="Biggest files">
+                                <ListBox.InputBindings>
+                                    <KeyBinding Key="Delete" Command="{Binding RecycleCommand}"
+                                                CommandParameter="{Binding SelectedFile.Path}" />
+                                </ListBox.InputBindings>
+                            </ListBox>
+                        </DockPanel>
+                    </TabItem>
+
+                    <TabItem Header="File types">
+                        <DockPanel Margin="0,12,0,0">
+                            <TextBlock DockPanel.Dock="Top" Text="Space used by each type of file in the last scan."
+                                       TextWrapping="Wrap" Margin="0,0,0,12" />
+                            <Grid DockPanel.Dock="Top" Margin="12,0,28,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="120" />
+                                    <ColumnDefinition Width="96" />
+                                    <ColumnDefinition Width="64" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Type" />
+                                <TextBlock Grid.Column="1" Text="Files" Style="{StaticResource NumberCell}" />
+                                <TextBlock Grid.Column="2" Text="Size" Style="{StaticResource NumberCell}" />
+                                <TextBlock Grid.Column="3" Text="Share" Style="{StaticResource NumberCell}" />
+                            </Grid>
+                            <ListBox Style="{StaticResource TableRows}" ItemTemplate="{StaticResource FileTypeRow}"
+                                     ItemsSource="{Binding FileTypes}" AutomationProperties.Name="File types" />
+                        </DockPanel>
+                    </TabItem>
+
+                    <TabItem Header="Apps">
+                        <DockPanel Margin="0,12,0,0">
+                            <TextBlock DockPanel.Dock="Top" Text="Sizes are estimates reported by each app. Microsoft Store apps are not listed."
+                                       TextWrapping="Wrap" Margin="0,0,0,12" />
+                            <Grid DockPanel.Dock="Top" Margin="12,0,28,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="3*" />
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="96" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Name" />
+                                <TextBlock Grid.Column="1" Text="Publisher" />
+                                <TextBlock Grid.Column="2" Text="Size" Style="{StaticResource NumberCell}" />
+                            </Grid>
+                            <ListBox Style="{StaticResource TableRows}" ItemTemplate="{StaticResource AppRow}"
+                                     ItemsSource="{Binding Apps}" AutomationProperties.Name="Installed apps" />
+                        </DockPanel>
+                    </TabItem>
+                </TabControl>
+            </Grid>
+        </DockPanel>
+    </controls:PageFrame>
 </UserControl>

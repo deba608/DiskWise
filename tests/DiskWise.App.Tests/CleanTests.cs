@@ -314,11 +314,14 @@ public sealed class CleanTests : ICleanupAnalyzer, IExclusions, IFileRemover, IO
 
         var preview = organize.PreviewCommand.ExecuteAsync(null);
         Assert.Equal("Available when organizing finishes.", clean.BlockedReason);
+        Assert.Equal("Available when organizing finishes.", space.BlockedReason);
+        Assert.False(space.RecycleCommand.CanExecute(@"C:\root.bin"));
         Assert.False(clean.CleanCommand.CanExecute(null));
         Assert.False(clean.EmptyBinCommand.CanExecute(null));
         _preview.SetResult(new([]));
         await preview;
         Assert.Null(clean.BlockedReason);
+        Assert.Null(space.BlockedReason);
         Assert.True(clean.CleanCommand.CanExecute(null));
 
         await space.LoadCommand.ExecuteAsync(null);
