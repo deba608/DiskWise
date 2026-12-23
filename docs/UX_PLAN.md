@@ -37,8 +37,8 @@ The user should need no instructions. Results stay available when they visit ano
 ### Free some space
 
 ```text
-Clean -> Check for junk -> review groups -> View files (optional)
-      -> Clean -> confirm -> result
+Clean -> Check for files -> review groups -> open a group (optional)
+      -> Review and clean -> confirm -> result
 ```
 
 Checking never deletes. The result separates permanent and recycled counts. Space freed is an estimate and excludes recycled files.
@@ -130,13 +130,13 @@ Use Segoe Fluent Icons, included with Windows 11. Icons support labels and do no
 
 | Component | Used on | Notes |
 |---|---|---|
-| Page layout | Home, History and Settings, then every page during M9 | Title, a short note and secondary buttons at the top. The main action sits in a bar at the bottom |
+| Page layout | Home, Clean, History and Settings, then every page during M9 | Title, a short note and secondary buttons at the top. The main action sits in a bar at the bottom |
 | Usage bar | Home | The Windows drive in parts. Read aloud as one sentence |
 | Drive row | Home | Name, bar, used, free, and a button to view space |
 | Partition map | Home | Keyboard selectable. Each block shows its name and size as text |
 | Folder list | Space used | Sortable and virtualized |
 | Treemap | Space used | Always shown with the list |
-| Junk group | Clean | Tick box, size, explanation, risk, View files |
+| Grouped list | Clean | Headings, groups with a tick box, and the files of opened groups, in one virtualized list |
 | Move preview | Organize | From, to, and a note for name clashes |
 | Progress panel | All | What is happening, count, Cancel |
 | Result panel | Clean, Organize | Done, skipped and why, Undo if possible |
@@ -160,7 +160,8 @@ Button text names the action: "Move 42 files", not "OK".
 |---|---|
 | `Ctrl+1` to `Ctrl+4` | Open a main page |
 | `F5` | Scan or check again |
-| `Enter` | Open the selected folder |
+| `Enter` | Open the selected folder, or open and close a Clean group |
+| `Right`, `Left` | Open or close a Clean group |
 | `Backspace` | Go up one folder |
 | `Space` | Tick or untick a focused Clean group or Organize row |
 | `Esc` | Close a dialog, or cancel a scan |

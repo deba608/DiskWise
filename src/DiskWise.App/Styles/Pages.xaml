@@ -83,6 +83,9 @@
     <Style x:Key="Rows" TargetType="ListBox">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
+        <!-- The scroll bar sits in the page margin, so it never covers a button. -->
+        <Setter Property="Margin" Value="0,0,-24,0" />
+        <Setter Property="Padding" Value="0,0,24,0" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="ItemContainerStyle" Value="{StaticResource RowLine}" />
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
@@ -94,9 +97,25 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ListBox">
                     <ScrollViewer Focusable="False" Background="{TemplateBinding Background}">
-                        <ItemsPresenter />
+                        <ItemsPresenter Margin="{TemplateBinding Padding}" />
                     </ScrollViewer>
                 </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="GroupedRows" TargetType="ListBox" BasedOn="{StaticResource Rows}">
+        <Setter Property="ItemContainerStyle">
+            <Setter.Value>
+                <Style TargetType="ListBoxItem" BasedOn="{StaticResource RowLine}">
+                    <Setter Property="AutomationProperties.Name" Value="{Binding Spoken}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsHeading}" Value="True">
+                            <Setter Property="Focusable" Value="False" />
+                            <Setter Property="IsHitTestVisible" Value="False" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
             </Setter.Value>
         </Setter>
     </Style>

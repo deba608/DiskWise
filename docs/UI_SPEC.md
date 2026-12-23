@@ -78,15 +78,34 @@ C: > Users > Name
 ## Clean
 
 ```text
-  [ Check for files ]
+Clean                       Checked at 10:20  [Check again] [Excluded folders (2)]
 
-[x] Temporary files     2.1 GB    4,210 files   Low risk    [View files]
-    Left behind by apps. Nothing from the last 3 days.
-[ ] Old installers      3.4 GB       18 files   Review      [View files]
-    Downloaded over 30 days ago. Goes to the Recycle Bin.
+(!) Deleted permanently
+[x] Temporary files                               2,100 files   300 MB  v
+    Apps left these files in Temp over three days ago.
+[ ] Picture preview cache   Review first             15 files    26 MB  v
+    Windows rebuilds previews when you open a folder.
 
-Selected: 2.1 GB                                   [ Clean... ]
+Moved to the Recycle Bin
+[ ] Old installers          Review first             18 files   3.4 GB  v
+    Review installers downloaded over 30 days ago before recycling them.
+
+Recycle Bin
+    1,204 items, 5.1 GB on all drives                          [Empty...]
+
+6 groups have nothing to clean. 2 of them have skipped locations.       v
+--------------------------------------------------------------------------
+300 MB selected. Permanent, cannot be undone.          [Review and clean...]
 ```
+
+- Groups sit under the heading that says what will happen to them. "Review first" marks groups that are not low risk.
+- A group opens in place to show its exact files, after a note about anything skipped. One virtualized list holds every line.
+- Groups with nothing to clean fold into one line. A group waiting for a browser stays visible: "Close Chrome to clean this."
+- The Recycle Bin has its own button and confirmation. It is never emptied together with other groups.
+- The bar states the effect: "Permanent, cannot be undone.", "Goes to the Recycle Bin.", or both amounts. If another task blocks cleaning, it says "Available when organizing finishes."
+- "Excluded folders" opens Settings, the only place to edit them.
+- Before a check, the page says what Clean looks for, and the main button is "Check for files". During a check or clean, it shows progress and Cancel.
+- `Space` ticks the chosen group, `Right` or `Enter` opens it, `Left` closes it or goes back to it from a file. `Enter` on the Recycle Bin asks before emptying it. The choice and focus stay in place when a group opens.
 
 Confirmation:
 
@@ -96,7 +115,7 @@ Confirmation:
 
 - Cancel is the default button.
 - If both actions are selected, list permanent and Recycle Bin items separately.
-- Results show the space freed, items moved to the bin, and skipped items grouped by reason.
+- Results replace the groups: deleted, recycled, skipped by reason, not processed after a cancel, and not confirmed. The estimated space freed is above them. Each line opens to show its files.
 
 ## Organize
 

@@ -112,7 +112,7 @@ The owner removed M7-1 (accessibility check) and M7-3 (test on a PC without .NET
 
 - [x] M9-1 Shared layout and styles, used first on History and Settings
 - [x] M9-2 Home, replacing Overview
-- [ ] M9-3 Clean
+- [x] M9-3 Clean
 - [ ] M9-4 Organize
 - [ ] M9-5 Space used
 - [ ] M9-6 Whole-app check

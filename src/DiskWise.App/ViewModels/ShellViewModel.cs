@@ -27,7 +27,7 @@ public sealed class ShellViewModel : ObservableObject
         [
             new("Home", "Home", "\uE80F", "DiskWise changes nothing until you approve it.", home, true),
             new("Space used", "What's using space", "\uEDA2", "Find your biggest folders, files and apps.", space),
-            new("Clean", "Clean", "\uEA99", "Review temporary files and caches before removing them.", clean),
+            new("Clean", "Clean", "\uEA99", "Review temporary files and caches before removing them.", clean, true),
             new("Organize", "Organize", "\uE8B7", "Sort a folder by type or month, with preview and undo.", organize),
         ];
 
@@ -65,10 +65,12 @@ public sealed class ShellViewModel : ObservableObject
         if (clean is not null)
         {
             clean.LoadSettings();
-            clean.OtherActionRunning = () => space.RecycleCommand.IsRunning || organize?.IsScanning == true;
+            clean.BlockedBy = () => space.RecycleCommand.IsRunning ? "the file has been recycled"
+                : organize?.IsScanning == true ? "organizing finishes" : null;
+            clean.SettingsRequested += () => SelectedFooterPage = FooterPages[1];
             space.CleanupRunning = () => clean.IsScanning || organize?.IsScanning == true;
             clean.PropertyChanged += (_, _) => space.RecycleCommand.NotifyCanExecuteChanged();
-            space.RecycleCommand.PropertyChanged += (_, _) => clean.CleanCommand.NotifyCanExecuteChanged();
+            space.RecycleCommand.PropertyChanged += (_, _) => clean.BlockedChanged();
         }
         if (organize is not null)
         {
@@ -78,7 +80,7 @@ public sealed class ShellViewModel : ObservableObject
                 if (e.PropertyName == nameof(organize.IsScanning))
                 {
                     space.RecycleCommand.NotifyCanExecuteChanged();
-                    clean?.CleanCommand.NotifyCanExecuteChanged();
+                    clean?.BlockedChanged();
                 }
             };
             space.RecycleCommand.PropertyChanged += (_, _) => organize.Changed();

@@ -227,6 +227,7 @@ public sealed class HomeViewModelTests : ICleanupAnalyzer, IExclusions, IFileRem
 
     [Theory]
     [InlineData(null, "Nothing to clean")]
+    [InlineData("No matching location found.", "Nothing to clean")]
     [InlineData("Close Chrome to clean this.", "Nothing to clean. Some locations were skipped.")]
     public async Task Nothing_found_ignores_the_bin_and_admits_skips(string? note, string expected)
     {

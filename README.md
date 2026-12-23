@@ -110,8 +110,8 @@ Confirmation is always the safe default, and button text names the action — fo
 
 1. In **Settings**, choose **Exclude a folder** for locations Clean should skip. Their subfolders are skipped too. Changing exclusions clears the preview.
 2. Open **Clean** and choose **Check for files**. Close a browser and check again if its cache was skipped.
-3. Review the size, explanation and action for each group. Choose **View files** for exact paths. Untick groups you want to keep. Review unfinished downloads and installers before selecting them.
-4. Choose **Clean…** and read the confirmation. Permanent deletion cannot be undone. **Cancel** is the default. Check **Results** for skipped items and reasons.
+3. Review the size, explanation and action for each group. Open a group to see its exact files. Untick groups you want to keep. Review unfinished downloads and installers before selecting them.
+4. Choose **Review and clean…** and read the confirmation. Permanent deletion cannot be undone. **Cancel** is the default. The results then replace the groups. Open a line to see which files were skipped, and why.
 
 > **Permanent deletion cannot be undone.** Emptying the Recycle Bin is separate: it covers the whole bin on every drive, including items recycled outside DiskWise. Folder exclusions do not protect items already in the bin.
 

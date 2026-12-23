@@ -204,7 +204,7 @@ public IReadOnlyList<ResultGroup> Results { get; }
 public sealed record ResultGroup(string Title, IReadOnlyList<string> Paths);
 ```
 
-- [ ] **Step 1: Write failing tests** in `CleanTests.cs`. Keep the existing four, adapting only names that changed.
+- [x] **Step 1: Write failing tests** in `CleanTests.cs`. Keep the existing four, adapting only names that changed.
 
 | Test | Must be true |
 |---|---|
@@ -220,12 +220,12 @@ public sealed record ResultGroup(string Title, IReadOnlyList<string> Paths);
 | `Blocked_reason_names_the_other_task` | "Available when organizing finishes." and "Available when the file has been recycled." |
 | `Opens_100000_files_quickly` | Opening the group takes under 1 second and creates one line per file |
 
-- [ ] **Step 2: Run them.** Expected: build errors for the new members.
-- [ ] **Step 3: Implement.** Keep the body of `CleanAsync`, including the exclusion check, `_confirm`, batches of 64 and the `IsRunning` check before each batch. Only change what it records: an outcome and reason with each path. Move the bin branch to `EmptyBinAsync` with the same confirmation and result text. Remove `Tab`, `Detail`, `ViewCommand` and `MixedBin`.
-- [ ] **Step 4: Build `CleanView`.** One `ListBox` with a template per line type. Main button "Review and clean…". "Excluded folders (2)" in the header opens Settings. The three other states (empty, checking, results) replace the list. `ExclusionsView` stays in Settings only.
-- [ ] **Step 5: Implement `GroupKeys`** with tests on screen: Space ticks the focused group, Right opens it, focus stays on that group after the list is rebuilt, and Space on a file line does nothing. The spoken name of a group includes open or closed, its count and its size, for example "Temporary files, closed, 2,100 files, 300 MB".
-- [ ] **Step 6: Look at it with real data,** opening groups and pressing **Review and clean…**, then **Cancel**. Do not approve a real clean.
-- [ ] **Step 7: Commit** `feat: review cleaning in one grouped list (M9-3)`.
+- [x] **Step 2: Run them.** Expected: build errors for the new members.
+- [x] **Step 3: Implement.** Keep the body of `CleanAsync`, including the exclusion check, `_confirm`, batches of 64 and the `IsRunning` check before each batch. Only change what it records: an outcome and reason with each path. Move the bin branch to `EmptyBinAsync` with the same confirmation and result text. Remove `Tab`, `Detail`, `ViewCommand` and `MixedBin`.
+- [x] **Step 4: Build `CleanView`.** One `ListBox` with a template per line type. Main button "Review and clean…". "Excluded folders (2)" in the header opens Settings. The three other states (empty, checking, results) replace the list. `ExclusionsView` stays in Settings only.
+- [x] **Step 5: Implement `GroupKeys`** with tests on screen: Space ticks the focused group, Right opens it, focus stays on that group after the list is rebuilt, and Space on a file line does nothing. The spoken name of a group includes open or closed, its count and its size, for example "Temporary files, closed, 2,100 files, 300 MB".
+- [x] **Step 6: Look at it with real data,** opening groups and pressing **Review and clean…**, then **Cancel**. Do not approve a real clean.
+- [x] **Step 7: Commit** `feat: review cleaning in one grouped list (M9-3)`.
 
 ## Task 5: Organize (M9-4)
 

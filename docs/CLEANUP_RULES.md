@@ -2,7 +2,7 @@
 
 Rules are data files built into the app. Users can exclude folders, but cannot add deletion rules in version 1.
 
-Use **Settings** or **Clean → Excluded folders** to edit the same list. After a change, run **Check for files** again. Exclusions apply to Clean and do not control the Organize preview.
+Edit the list in **Settings**. **Excluded folders** in Clean opens it. After a change, run **Check for files** again. Exclusions apply to Clean and do not control the Organize preview.
 
 ## Rules for version 1
 
@@ -69,7 +69,7 @@ Exclusions are saved locally in `%LOCALAPPDATA%\DiskWise\exclusions.json`. Chang
 
 ## History
 
-Clean records counts locally after a run. The results screen shows file details for the current run. History keeps only totals and the date. Use the Windows Recycle Bin to restore recycled files. Permanent deletions have no Undo.
+Clean records counts locally after a run. The results in Clean show file details for the current run. History keeps only totals and the date. Use the Windows Recycle Bin to restore recycled files. Permanent deletions have no Undo.
 
 ## Adding a rule
 

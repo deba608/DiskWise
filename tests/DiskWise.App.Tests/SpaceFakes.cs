@@ -31,6 +31,8 @@ internal sealed class SpaceFakes : IFolderScanner, IFolderFiles, IInstalledAppPr
 
     public Func<CancellationToken, Task>? DuringScan { get; set; }
 
+    public Task DuringRecycle { get; set; } = Task.CompletedTask;
+
     public List<string> Scanned { get; } = [];
 
     public List<string> Shown { get; } = [];
@@ -94,11 +96,12 @@ internal sealed class SpaceFakes : IFolderScanner, IFolderFiles, IInstalledAppPr
         Task.FromResult<IReadOnlyList<FileCheck>>(
             [.. paths.Select(p => new FileCheck(p, CheckProblem is null ? new(p, Identity) : null, CheckProblem))]);
 
-    public Task<IReadOnlyList<FileOutcome>> RecycleAsync(
+    public async Task<IReadOnlyList<FileOutcome>> RecycleAsync(
         IReadOnlyList<PlannedFile> files, CleanupFolder? folder, CancellationToken cancellationToken)
     {
+        await DuringRecycle;
         Recycled.AddRange(files);
-        return Task.FromResult<IReadOnlyList<FileOutcome>>([.. files.Select(f => new FileOutcome(f.Path, RecycleProblem))]);
+        return [.. files.Select(f => new FileOutcome(f.Path, RecycleProblem))];
     }
 
     public Task<IReadOnlyList<FileOutcome>> DeletePermanentlyAsync(
