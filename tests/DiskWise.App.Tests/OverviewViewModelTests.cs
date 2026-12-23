@@ -59,6 +59,14 @@ public class OverviewViewModelTests
         Assert.Equal("Disk 0, Model X, 100.0 GB. Health: Windows reports no problems.", disk.ToString());
     }
 
+    [Theory]
+    [InlineData(DiskHealth.Healthy, false)]
+    [InlineData(DiskHealth.Unknown, false)]
+    [InlineData(DiskHealth.Warning, true)]
+    [InlineData(DiskHealth.Unhealthy, true)]
+    public void Disk_needs_attention_only_when_windows_reports_a_problem(DiskHealth health, bool expected) =>
+        Assert.Equal(expected, new DiskMap(new(0, null, null, [], health)).NeedsAttention);
+
     [Fact]
     public async Task Selecting_a_partition_explains_it()
     {

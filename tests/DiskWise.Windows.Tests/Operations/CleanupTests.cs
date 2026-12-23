@@ -107,6 +107,13 @@ public sealed class CleanupTests : IDisposable
         Assert.Equal(40, (await Scan(count: 2)).Single(g => g.Rule.Id == "recycle-bin").Bytes);
     }
 
+    /// <summary>Only asks Windows for the count and size. It never changes the bin.</summary>
+    [Fact]
+    public void Windows_answers_when_asked_about_the_bin()
+    {
+        Assert.NotNull(CleanupEnvironment.QueryBin());
+    }
+
     [Fact]
     public void Saves_exclusions_and_refuses_unreadable_settings()
     {

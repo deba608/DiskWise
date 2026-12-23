@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using DiskWise.App.Controls;
 using DiskWise.App.ViewModels;
@@ -55,6 +56,7 @@ public partial class MainWindow : Window
                 new FileRemover(),
                 PickFolder,
                 Confirm),
+            Path.GetPathRoot(Environment.SystemDirectory)!.TrimEnd('\\'),
             clean,
             new OrganizeViewModel(new OrganizePlanner(), () => ChooseFolder("Choose a folder to organize"),
                 mover, Confirm),

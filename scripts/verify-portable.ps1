@@ -55,7 +55,7 @@ try {
     Write-Output 'Loaded the bundled runtime.'
     $window = [System.Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
     $scope = [System.Windows.Automation.TreeScope]::Descendants
-    foreach ($page in 'Overview','Space used','Clean','Organize','History','Settings') {
+    foreach ($page in 'Home','Space used','Clean','Organize','History','Settings') {
         $condition = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $page)
         $timer.Restart()
         do {

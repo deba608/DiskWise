@@ -72,7 +72,8 @@ public sealed class RunHistory : IRunHistory
             message += " Restore recycled files from the Recycle Bin.";
         }
 
-        return new(clean.When, "Clean", message);
+        return new(clean.When, "Clean", message,
+            Counts: new(clean.Deleted + clean.Recycled, clean.Deleted, clean.Recycled, 0, clean.Skipped));
     }
 
     private static PastRun ReadMoves(string path)
@@ -97,6 +98,7 @@ public sealed class RunHistory : IRunHistory
         }
 
         return new(File.GetCreationTime(path), "Organize", message,
-            remaining == 0 ? null : Path.GetFileNameWithoutExtension(path), Path.GetDirectoryName(source));
+            remaining == 0 ? null : Path.GetFileNameWithoutExtension(path), Path.GetDirectoryName(source),
+            new(done.Length, 0, 0, done.Length - remaining, Math.Max(0, requested - done.Length)));
     }
 }

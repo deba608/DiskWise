@@ -6,23 +6,14 @@ using DiskWise.Core.Operations;
 
 namespace DiskWise.App.ViewModels;
 
-public sealed partial class CleanRow(CleanupGroup group, Action changed) : ObservableObject
+public enum CleanState
 {
-    public CleanupGroup Group => group;
-    public bool HasFiles => group.Items.Count > 0;
-    public bool Available => group.Count > 0;
-    public string Size => SizeText.Format(group.Bytes);
-    public string Count => group.Count == 1 ? "1 item" : $"{group.Count:N0} items";
-    public string Risk => group.Rule.Risk == "low" ? "Low risk" : "Review";
-    public string ActionText => group.Rule.Action == "permanent" ? "Permanent" : "Recycle";
-    public string Details => group.Rule.Explanation + (group.Note is null ? "" : " " + group.Note);
-
-    public override string ToString() => $"{Group.Rule.Name}, {Count}, {Size}, {Risk}, {ActionText}. {Details}";
-
-    [ObservableProperty]
-    public partial bool Selected { get; set; }
-
-    partial void OnSelectedChanged(bool value) => changed();
+    NotChecked,
+    Checking,
+    Found,
+    NothingFound,
+    Cleaning,
+    Cleaned,
 }
 
 public sealed partial class CleanViewModel : ObservableObject
@@ -46,54 +37,234 @@ public sealed partial class CleanViewModel : ObservableObject
     }
 
     private readonly IRunHistory? _history;
+    private IReadOnlyList<CleanResult> _results = [];
+    private CleanBin? _bin;
+    private CleanFold? _fold;
 
     [ObservableProperty]
     public partial string ExclusionNotice { get; private set; } = "";
 
     [ObservableProperty]
-    public partial string Status { get; private set; } = "Check for files first. You can review each group before cleaning.";
+    [NotifyPropertyChangedFor(nameof(ShowStatus))]
+    public partial string Status { get; private set; } = "";
 
+    /// <summary>The groups found by the last check, without the Recycle Bin.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<CleanRow> Rows { get; private set; } = [];
 
+    /// <summary>Everything in the list, in order: headings, groups, the files of opened groups, or the results.</summary>
     [ObservableProperty]
+    public partial IReadOnlyList<ListLine> Lines { get; private set; } = [];
+
+    /// <summary>The chosen line. It stays chosen when a group opens or closes.</summary>
+    [ObservableProperty]
+    public partial object? SelectedLine { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ExcludedText))]
     public partial IReadOnlyList<string> Excluded { get; private set; } = [];
 
     [ObservableProperty]
-    public partial IReadOnlyList<string> Results { get; private set; } = [];
-
-    [ObservableProperty]
-    public partial CleanRow? Detail { get; set; }
-
-    [ObservableProperty]
-    public partial int Tab { get; set; }
+    public partial IReadOnlyList<ResultGroup> Results { get; private set; } = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Idle))]
-    [NotifyCanExecuteChangedFor(nameof(CheckCommand), nameof(CleanCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CheckCommand), nameof(CleanCommand), nameof(EmptyBinCommand))]
     public partial bool IsScanning { get; private set; }
 
+    /// <summary>Where the page is, for screens that only summarize it.</summary>
+    [ObservableProperty]
+    public partial CleanState State { get; private set; }
+
+    /// <summary>When the last check or clean finished.</summary>
+    public DateTime? StateTime { get; private set; }
+
+    // Emptying the Recycle Bin is a separate action, so it is not part of these totals.
+    public long DefaultBytes => Rows.Where(r => r.Group.Rule.SelectedByDefault).Sum(r => r.Group.Bytes);
+    public long OtherBytes => Rows.Where(r => !r.Group.Rule.SelectedByDefault).Sum(r => r.Group.Bytes);
+    public bool HasSkips => Rows.Any(r => r.HasSkips || r.WaitsForApp);
+
     public bool Idle => !IsScanning;
-    public Func<bool> OtherActionRunning { get; set; } = () => false;
+
+    /// <summary>What another page is doing that stops cleaning, worded to follow "Available when", or null.</summary>
+    public Func<string?> BlockedBy { get; set; } = () => null;
+
+    public string? BlockedReason => BlockedBy() is { } task ? $"Available when {task}." : null;
+
+    /// <summary>Asks the window to open Settings, the only place that edits excluded folders.</summary>
+    public event Action? SettingsRequested;
+
+    public string ExcludedText => Excluded.Count == 0 ? "Excluded folders" : $"Excluded folders ({Excluded.Count:N0})";
+
+    // What the page shows. The groups stay in view behind the confirmation.
+    public bool IsBusy => State is CleanState.Checking or CleanState.Cleaning;
+    public bool ShowList => !IsBusy && Lines.Count > 0;
+    public bool ShowIntro => !IsBusy && Lines.Count == 0;
+    public bool ShowStatus => Status.Length > 0 && State != CleanState.Found;
+    public bool CanReview => State == CleanState.Found;
+    public bool CheckIsMain => !IsBusy && !CanReview;
+    public string CheckText => Lines.Count == 0 ? "Check for files" : "Check again";
+    public string CheckedText => State is CleanState.Found or CleanState.NothingFound ? $"Checked at {StateTime:t}" : "";
+
     private IEnumerable<CleanupGroup> Selected => Rows.Where(r => r.Selected && r.Available).Select(r => r.Group);
-    private bool MixedBin => Selected.Any(g => g.Bin is not null) && Selected.Count() > 1;
-    public string Summary => MixedBin ? "Select the Recycle Bin separately."
-        : $"Selected  {Quantity(Selected.Sum(g => g.Count), "item")}   ·   {SizeText.Format(Selected.Sum(g => g.Bytes))}";
+
+    public string Summary => Selected.Any() ? SizeText.Format(Selected.Sum(g => g.Bytes)) + " selected." : "Nothing selected.";
+
+    /// <summary>What cleaning the ticked groups would do.</summary>
+    public string Effect
+    {
+        get
+        {
+            var permanent = Selected.Where(g => g.Rule.Action == "permanent").ToArray();
+            var recycle = Selected.Where(g => g.Rule.Action != "permanent").ToArray();
+            return (permanent.Length, recycle.Length) switch
+            {
+                (0, 0) => "",
+                (_, 0) => "Permanent, cannot be undone.",
+                (0, _) => "Goes to the Recycle Bin.",
+                _ => $"{SizeText.Format(permanent.Sum(g => g.Bytes))} permanent, "
+                    + $"{SizeText.Format(recycle.Sum(g => g.Bytes))} to the Recycle Bin.",
+            };
+        }
+    }
 
     private static string Quantity(long count, string noun) => count == 1 ? $"1 {noun}" : $"{count:N0} {noun}s";
 
     private void Refresh()
     {
         OnPropertyChanged(nameof(Summary));
+        OnPropertyChanged(nameof(Effect));
+        BlockedChanged();
+    }
+
+    internal void BlockedChanged()
+    {
+        OnPropertyChanged(nameof(BlockedReason));
         CleanCommand.NotifyCanExecuteChanged();
+        EmptyBinCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnStateChanged(CleanState value) => ViewChanged();
+
+    private void ViewChanged()
+    {
+        foreach (var name in new[] { nameof(IsBusy), nameof(ShowList), nameof(ShowIntro), nameof(ShowStatus),
+            nameof(CanReview), nameof(CheckIsMain), nameof(CheckText), nameof(CheckedText) })
+        {
+            OnPropertyChanged(name);
+        }
+    }
+
+    // One flat list, so a group with 100,000 files still scrolls smoothly.
+    private void BuildLines(ListLine? changed = null)
+    {
+        var lines = new List<ListLine>();
+        foreach (var result in _results)
+        {
+            lines.Add(result);
+            if (result.IsOpen)
+            {
+                lines.AddRange(result.Group.Paths.Select(p => new CleanPath(p)));
+            }
+        }
+
+        foreach (var permanent in new[] { true, false })
+        {
+            var rows = Rows.Where(r => r.IsPermanent == permanent && (r.Available || r.WaitsForApp)).ToArray();
+            if (rows.Length > 0)
+            {
+                lines.Add(new CleanHeading(permanent ? "Deleted permanently" : "Moved to the Recycle Bin", permanent));
+            }
+
+            foreach (var row in rows)
+            {
+                lines.Add(row);
+                if (row.IsOpen)
+                {
+                    if (row.Group.Note is { } note)
+                    {
+                        lines.Add(new CleanNote(note));
+                    }
+
+                    lines.AddRange(row.Group.Items.Select(i => new CleanFile(i)));
+                }
+            }
+        }
+
+        var showBin = _bin is { } bin && (bin.Available || bin.Group.Note is not null);
+        if (showBin)
+        {
+            lines.Add(new CleanHeading("Recycle Bin"));
+            lines.Add(_bin!);
+        }
+
+        if (_fold is not null)
+        {
+            lines.Add(_fold);
+            if (_fold.IsOpen)
+            {
+                lines.AddRange(Rows.Where(IsEmpty));
+                if (_bin is not null && !showBin)
+                {
+                    lines.Add(_bin);
+                }
+            }
+        }
+
+        // A list drops its selection when its lines are replaced.
+        var selected = changed is not null && SelectedLine is not null && !lines.Contains(SelectedLine) ? changed : SelectedLine;
+        Lines = lines;
+        SelectedLine = selected;
+        ViewChanged();
+    }
+
+    private static bool IsEmpty(CleanRow row) => !row.Available && !row.WaitsForApp;
+
+    private void ShowGroups(IReadOnlyList<CleanupGroup> groups)
+    {
+        Rows = [.. groups.Where(g => g.Rule.KnownFolder != "RecycleBin").Select(g =>
+        {
+            CleanRow row = null!;
+            row = new CleanRow(g, Refresh, () => BuildLines(row));
+            row.Selected = g.Count > 0 && g.Rule.SelectedByDefault;
+            return row;
+        })];
+        _bin = groups.FirstOrDefault(g => g.Rule.KnownFolder == "RecycleBin") is { } found
+            ? new CleanBin(found, () =>
+            {
+                if (EmptyBinCommand.CanExecute(null))
+                {
+                    EmptyBinCommand.Execute(null);
+                }
+            })
+            : null;
+        var empty = Rows.Count(IsEmpty) + (_bin is { Available: false, Group.Note: null } ? 1 : 0);
+        _fold = empty == 0 ? null : new CleanFold(empty, Rows.Count(r => IsEmpty(r) && r.HasSkips), () => BuildLines(_fold));
+        BuildLines();
+        Refresh();
+    }
+
+    private void ShowResults(IReadOnlyList<ResultGroup> results)
+    {
+        Results = results;
+        _results = [.. results.Select(r =>
+        {
+            CleanResult line = null!;
+            line = new CleanResult(r, () => BuildLines(line));
+            return line;
+        })];
+        BuildLines();
     }
 
     private void Reset()
     {
-        Detail = null;
+        SelectedLine = null;
         Rows = [];
-        Results = [];
+        _bin = null;
+        _fold = null;
+        ShowResults([]);
         Refresh();
+        State = CleanState.NotChecked;
     }
 
     public void LoadSettings()
@@ -116,7 +287,6 @@ public sealed partial class CleanViewModel : ObservableObject
     private async Task CheckAsync(CancellationToken token)
     {
         Reset();
-        Tab = 0;
         LoadSettings();
         if (!_settingsReady)
         {
@@ -126,6 +296,7 @@ public sealed partial class CleanViewModel : ObservableObject
         IsScanning = true;
         try
         {
+            State = CleanState.Checking;
             Status = "Checking files…";
             var progress = new Progress<string>(name =>
             {
@@ -136,23 +307,23 @@ public sealed partial class CleanViewModel : ObservableObject
             });
             var groups = await _analyzer.AnalyzeAsync(Excluded, progress, token);
             token.ThrowIfCancellationRequested();
-            Rows = groups.Select(g => new CleanRow(g, Refresh)
+            ShowGroups(groups);
+            StateTime = DateTime.Now;
+            State = DefaultBytes + OtherBytes > 0 || Rows.Any(r => r.Available) ? CleanState.Found : CleanState.NothingFound;
+            Status = State == CleanState.Found ? "Review the groups before cleaning." : "No matching files found.";
+            if (HasSkips)
             {
-                Selected = g.Count > 0 && g.Rule.SelectedByDefault,
-            }).ToArray();
-            Refresh();
-            Status = groups.Any(g => g.Count > 0) ? "Review the groups before cleaning." : "No matching files found.";
-            if (groups.Any(g => g.Note is not null))
-            {
-                Status += " Some locations were skipped. See the notes below.";
+                Status += " Some locations were skipped.";
             }
         }
         catch (OperationCanceledException)
         {
+            State = CleanState.NotChecked;
             Status = "Check cancelled. No files changed.";
         }
         catch (Exception)
         {
+            State = CleanState.NotChecked;
             Status = "Could not check files. Try again.";
         }
         finally
@@ -162,17 +333,14 @@ public sealed partial class CleanViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void View(CleanRow row)
-    {
-        Detail = row;
-        Tab = 1;
-    }
+    private void OpenSettings() => SettingsRequested?.Invoke();
 
     [RelayCommand]
     private void Cancel()
     {
         CheckCommand.Cancel();
         CleanCommand.Cancel();
+        EmptyBinCommand.Cancel();
     }
 
     [RelayCommand]
@@ -213,7 +381,9 @@ public sealed partial class CleanViewModel : ObservableObject
         }
     }
 
-    private bool CanClean => Idle && Selected.Any() && !MixedBin && !OtherActionRunning();
+    private bool CanClean => Idle && Selected.Any() && BlockedReason is null;
+
+    private bool CanEmptyBin => Idle && _bin is { Available: true } && BlockedReason is null;
 
     private static Confirmation Question(CleanupGroup[] groups)
     {
@@ -242,6 +412,85 @@ public sealed partial class CleanViewModel : ObservableObject
                 : recycle == 0 ? "Permanently delete" : "Permanently delete and recycle");
     }
 
+    // The plan was made with the folders excluded at that time.
+    private bool ExclusionsUnchanged()
+    {
+        if (_store.Load().SequenceEqual(Excluded) && _settingsReady)
+        {
+            return true;
+        }
+
+        Reset();
+        Status = "Excluded folders changed. Check again.";
+        return false;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanEmptyBin))]
+    private async Task EmptyBinAsync(CancellationToken token)
+    {
+        if (!CanEmptyBin || _bin?.Group is not { Bin: { } bin } group)
+        {
+            return;
+        }
+
+        IsScanning = true;
+        long deleted = 0;
+        ResultGroup result;
+        try
+        {
+            if (!ExclusionsUnchanged() || !_confirm(Question([group])))
+            {
+                return;
+            }
+
+            State = CleanState.Cleaning;
+            Status = "Emptying the Recycle Bin…";
+            var problem = await _remover.EmptyBinAsync(bin, token);
+            deleted = problem is null ? bin.Count : 0;
+            result = new(problem is null ? $"Emptied the Recycle Bin: {Quantity(bin.Count, "item")}"
+                : "The Recycle Bin was not emptied. " + SkipReasonText.Format(problem.Value), []);
+            Status = Totals(deleted, 0, bin.Count - deleted, problem is null ? bin.Bytes : 0);
+        }
+        catch (Exception)
+        {
+            result = new("The Recycle Bin was not confirmed empty. Check it in Windows.", []);
+            Status = "Cleaning stopped. Check the results and scan again.";
+        }
+        finally
+        {
+            IsScanning = false;
+        }
+
+        await FinishAsync(deleted, 0, bin.Count - deleted, [result]);
+    }
+
+    private static string Totals(long deleted, long recycled, long skipped, long bytes) =>
+        $"Permanently deleted {deleted:N0} · Recycled {recycled:N0} · Skipped or unconfirmed "
+        + $"{skipped:N0} · Estimated space freed {SizeText.Format(bytes)}";
+
+    private async Task FinishAsync(long deleted, long recycled, long skipped, IReadOnlyList<ResultGroup> results)
+    {
+        Reset();
+        ShowResults(results);
+        if (deleted + recycled > 0)
+        {
+            StateTime = DateTime.Now;
+            State = CleanState.Cleaned;
+        }
+
+        if (_history is not null)
+        {
+            try
+            {
+                await _history.RecordCleanAsync(deleted, recycled, skipped);
+            }
+            catch (Exception)
+            {
+                Status += " Could not save this run to History.";
+            }
+        }
+    }
+
     [RelayCommand(CanExecute = nameof(CanClean))]
     private async Task CleanAsync(CancellationToken token)
     {
@@ -252,14 +501,12 @@ public sealed partial class CleanViewModel : ObservableObject
 
         var groups = Selected.ToArray();
         IsScanning = true;
-        var log = new List<string>();
+        var log = new CleanLog();
         long deleted = 0, recycled = 0, bytes = 0;
         try
         {
-            if (!_store.Load().SequenceEqual(Excluded) || !_settingsReady)
+            if (!ExclusionsUnchanged())
             {
-                Reset();
-                Status = "Excluded folders changed. Check again.";
                 return;
             }
 
@@ -268,6 +515,7 @@ public sealed partial class CleanViewModel : ObservableObject
                 return;
             }
 
+            State = CleanState.Cleaning;
             foreach (var group in groups)
             {
                 if (token.IsCancellationRequested)
@@ -276,23 +524,6 @@ public sealed partial class CleanViewModel : ObservableObject
                 }
 
                 Status = "Cleaning " + group.Rule.Name + "…";
-                if (group.Bin is { } bin)
-                {
-                    var problem = await _remover.EmptyBinAsync(bin, token);
-                    if (problem is null)
-                    {
-                        deleted += bin.Count;
-                        bytes += bin.Bytes;
-                        log.Add("Emptied the Recycle Bin.");
-                    }
-                    else
-                    {
-                        log.Add("Recycle Bin — " + SkipReasonText.Format(problem.Value));
-                    }
-
-                    continue;
-                }
-
                 var removed = new Dictionary<CleanupFolder, List<string>>();
                 foreach (var batch in group.Items.GroupBy(i => i.Folder).SelectMany(g => g.Chunk(64)))
                 {
@@ -303,7 +534,7 @@ public sealed partial class CleanViewModel : ObservableObject
 
                     if (_analyzer.IsRunning(group.Rule))
                     {
-                        log.Add(group.Rule.Name + " — Skipped remaining files because the browser is open.");
+                        log.Leave(group.Items, "skipped: The browser is open.");
                         break;
                     }
 
@@ -316,7 +547,7 @@ public sealed partial class CleanViewModel : ObservableObject
                     {
                         if (outcome.Problem is { } reason)
                         {
-                            log.Add(SkipReasonText.Format(reason) + " — " + outcome.Path);
+                            log.Skipped(outcome.Path, SkipReasonText.Format(reason));
                         }
                         else if (permanent)
                         {
@@ -332,12 +563,12 @@ public sealed partial class CleanViewModel : ObservableObject
 
                             deleted++;
                             bytes += files.First(f => f.Path == outcome.Path).Identity.Size;
-                            log.Add("Permanently deleted — " + outcome.Path);
+                            log.Deleted(outcome.Path);
                         }
                         else
                         {
                             recycled++;
-                            log.Add("Moved to Recycle Bin — " + outcome.Path);
+                            log.Recycled(outcome.Path);
                         }
                     }
 
@@ -349,18 +580,21 @@ public sealed partial class CleanViewModel : ObservableObject
                     var folders = await _remover.RemoveEmptiedFoldersAsync(scope, paths, token);
                     foreach (var folder in folders)
                     {
-                        log.Add((folder.Problem is { } reason ? SkipReasonText.Format(reason) : "Removed empty folder")
-                            + " — " + folder.Path);
+                        log.Folder(folder.Path, folder.Problem is { } reason ? SkipReasonText.Format(reason) : null);
                     }
                 }
             }
 
+            log.Leave(groups.SelectMany(g => g.Items), token.IsCancellationRequested
+                ? "not processed: You stopped before these files."
+                : "not confirmed: Windows did not confirm the result. Check these files.");
             Status = (token.IsCancellationRequested ? "Stopped. " : "")
-                + $"Permanently deleted {deleted:N0} · Recycled {recycled:N0} · Skipped or unconfirmed "
-                + $"{groups.Sum(g => g.Count) - deleted - recycled:N0} · Estimated space freed {SizeText.Format(bytes)}";
+                + Totals(deleted, recycled, groups.Sum(g => g.Count) - deleted - recycled, bytes);
         }
         catch (Exception)
         {
+            // The result of the last files is unknown, so they are not reported as untouched.
+            log.Leave(groups.SelectMany(g => g.Items), "not confirmed: Cleaning stopped early. Check these files.");
             Status = "Cleaning stopped. Check the results and scan again.";
         }
         finally
@@ -368,19 +602,6 @@ public sealed partial class CleanViewModel : ObservableObject
             IsScanning = false;
         }
 
-        Reset();
-        Results = log.Order(StringComparer.CurrentCultureIgnoreCase).ToArray();
-        Tab = 3;
-        if (_history is not null)
-        {
-            try
-            {
-                await _history.RecordCleanAsync(deleted, recycled, groups.Sum(g => g.Count) - deleted - recycled);
-            }
-            catch (Exception)
-            {
-                Status += " Could not save this run to History.";
-            }
-        }
+        await FinishAsync(deleted, recycled, groups.Sum(g => g.Count) - deleted - recycled, log.ToGroups());
     }
 }

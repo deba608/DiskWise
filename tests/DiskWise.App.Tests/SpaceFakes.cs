@@ -31,6 +31,8 @@ internal sealed class SpaceFakes : IFolderScanner, IFolderFiles, IInstalledAppPr
 
     public Func<CancellationToken, Task>? DuringScan { get; set; }
 
+    public Task DuringRecycle { get; set; } = Task.CompletedTask;
+
     public List<string> Scanned { get; } = [];
 
     public List<string> Shown { get; } = [];
@@ -41,9 +43,9 @@ internal sealed class SpaceFakes : IFolderScanner, IFolderFiles, IInstalledAppPr
 
     public IReadOnlyList<InstalledApp> Apps { get; set; } = [];
 
-    public SpaceViewModel Create(string? pickedFolder = null)
+    public SpaceViewModel Create(string? pickedFolder = null, IDiskInfoProvider? disks = null)
     {
-        var disks = new FakeDiskInfoProvider(() => new DiskReport(
+        disks ??= new FakeDiskInfoProvider(() => new DiskReport(
             [new("C:", null, 200 * GB, 90 * GB), new("D:", "Data", 50 * GB, 49 * GB), new("F:", null, null, null)], [], true));
         return new SpaceViewModel(disks, this, this, this, this, this, this, () => pickedFolder, question =>
         {
@@ -94,11 +96,12 @@ internal sealed class SpaceFakes : IFolderScanner, IFolderFiles, IInstalledAppPr
         Task.FromResult<IReadOnlyList<FileCheck>>(
             [.. paths.Select(p => new FileCheck(p, CheckProblem is null ? new(p, Identity) : null, CheckProblem))]);
 
-    public Task<IReadOnlyList<FileOutcome>> RecycleAsync(
+    public async Task<IReadOnlyList<FileOutcome>> RecycleAsync(
         IReadOnlyList<PlannedFile> files, CleanupFolder? folder, CancellationToken cancellationToken)
     {
+        await DuringRecycle;
         Recycled.AddRange(files);
-        return Task.FromResult<IReadOnlyList<FileOutcome>>([.. files.Select(f => new FileOutcome(f.Path, RecycleProblem))]);
+        return [.. files.Select(f => new FileOutcome(f.Path, RecycleProblem))];
     }
 
     public Task<IReadOnlyList<FileOutcome>> DeletePermanentlyAsync(

@@ -43,7 +43,8 @@ internal static class CleanupEnvironment
             ? new(info.Count, info.Bytes) : null;
     }
 
-    [StructLayout(LayoutKind.Sequential, Pack = 1)]
+    // 64-bit Windows expects the normal gap after Size. Packed fields make it refuse the request.
+    [StructLayout(LayoutKind.Sequential)]
     private struct QueryInfo
     {
         public int Size;

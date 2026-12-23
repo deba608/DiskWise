@@ -67,9 +67,9 @@ public sealed class OrganizeViewModelTests : IOrganizePlanner, IFileMover, IRunH
         PastRun? requested = null;
         history.UndoRequested += run => requested = run;
         await history.RefreshCommand.ExecuteAsync(null);
-        history.UndoCommand.Execute(history.Runs[0]);
+        history.UndoCommand.Execute(history.Runs[0].Run);
         Assert.Null(requested);
-        history.UndoCommand.Execute(history.Runs[1]);
+        history.UndoCommand.Execute(history.Runs[1].Run);
         Assert.Equal("run", requested?.RunId);
     }
 

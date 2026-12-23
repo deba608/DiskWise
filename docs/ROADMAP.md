@@ -106,6 +106,19 @@ The owner removed M7-1 (accessibility check) and M7-3 (test on a PC without .NET
 
 **Done when:** both work in the app, and by-month moves pass the same safety tests as by-type moves.
 
+## M9: Guided home redesign
+
+**Read:** [UI redesign](UI_REDESIGN.md), [M9 plan](M9_PLAN.md), UI specification (the screen being changed)
+
+- [x] M9-1 Shared layout and styles, used first on History and Settings
+- [x] M9-2 Home, replacing Overview
+- [x] M9-3 Clean
+- [ ] M9-4 Organize
+- [ ] M9-5 Space used
+- [ ] M9-6 Whole-app check
+
+**Done when:** every screen matches the approved design, all safety tests still pass, and the owner has reviewed light and dark screenshots of each screen.
+
 ## Later
 
 Duplicate finder, scan comparison and custom organizing rules. A fast NTFS scan needs administrator rights, which safety rule S14 rules out for version 1.
