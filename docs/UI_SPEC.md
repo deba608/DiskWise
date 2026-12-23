@@ -54,26 +54,37 @@ Data (D:)       49 GB free   [#---------------]  1 GB used of 50 GB  [See space]
 - Partition widths follow size, with a minimum width so small ones stay visible. State that widths are not exact.
 - Selecting a partition shows type, size and one plain sentence. Example for Recovery: "Windows uses this to repair itself. Leave it alone."
 
-## What's using space
+## Space used
 
 ```text
-[ C: v ]  [ Choose folder... ]  [ Scan ]
-Scanned 171.0 GB at 14:05. Not accounted for: 12.0 GB.
+Space used on C:            Scanned 171.0 GB at 14:05  [Change v] [Scan again]
 
 [ Folders ] [ Biggest files ] [ File types ] [ Apps ]
 
-C: > Users > Name
-  Folder            Size      Share     |  +-----------+------+
+[Up]  C: \ Users \ Name \
+  Name              Size      Share     |  +-----------+------+
   AppData          48.2 GB     61%      |  |           |      |
   Videos           12.0 GB     15%      |  |  AppData  |Videos|
   Downloads         9.1 GB     11%      |  +-----------+------+
+12.0 GB not accounted for · 14 folders could not be read              Why? v
+
+AppData, 48.2 GB, 61% of this folder
+              [Move to Recycle Bin] [Show in File Explorer] [Open folder]
 ```
 
+- Change lists the drives, folders chosen earlier and "Choose folder…". Choosing one shows its last scan and does not start a new one.
 - The list and treemap always show the same folder and selection.
 - The treemap shows the 60 biggest items. The rest share one tile named "Everything else".
-- File actions: "Show in File Explorer" and "Move to Recycle Bin". The second works on one file at a time and asks first. For a file that must be left alone, such as one in a protected location, it explains why instead of asking.
-- The Apps tab says sizes are estimates reported by each app. Its button opens the Windows "Installed apps" settings.
-- While scanning, show files counted, the current folder and "Cancel". Do not show a fake percentage.
+- `pagefile.sys`, `hiberfil.sys` and `swapfile.sys` in the root of a drive carry a second line: "Windows manages this file. Leave it alone."
+- What the totals leave out is always visible under the list: space not accounted for, unreadable folders, online-only items and approximate sizes. "Why?" opens the explanation.
+- The bar describes the selection and belongs to the open view:
+  - Folders: "Open folder" is the main action for a folder. For a file it is hidden and "Show in File Explorer" is the main action.
+  - Biggest files: the same file actions.
+  - File types: only the total.
+  - Apps: "Open Installed apps", which opens the Windows settings page. The tab says sizes are estimates reported by each app.
+- "Move to Recycle Bin" works on one file at a time and asks first. For a file that must be left alone, such as one in a protected location, it explains why instead of asking. While another page is changing files the bar says when it is available again.
+- Before the first scan the page says what a scan finds, and that it only reads. The main action is "Scan C:", or "Scan this folder".
+- While scanning, show the amount read, compared with the used space of a drive, the number of files, the current folder and "Cancel". Do not show a percentage.
 
 ## Clean
 
@@ -120,16 +131,27 @@ Confirmation:
 ## Organize
 
 ```text
-[ Downloads ] [ Desktop ] [ Choose folder… ]   [ Preview ]
+Organize Downloads                       [Change folder v]  Sort by [Type v]
+C:\Sample\Downloads
 
-[x] holiday.jpg        ->  Images\holiday.jpg
-[x] report.pdf         ->  Documents\report.pdf
-[x] report.pdf (copy)  ->  Documents\report (2).pdf     Name exists
-
-42 files will move. 6 left alone (why?)            [ Move files ]
+[x] Documents                                                  31 files  v
+[-] Images                                       21 files, 20 selected  ^
+      [x] holiday.jpg
+      [ ] receipt.png
+      [x] photo.jpg      Becomes photo (2).jpg
+12 files and 2 folders stay where they are.                              v
+--------------------------------------------------------------------------
+51 files will move. You can undo this later.                [Move files...]
 ```
 
-After moving: "42 files moved. [Undo]". The same Undo is available in History.
+- Files are grouped by the folder they would go to, closed at first. One virtualized list holds every line.
+- The tick box of a group shows all, some or none. Pressing it when some are ticked selects every file. The next press clears them.
+- Everything that stays folds into one line. It opens to show each item with its reason.
+- "Change folder" offers Downloads, Desktop and "Choose folder...". Changing the folder or order clears the preview.
+- Preview is the main button until files can move. Then it is "Move files...", which asks first.
+- If another task blocks moving, the bar says, for example, "Available when cleaning finishes."
+- Results replace the groups: moved, skipped by reason, not moved after a cancel, and not confirmed. Each line opens to show its files. Undo is in the bar and also in History.
+- Keys work as in Clean. `Space` ticks a group or a file.
 
 ### Folders
 

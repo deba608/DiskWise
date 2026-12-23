@@ -57,7 +57,7 @@ public sealed class CleanTests : ICleanupAnalyzer, IExclusions, IFileRemover, IO
         CleanNote n => "  " + n.Text,
         CleanBin => "bin",
         CleanFold f => f.Text,
-        CleanResult r => r.Text,
+        ResultLine r => r.Text,
         _ => l.ToString()!,
     })];
 
@@ -246,9 +246,9 @@ public sealed class CleanTests : ICleanupAnalyzer, IExclusions, IFileRemover, IO
         // Nothing was removed, so Home must not say "Cleaned", but the reasons are still shown.
         Assert.Equal(CleanState.NotChecked, page.State);
         Assert.True(page.ShowList);
-        var line = Assert.IsType<CleanResult>(Assert.Single(page.Lines));
+        var line = Assert.IsType<ResultLine>(Assert.Single(page.Lines));
         line.IsOpen = true;
-        Assert.Equal(["a", "b"], page.Lines.OfType<CleanPath>().Select(p => p.Path));
+        Assert.Equal(["a", "b"], page.Lines.OfType<PathLine>().Select(p => p.Path));
     }
 
     [Fact]
@@ -314,11 +314,14 @@ public sealed class CleanTests : ICleanupAnalyzer, IExclusions, IFileRemover, IO
 
         var preview = organize.PreviewCommand.ExecuteAsync(null);
         Assert.Equal("Available when organizing finishes.", clean.BlockedReason);
+        Assert.Equal("Available when organizing finishes.", space.BlockedReason);
+        Assert.False(space.RecycleCommand.CanExecute(@"C:\root.bin"));
         Assert.False(clean.CleanCommand.CanExecute(null));
         Assert.False(clean.EmptyBinCommand.CanExecute(null));
         _preview.SetResult(new([]));
         await preview;
         Assert.Null(clean.BlockedReason);
+        Assert.Null(space.BlockedReason);
         Assert.True(clean.CleanCommand.CanExecute(null));
 
         await space.LoadCommand.ExecuteAsync(null);
@@ -327,6 +330,7 @@ public sealed class CleanTests : ICleanupAnalyzer, IExclusions, IFileRemover, IO
         fakes.DuringRecycle = go.Task;
         var recycle = space.RecycleCommand.ExecuteAsync(@"C:\root.bin");
         Assert.Equal("Available when the file has been recycled.", clean.BlockedReason);
+        Assert.Equal("Available when the file has been recycled.", organize.BlockedReason);
         go.SetResult();
         await recycle;
         Assert.Null(clean.BlockedReason);

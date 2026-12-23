@@ -57,10 +57,9 @@ public class SpaceViewModelTests
 
         var space = await Scanned();
 
-        Assert.StartsWith("Scanned 100.0 GB at ", space.Summary);
-        Assert.EndsWith("Not accounted for: 10.0 GB.", space.Summary);
-        Assert.Contains("466 folders could not be read.", space.Details);
-        Assert.Contains("protected folders", space.Details);
+        Assert.StartsWith("Scanned 100.0 GB at ", space.ScannedText);
+        Assert.Equal("10.0 GB not accounted for · 466 folders could not be read", space.Gaps);
+        Assert.Contains("protected folders", space.GapsReason);
     }
 
     [Fact]
@@ -192,6 +191,118 @@ public class SpaceViewModelTests
     }
 
     [Fact]
+    public async Task Bar_describes_the_selected_folder()
+    {
+        var space = await Scanned();
+        Assert.Equal("Big, 60.0 GB, 60% of this folder", space.SelectionText);
+        Assert.True(space.CanOpenFolder);
+        space.SelectedRow = null;
+        Assert.Equal("Nothing selected.", space.SelectionText);
+        Assert.False(space.CanOpenFolder);
+    }
+
+    [Fact]
+    public async Task A_file_cannot_be_opened_as_a_folder()
+    {
+        var space = await Scanned();
+        Assert.Equal("Only files can be moved, one at a time.", space.RecycleHelp);
+        var changed = new List<string?>();
+        space.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        space.SelectedRow = space.Rows.Single(r => r.Name == "root.bin");
+        Assert.False(space.CanOpenFolder);
+        Assert.Null(space.RecycleHelp);
+        Assert.Equal("root.bin, 30.0 GB, 30% of this folder", space.SelectionText);
+        Assert.Superset(new HashSet<string?> { "SelectionText", "CanOpenFolder", "RecycleHelp" }, changed.ToHashSet());
+    }
+
+    [Fact]
+    public async Task Bars_of_the_other_views_describe_their_own_lists()
+    {
+        _fakes.Apps = [new("Alpha", null, null), new("Beta", "Maker", 5 * SpaceFakes.GB)];
+        var space = await Scanned();
+        Assert.Equal("Nothing selected.", space.FileSelectionText);
+        space.SelectedFile = space.BiggestFiles[0];
+        Assert.Equal(@"movie.mkv, 50.0 GB, in C:\Big\Inner", space.FileSelectionText);
+        Assert.Equal("100.0 GB in 8 files", space.TypesTotal);
+        Assert.Equal("2 apps", space.AppsTotal);
+    }
+
+    [Theory]
+    [InlineData(@"C:\pagefile.sys", true)]
+    [InlineData(@"D:\HIBERFIL.SYS", true)]
+    [InlineData(@"C:\swapfile.sys", true)]
+    [InlineData(@"C:\Big\pagefile.sys", false)]
+    [InlineData(@"C:\movie.mkv", false)]
+    public void Windows_files_carry_a_hint(string path, bool hint)
+    {
+        var row = new SpaceRow(System.IO.Path.GetFileName(path), path, SpaceFakes.GB, 0.5, null);
+        Assert.Equal(hint ? "Windows manages this file. Leave it alone." : null, row.Hint);
+        Assert.Equal(hint, row.ToString().EndsWith("Leave it alone.", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Gaps_are_always_visible()
+    {
+        _fakes.UnreadableFolders = 14;
+        var space = await Scanned();
+        Assert.True(space.HasGaps);
+        Assert.Equal("10.0 GB not accounted for · 14 folders could not be read", space.Gaps);
+        Assert.Contains("missing from the totals", space.GapsReason);
+
+        _fakes.UnreadableFolders = 1;
+        _fakes.OnlineOnlyFiles = 3;
+        _fakes.IsApproximate = true;
+        await space.ScanCommand.ExecuteAsync(null);
+        Assert.Equal("10.0 GB not accounted for · 1 folder could not be read · 3 online-only items left unopened · Sizes are approximate",
+            space.Gaps);
+        Assert.Contains("this drive does not report exact ones", space.GapsReason);
+        Assert.Contains("nothing was downloaded", space.GapsReason);
+    }
+
+    [Theory]
+    [InlineData(null, "1.0 GB read of 110.0 GB used")]
+    [InlineData(@"E:\Photos", "1.0 GB read")]
+    public async Task Progress_compares_with_used_space(string? folder, string expected)
+    {
+        var space = _fakes.Create(folder);
+        await space.LoadCommand.ExecuteAsync(null);
+        if (folder is not null)
+        {
+            space.ChooseFolderCommand.Execute(null);
+        }
+
+        var go = new TaskCompletionSource();
+        _fakes.DuringScan = _ => go.Task;
+        var scan = space.ScanCommand.ExecuteAsync(null);
+        // The folder is written last, so the other two are complete by then.
+        await Until(() => space.ProgressFolder.Length > 0);
+        Assert.Equal(expected, space.ProgressText);
+        Assert.Equal("1 file", space.ProgressFiles);
+        Assert.False(space.ShowViews);
+        Assert.False(space.ShowIntro);
+        go.SetResult();
+        await scan;
+        Assert.True(space.ShowViews);
+    }
+
+    [Fact]
+    public async Task Page_names_the_chosen_drive_or_folder()
+    {
+        var space = _fakes.Create(@"E:\Photos");
+        Assert.Equal("Space used", space.Title);
+        await space.LoadCommand.ExecuteAsync(null);
+        Assert.Equal(("Space used on C:", "See what is using C:", "Scan C:"), (space.Title, space.IntroTitle, space.ScanText));
+        Assert.True(space.ShowIntro);
+
+        space.ChooseFolderCommand.Execute(null);
+        Assert.Equal(("Space used in Photos", "See what is using Photos", "Scan this folder"), (space.Title, space.IntroTitle, space.ScanText));
+
+        space.ChooseTargetCommand.Execute(space.Targets[1]);
+        Assert.Equal("Space used on D:", space.Title);
+        Assert.Empty(_fakes.Scanned);
+    }
+
+    [Fact]
     public async Task Each_drive_keeps_its_own_result()
     {
         var space = await Scanned();
@@ -216,7 +327,8 @@ public class SpaceViewModelTests
 
         Assert.Equal(@"E:\Photos", space.SelectedTarget?.Label);
         Assert.Equal([@"E:\Photos"], _fakes.Scanned);
-        Assert.DoesNotContain("Not accounted for", space.Summary);
+        Assert.Equal("", space.Gaps);
+        Assert.False(space.HasGaps);
     }
 
     [Fact]

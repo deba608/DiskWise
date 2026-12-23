@@ -67,7 +67,7 @@ For a manual restart check, organize sample files in a new temporary folder. Clo
 
 ## Manual checks
 
-The automated confirmation check reads the WPF automation name, help text, initial focus and default button. On a keyboard, focus both a Clean group and an Organize row. Space must toggle an available item once and leave disabled items alone. Confirm with Narrator that repeated buttons identify the drive, folder or run.
+The automated confirmation check reads the WPF automation name, help text, initial focus and default button. On a keyboard, focus both a Clean group and an Organize group or file. Space must toggle an available item once and leave disabled items alone. Confirm with Narrator that repeated buttons identify the drive, folder or run.
 
 - Compare the partitions on Home with Windows Disk Management.
 - Use every screen with only the keyboard.

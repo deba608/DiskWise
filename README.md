@@ -102,8 +102,8 @@ Confirmation is always the safe default, and button text names the action — fo
 ## Find what uses space
 
 1. In **Home**, select **Scan** for the Windows drive, or **See space** on another drive. After a scan, Home shows the three biggest items. Open a disk at the bottom to see its partitions, and select one for an explanation. The map is read-only.
-2. In **Space used**, check the drive or select **Choose folder**, then **Scan**. Cancel stops the scan.
-3. Open a folder from the list or treemap. Use **Up** to go back. Compare **Biggest files**, **File types** and **Apps**. Unreadable folders and unaccounted space can explain differences in totals.
+2. In **Space used**, use **Change** to pick a drive or folder, then select **Scan**. Cancel stops the scan.
+3. Open a folder from the list or treemap. Use **Up** to go back. Compare **Biggest files**, **File types** and **Apps**. The line under the folder list says what the totals leave out. **Why?** explains it.
 4. Select a file and choose **Show in File Explorer** to inspect it. **Move to Recycle Bin** requires confirmation. Recycled files still use space until the bin is emptied.
 
 ## Review a cleanup
@@ -117,9 +117,9 @@ Confirmation is always the safe default, and button text names the action — fo
 
 ## Organize a folder
 
-1. Open **Organize** with Ctrl+4. Choose Downloads, Desktop or another personal folder. **Sort by** groups files by type or by the month they were last modified.
-2. Select **Preview**. Review the destination for each file and untick anything you want to keep in place. A numbered name avoids a clash.
-3. Select **Move files** and confirm. Cancel stops before the next file. The results show which moves succeeded and why others were skipped.
+1. Open **Organize** with Ctrl+4. **Change folder** offers Downloads, Desktop or another personal folder. **Sort by** groups files by type or by the month they were last modified.
+2. Select **Preview**. Files are grouped by the folder they would go to. Open a group to untick anything you want to keep in place. A numbered name avoids a clash.
+3. Select **Move files…** and confirm. Cancel stops before the next file. The results show which moves succeeded and why others were skipped.
 4. Select **Undo** immediately or open **History** later and choose the run. Edited files stay where they are. If an original name is taken, free the name before retrying Undo.
 
 Only files directly in the chosen folder are considered. See the [supported types](docs/UI_SPEC.md#folders). Undo restores files and leaves the category folders in place. For recycled files, use the Windows Recycle Bin. Permanent deletion cannot be undone.

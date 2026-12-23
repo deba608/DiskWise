@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
@@ -31,6 +32,36 @@ public partial class SpaceView : UserControl
         {
             _space.PropertyChanged += OnSpaceChanged;
         }
+    }
+
+    private void OnChange(object sender, RoutedEventArgs e)
+    {
+        if (_space is null)
+        {
+            return;
+        }
+
+        var button = (Button)sender;
+        var menu = button.ContextMenu;
+        menu.Items.Clear();
+        foreach (var target in _space.Targets)
+        {
+            // A text block, because a menu takes an underscore for a shortcut key and hides it.
+            var item = new MenuItem
+            {
+                Header = new TextBlock { Text = target.Label },
+                Command = _space.ChooseTargetCommand,
+                CommandParameter = target,
+                IsChecked = target == _space.SelectedTarget,
+            };
+            AutomationProperties.SetName(item, target.Label);
+            menu.Items.Add(item);
+        }
+
+        menu.Items.Add(new Separator());
+        menu.Items.Add(new MenuItem { Header = "Choose folder…", Command = _space.ChooseFolderCommand });
+        menu.PlacementTarget = button;
+        menu.IsOpen = true;
     }
 
     private void OnFolderKeyDown(object sender, KeyEventArgs e)

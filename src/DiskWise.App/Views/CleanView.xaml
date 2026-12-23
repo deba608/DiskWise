@@ -5,133 +5,86 @@
              xmlns:viewModels="clr-namespace:DiskWise.App.ViewModels"
              FontSize="14">
     <UserControl.Resources>
-        <BooleanToVisibilityConverter x:Key="WhenTrue" />
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/DiskWise;component/Styles/Lines.xaml" />
+            </ResourceDictionary.MergedDictionaries>
 
-        <Style x:Key="Icon" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
-
-        <Style x:Key="Caution" TargetType="TextBlock" BasedOn="{StaticResource Icon}">
-            <Setter Property="Text" Value="&#xE7BA;" />
-            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" />
-        </Style>
-
-        <!-- The line itself takes the keyboard, so this button is for the mouse and for screen readers. -->
-        <Style x:Key="Chevron" TargetType="ToggleButton">
-            <Setter Property="Focusable" Value="False" />
-            <Setter Property="Width" Value="32" />
-            <Setter Property="Height" Value="32" />
-            <Setter Property="Margin" Value="8,0,0,0" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ToggleButton">
-                        <Border x:Name="Back" Background="Transparent" CornerRadius="4">
-                            <TextBlock x:Name="Arrow" Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                       FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Arrow" Property="Text" Value="&#xE70E;" />
-                            </Trigger>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Back" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <DataTemplate DataType="{x:Type viewModels:CleanHeading}">
-            <StackPanel Orientation="Horizontal" Margin="-12,8,0,0">
-                <TextBlock Text="&#xE7BA;" Style="{StaticResource Icon}" Margin="0,0,8,0"
-                           Foreground="{DynamicResource SystemFillColorCriticalBrush}"
-                           Visibility="{Binding IsPermanent, Converter={StaticResource WhenTrue}}" />
-                <TextBlock Text="{Binding Text}" FontWeight="SemiBold" />
-            </StackPanel>
-        </DataTemplate>
-
-        <DataTemplate DataType="{x:Type viewModels:CleanRow}">
-            <DockPanel MinHeight="40">
-                <ToggleButton x:Name="Open" DockPanel.Dock="Right" IsChecked="{Binding IsOpen}" Style="{StaticResource Chevron}"
-                              AutomationProperties.Name="{Binding Name, StringFormat=Files in {0}}" />
-                <CheckBox x:Name="Tick" IsChecked="{Binding Selected}" IsEnabled="{Binding CanTick}" Focusable="False" MinWidth="0"
-                          VerticalAlignment="Center" Margin="0,0,12,0" AutomationProperties.Name="{Binding Name}" />
-                <TextBlock x:Name="Size" DockPanel.Dock="Right" Text="{Binding Size}" Width="80" TextAlignment="Right"
-                           VerticalAlignment="Center" />
-                <TextBlock x:Name="Count" DockPanel.Dock="Right" Text="{Binding Count}" Margin="16,0,0,0" TextAlignment="Right"
-                           VerticalAlignment="Center" Style="{DynamicResource Secondary}" />
-                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Caution}" Margin="12,0,0,0"
-                           ToolTip="{Binding Group.Note}" Visibility="{Binding ShowCaution, Converter={StaticResource WhenTrue}}" />
-                <StackPanel VerticalAlignment="Center">
-                    <WrapPanel>
-                        <TextBlock Text="{Binding Name}" Margin="0,0,12,0" />
-                        <TextBlock Text="Review first" Style="{DynamicResource Secondary}" VerticalAlignment="Center"
-                                   Visibility="{Binding ReviewFirst, Converter={StaticResource WhenTrue}}" />
-                    </WrapPanel>
-                    <TextBlock Text="{Binding Details}" TextWrapping="Wrap" Margin="0,2,0,0" Style="{DynamicResource Secondary}" />
+            <DataTemplate DataType="{x:Type viewModels:CleanHeading}">
+                <StackPanel Orientation="Horizontal" Margin="-12,8,0,0">
+                    <TextBlock Text="&#xE7BA;" Style="{StaticResource Icon}" Margin="0,0,8,0"
+                               Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+                               Visibility="{Binding IsPermanent, Converter={StaticResource WhenTrue}}" />
+                    <TextBlock Text="{Binding Text}" FontWeight="SemiBold" />
                 </StackPanel>
-            </DockPanel>
-            <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding Available}" Value="False">
-                    <Setter TargetName="Open" Property="Visibility" Value="Hidden" />
-                    <Setter TargetName="Size" Property="Visibility" Value="Collapsed" />
-                    <Setter TargetName="Count" Property="Visibility" Value="Collapsed" />
-                </DataTrigger>
-            </DataTemplate.Triggers>
-        </DataTemplate>
+            </DataTemplate>
 
-        <DataTemplate DataType="{x:Type viewModels:CleanFile}">
-            <DockPanel Margin="32,0,40,0">
-                <TextBlock DockPanel.Dock="Right" Text="{Binding Size}" Margin="16,0,0,0" VerticalAlignment="Center" />
-                <TextBlock Text="{Binding Path}" TextWrapping="Wrap" VerticalAlignment="Center" />
-            </DockPanel>
-        </DataTemplate>
+            <DataTemplate DataType="{x:Type viewModels:CleanRow}">
+                <DockPanel MinHeight="40">
+                    <ToggleButton x:Name="Open" DockPanel.Dock="Right" IsChecked="{Binding IsOpen}" Style="{StaticResource Chevron}"
+                                  AutomationProperties.Name="{Binding Name, StringFormat=Files in {0}}" />
+                    <CheckBox x:Name="Tick" IsChecked="{Binding Selected}" IsEnabled="{Binding CanTick}" Focusable="False" MinWidth="0"
+                              VerticalAlignment="Center" Margin="0,0,12,0" AutomationProperties.Name="{Binding Name}" />
+                    <TextBlock x:Name="Size" DockPanel.Dock="Right" Text="{Binding Size}" Width="80" TextAlignment="Right"
+                               VerticalAlignment="Center" />
+                    <TextBlock x:Name="Count" DockPanel.Dock="Right" Text="{Binding Count}" Margin="16,0,0,0" TextAlignment="Right"
+                               VerticalAlignment="Center" Style="{DynamicResource Secondary}" />
+                    <TextBlock DockPanel.Dock="Right" Style="{StaticResource Caution}" Margin="12,0,0,0"
+                               ToolTip="{Binding Group.Note}" Visibility="{Binding ShowCaution, Converter={StaticResource WhenTrue}}" />
+                    <StackPanel VerticalAlignment="Center">
+                        <WrapPanel>
+                            <TextBlock Text="{Binding Name}" Margin="0,0,12,0" />
+                            <TextBlock Text="Review first" Style="{DynamicResource Secondary}" VerticalAlignment="Center"
+                                       Visibility="{Binding ReviewFirst, Converter={StaticResource WhenTrue}}" />
+                        </WrapPanel>
+                        <TextBlock Text="{Binding Details}" TextWrapping="Wrap" Margin="0,2,0,0" Style="{DynamicResource Secondary}" />
+                    </StackPanel>
+                </DockPanel>
+                <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding Available}" Value="False">
+                        <Setter TargetName="Open" Property="Visibility" Value="Hidden" />
+                        <Setter TargetName="Size" Property="Visibility" Value="Collapsed" />
+                        <Setter TargetName="Count" Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                </DataTemplate.Triggers>
+            </DataTemplate>
 
-        <DataTemplate DataType="{x:Type viewModels:CleanNote}">
-            <DockPanel Margin="32,0,40,0">
-                <TextBlock Style="{StaticResource Caution}" Margin="0,0,8,0" />
-                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" />
-            </DockPanel>
-        </DataTemplate>
+            <DataTemplate DataType="{x:Type viewModels:CleanFile}">
+                <DockPanel Margin="32,0,40,0">
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Size}" Margin="16,0,0,0" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Path}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </DockPanel>
+            </DataTemplate>
 
-        <DataTemplate DataType="{x:Type viewModels:CleanBin}">
-            <DockPanel MinHeight="40">
-                <Button x:Name="Empty" DockPanel.Dock="Right" Content="Empty…" MinWidth="96" Margin="16,0,0,0" VerticalAlignment="Center"
-                        AutomationProperties.Name="Empty the Recycle Bin"
-                        Command="{Binding DataContext.EmptyBinCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" />
-                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" />
-            </DockPanel>
-            <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding Available}" Value="False">
-                    <Setter TargetName="Empty" Property="Visibility" Value="Collapsed" />
-                </DataTrigger>
-            </DataTemplate.Triggers>
-        </DataTemplate>
+            <DataTemplate DataType="{x:Type viewModels:CleanNote}">
+                <DockPanel Margin="32,0,40,0">
+                    <TextBlock Style="{StaticResource Caution}" Margin="0,0,8,0" />
+                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </DockPanel>
+            </DataTemplate>
 
-        <DataTemplate DataType="{x:Type viewModels:CleanFold}">
-            <DockPanel>
-                <ToggleButton x:Name="Open" DockPanel.Dock="Right" IsChecked="{Binding IsOpen}" Style="{StaticResource Chevron}"
-                              AutomationProperties.Name="Groups with nothing to clean" />
-                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" />
-            </DockPanel>
-        </DataTemplate>
+            <DataTemplate DataType="{x:Type viewModels:CleanBin}">
+                <DockPanel MinHeight="40">
+                    <Button x:Name="Empty" DockPanel.Dock="Right" Content="Empty…" MinWidth="96" Margin="16,0,0,0" VerticalAlignment="Center"
+                            AutomationProperties.Name="Empty the Recycle Bin"
+                            Command="{Binding DataContext.EmptyBinCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" />
+                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </DockPanel>
+                <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding Available}" Value="False">
+                        <Setter TargetName="Empty" Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                </DataTemplate.Triggers>
+            </DataTemplate>
 
-        <DataTemplate DataType="{x:Type viewModels:CleanResult}">
-            <DockPanel>
-                <ToggleButton x:Name="Open" DockPanel.Dock="Right" IsChecked="{Binding IsOpen}" Style="{StaticResource Chevron}"
-                              AutomationProperties.Name="{Binding Text, StringFormat=Files: {0}}"
-                              Visibility="{Binding CanOpen, Converter={StaticResource WhenTrue}}" />
-                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" />
-            </DockPanel>
-        </DataTemplate>
-
-        <DataTemplate DataType="{x:Type viewModels:CleanPath}">
-            <TextBlock Text="{Binding Path}" TextWrapping="Wrap" Margin="32,0,40,0" />
-        </DataTemplate>
+            <DataTemplate DataType="{x:Type viewModels:CleanFold}">
+                <DockPanel>
+                    <ToggleButton x:Name="Open" DockPanel.Dock="Right" IsChecked="{Binding IsOpen}" Style="{StaticResource Chevron}"
+                                  AutomationProperties.Name="Groups with nothing to clean" />
+                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </DockPanel>
+            </DataTemplate>
+        </ResourceDictionary>
     </UserControl.Resources>
 
     <controls:PageFrame Title="Clean" Note="{Binding CheckedText}">

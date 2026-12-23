@@ -246,7 +246,7 @@ public IReadOnlyList<object> Lines { get; }  public object? SelectedLine { get; 
 public string? BlockedReason { get; }        public bool HasPreview { get; }
 ```
 
-- [ ] **Step 1: Write failing tests** in `OrganizeViewModelTests.cs`. Existing tests stay.
+- [x] **Step 1: Write failing tests** in `OrganizeViewModelTests.cs`. Existing tests stay.
 
 | Test | Must be true |
 |---|---|
@@ -258,17 +258,17 @@ public string? BlockedReason { get; }        public bool HasPreview { get; }
 | `New_names_are_shown` | "Becomes report (2).pdf" |
 | `Bar_text` | "51 files will move. You can undo this later." |
 
-- [ ] **Step 2: Run them.** Expected: build error, `MoveGroup` not found.
-- [ ] **Step 3: Implement.** `Rows` stays the source of truth, so `MoveAsync` and its checks do not change. A group change updates the summary once, not once per file.
-- [ ] **Step 4: Build `OrganizeView`.** "Change folder" is a button with a menu: Downloads, Desktop, Choose folder…. Preview is the main button until there is a preview, then "Move files…". Results replace the list, with Undo in the action bar when `CanUndo`.
-- [ ] **Step 5: Run Move and Undo** in the app on a temporary folder made for the test, never on Downloads. Delete that folder afterwards.
-- [ ] **Step 6: Commit** `feat: review organizing by destination folder (M9-4)`.
+- [x] **Step 2: Run them.** Expected: build error, `MoveGroup` not found.
+- [x] **Step 3: Implement.** `Rows` stays the source of truth, so `MoveAsync` and its checks do not change. A group change updates the summary once, not once per file.
+- [x] **Step 4: Build `OrganizeView`.** "Change folder" is a button with a menu: Downloads, Desktop, Choose folder…. Preview is the main button until there is a preview, then "Move files…". Results replace the list, with Undo in the action bar when `CanUndo`.
+- [x] **Step 5: Run Move and Undo** in the app on a temporary folder made for the test, never on Downloads. Delete that folder afterwards.
+- [x] **Step 6: Commit** `feat: review organizing by destination folder (M9-4)`.
 
 ## Task 6: Space used (M9-5)
 
 **Produces:** on `SpaceViewModel`, `string SelectionText`, `bool CanOpenFolder`, `string? BlockedReason`, `string Gaps` and `string GapsReason`. On `SpaceRow`, `string? Hint`.
 
-- [ ] **Step 1: Write failing tests** in `SpaceViewModelTests.cs`.
+- [x] **Step 1: Write failing tests** in `SpaceViewModelTests.cs`.
 
 | Test | Must be true |
 |---|---|
@@ -278,12 +278,12 @@ public string? BlockedReason { get; }        public bool HasPreview { get; }
 | `Gaps_are_always_visible` | "10 GB not accounted for · 14 folders could not be read" |
 | `Progress_compares_with_used_space` | "1 GB read of 110 GB used" for a drive, "1 GB read" for a chosen folder |
 
-- [ ] **Step 2: Run them.** Expected: build errors for the new members.
-- [ ] **Step 3: Implement.** Splitting `Summary` and `Details` into the header note, `Gaps` and `GapsReason` must keep every fact shown today, including approximate sizes and online-only items.
-- [ ] **Step 4: Build `SpaceView`** from the design. "Change" is a menu of `Targets` and "Choose folder…". Each view sets its own action bar. The bar buttons keep `RecycleUnavailableText` as tooltip and help text. The empty and scanning panels replace the whole tab area.
-- [ ] **Step 5: Remove the transition.** Every page now has its own header, so delete `OwnHeader`, `Description` and the old header in `MainWindow`.
-- [ ] **Step 6: Check** Enter, Backspace, Delete and double-click in the folder list, and that the treemap and list still select together. Press Cancel on the recycle question.
-- [ ] **Step 7: Commit** `feat: put Space used actions beside the selection (M9-5)`.
+- [x] **Step 2: Run them.** Expected: build errors for the new members.
+- [x] **Step 3: Implement.** Splitting `Summary` and `Details` into the header note, `Gaps` and `GapsReason` must keep every fact shown today, including approximate sizes and online-only items.
+- [x] **Step 4: Build `SpaceView`** from the design. "Change" is a menu of `Targets` and "Choose folder…". Each view sets its own action bar. The bar buttons keep `RecycleUnavailableText` as tooltip and help text. The empty and scanning panels replace the whole tab area.
+- [x] **Step 5: Remove the transition.** Every page now has its own header, so delete `OwnHeader`, `Description` and the old header in `MainWindow`.
+- [x] **Step 6: Check** Enter, Backspace, Delete and double-click in the folder list, and that the treemap and list still select together. Press Cancel on the recycle question.
+- [x] **Step 7: Commit** `feat: put Space used actions beside the selection (M9-5)`.
 
 ## Task 7: Whole-app check (M9-6)
 

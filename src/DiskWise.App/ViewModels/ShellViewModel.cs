@@ -19,16 +19,16 @@ public sealed class ShellViewModel : ObservableObject
         var home = new HomeViewModel(overview, space, clean, organize, windowsDrive);
         FooterPages =
         [
-            new("History", "History", "\uE81C", "See past cleaning and organizing.", history, true),
-            new("Settings", "Settings", "\uE713", "Choose excluded folders and the theme.", settings, true),
+            new("History", "\uE81C", history),
+            new("Settings", "\uE713", settings),
         ];
 
         MainPages =
         [
-            new("Home", "Home", "\uE80F", "DiskWise changes nothing until you approve it.", home, true),
-            new("Space used", "What's using space", "\uEDA2", "Find your biggest folders, files and apps.", space),
-            new("Clean", "Clean", "\uEA99", "Review temporary files and caches before removing them.", clean, true),
-            new("Organize", "Organize", "\uE8B7", "Sort a folder by type or month, with preview and undo.", organize),
+            new("Home", "\uE80F", home),
+            new("Space used", "\uEDA2", space),
+            new("Clean", "\uEA99", clean),
+            new("Organize", "\uE8B7", organize),
         ];
 
         _currentPage = MainPages[0];
@@ -62,31 +62,33 @@ public sealed class ShellViewModel : ObservableObject
                 space.CancelCommand.Execute(null);
             }
         });
+        string? CleanTask() => clean?.IsScanning != true ? null
+            : clean.State == CleanState.Checking ? "the check in Clean finishes" : "cleaning finishes";
+        space.BlockedBy = () => CleanTask() ?? (organize?.IsScanning == true ? "organizing finishes" : null);
         if (clean is not null)
         {
             clean.LoadSettings();
             clean.BlockedBy = () => space.RecycleCommand.IsRunning ? "the file has been recycled"
                 : organize?.IsScanning == true ? "organizing finishes" : null;
             clean.SettingsRequested += () => SelectedFooterPage = FooterPages[1];
-            space.CleanupRunning = () => clean.IsScanning || organize?.IsScanning == true;
-            clean.PropertyChanged += (_, _) => space.RecycleCommand.NotifyCanExecuteChanged();
+            clean.PropertyChanged += (_, _) => space.BlockedChanged();
             space.RecycleCommand.PropertyChanged += (_, _) => clean.BlockedChanged();
         }
         if (organize is not null)
         {
-            organize.OtherActionRunning = () => clean?.IsScanning == true || space.RecycleCommand.IsRunning;
+            organize.BlockedBy = () => space.RecycleCommand.IsRunning ? "the file has been recycled" : CleanTask();
             organize.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName == nameof(organize.IsScanning))
                 {
-                    space.RecycleCommand.NotifyCanExecuteChanged();
+                    space.BlockedChanged();
                     clean?.BlockedChanged();
                 }
             };
-            space.RecycleCommand.PropertyChanged += (_, _) => organize.Changed();
+            space.RecycleCommand.PropertyChanged += (_, _) => organize.BlockedChanged();
             if (clean is not null)
             {
-                clean.PropertyChanged += (_, _) => organize.Changed();
+                clean.PropertyChanged += (_, _) => organize.BlockedChanged();
             }
         }
 

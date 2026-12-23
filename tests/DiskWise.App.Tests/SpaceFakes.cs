@@ -29,6 +29,10 @@ internal sealed class SpaceFakes : IFolderScanner, IFolderFiles, IInstalledAppPr
 
     public long UnreadableFolders { get; set; }
 
+    public long OnlineOnlyFiles { get; set; }
+
+    public bool IsApproximate { get; set; }
+
     public Func<CancellationToken, Task>? DuringScan { get; set; }
 
     public Task DuringRecycle { get; set; } = Task.CompletedTask;
@@ -75,7 +79,7 @@ internal sealed class SpaceFakes : IFolderScanner, IFolderFiles, IInstalledAppPr
 
         return new ScanResult(
             root, [new(@"C:\Big\Inner\movie.mkv", 50 * GB, 50 * GB)], [new(".mkv", 50 * GB, 1), new("", 50 * GB, 7)],
-            UnreadableFolders, 0, 0, 0, false);
+            UnreadableFolders, OnlineOnlyFiles, 0, 0, IsApproximate);
     }
 
     public Task<FolderFiles> ListAsync(string path, CancellationToken cancellationToken) => Task.FromResult(new FolderFiles(
