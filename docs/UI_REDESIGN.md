@@ -1,6 +1,6 @@
 # UI redesign: guided home
 
-Status: proposed on 23 December 2026. The owner chose the guided home direction. Nothing here is built until the owner approves this document. After approval, [UX plan](UX_PLAN.md) and [UI specification](UI_SPEC.md) are updated as each screen lands.
+Status: approved by the owner on 23 December 2026. [M9 in the roadmap](ROADMAP.md#m9-guided-home-redesign) tracks the work, and [M9 plan](M9_PLAN.md) has the steps. [UX plan](UX_PLAN.md) and [UI specification](UI_SPEC.md) are updated as each screen lands.
 
 ## Why
 
@@ -22,7 +22,7 @@ Someone low on space should know what to do within seconds, and trust DiskWise w
 ## Not included
 
 - New cleaning rules, file types or scan features. Only the presentation changes.
-- Changes to `DiskWise.Windows`, or to how files are checked, removed, moved or undone.
+- Changes to how files are checked, removed, moved or undone. In `DiskWise.Windows`, only the history reader changes, to return its counts separately.
 - Custom colours, fonts, packages, a tour or decorative motion.
 - Ticking single files inside a Clean group. Groups are still approved as a whole.
 
