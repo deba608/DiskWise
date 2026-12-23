@@ -6,7 +6,23 @@
         AutomationProperties.Name="{Binding Question}" AutomationProperties.HelpText="{Binding Details}"
         FocusManager.FocusedElement="{Binding ElementName=CancelButton}">
     <StackPanel Margin="24">
-        <TextBlock Text="{Binding Question}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <DockPanel>
+            <TextBlock x:Name="PermanentIcon" Text="&#xE7BA;" FontSize="20" Margin="0,4,12,0"
+                       FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                       Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+                       AutomationProperties.Name="Permanent">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Permanent}" Value="False">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+            <TextBlock Text="{Binding Question}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+        </DockPanel>
         <TextBlock Text="{Binding Details}" TextWrapping="Wrap" Margin="0,12,0,24" />
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
             <Button Content="{Binding Action}" Click="OnConfirm" Margin="0,0,8,0" />

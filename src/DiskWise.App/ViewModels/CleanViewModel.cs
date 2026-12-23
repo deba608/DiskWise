@@ -381,7 +381,7 @@ public sealed partial class CleanViewModel : ObservableObject
         {
             return new($"Permanently delete all {Quantity(bin.Count, "item")} in the Recycle Bin?",
                 $"This empties the entire bin on all drives ({SizeText.Format(bin.Bytes)}). This cannot be undone.",
-                "Empty Recycle Bin");
+                "Empty Recycle Bin", Permanent: true);
         }
 
         var permanent = groups.Where(g => g.Rule.Action == "permanent").Sum(g => g.Count);
@@ -399,7 +399,7 @@ public sealed partial class CleanViewModel : ObservableObject
 
         return new($"Clean {SizeText.Format(groups.Sum(g => g.Bytes))} of selected files?",
             string.Join(Environment.NewLine, lines), permanent == 0 ? "Move to Recycle Bin"
-                : recycle == 0 ? "Permanently delete" : "Permanently delete and recycle");
+                : recycle == 0 ? "Permanently delete" : "Permanently delete and recycle", permanent > 0);
     }
 
     // The plan was made with the folders excluded at that time.

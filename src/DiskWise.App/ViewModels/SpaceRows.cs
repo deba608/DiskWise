@@ -6,7 +6,8 @@ namespace DiskWise.App.ViewModels;
 
 /// <summary>A question the user must answer before a file is changed.</summary>
 /// <param name="Action">The label of the button that goes ahead. It says what happens.</param>
-public sealed record Confirmation(string Question, string Details, string Action);
+/// <param name="Permanent">True when any file will be deleted without a way back.</param>
+public sealed record Confirmation(string Question, string Details, string Action, bool Permanent = false);
 
 /// <summary>A drive or folder that can be scanned.</summary>
 public sealed record ScanTarget(string Label, string Path, string? DriveName)

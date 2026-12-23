@@ -9,15 +9,17 @@ namespace DiskWise.App.Tests;
 
 public sealed class AccessibilityTests
 {
-    [Fact]
-    public async Task Confirmation_exposes_the_consequences_and_defaults_to_cancel()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Confirmation_exposes_the_consequences_and_defaults_to_cancel(bool permanent)
     {
         var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
         {
             try
             {
-                var question = new Confirmation("Permanently delete 3 files?", "This cannot be undone.", "Permanently delete");
+                var question = new Confirmation("Permanently delete 3 files?", "This cannot be undone.", "Permanently delete", permanent);
                 var dialog = new ConfirmWindow(question);
                 dialog.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
                 Assert.Equal(question.Question, AutomationProperties.GetName(dialog));
@@ -25,6 +27,8 @@ public sealed class AccessibilityTests
                 var button = Assert.IsType<Button>(FocusManager.GetFocusedElement(dialog));
                 Assert.True(button.IsDefault);
                 Assert.True(button.IsCancel);
+                var icon = Assert.IsType<TextBlock>(dialog.FindName("PermanentIcon"));
+                Assert.Equal(permanent ? Visibility.Visible : Visibility.Collapsed, icon.Visibility);
                 dialog.Close();
                 done.SetResult();
             }

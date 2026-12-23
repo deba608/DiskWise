@@ -287,7 +287,7 @@ public string? BlockedReason { get; }        public bool HasPreview { get; }
 
 ## Task 7: Whole-app check (M9-6)
 
-- [ ] **Step 1: Confirmation icon.** Add `bool Permanent = false` to `Confirmation`. `ConfirmWindow` shows a critical icon when it is true. Extend `AccessibilityTests` to check that Cancel is still the default and that recycle and move questions have no icon.
+- [x] **Step 1: Confirmation icon.** Add `bool Permanent = false` to `Confirmation`. `ConfirmWindow` shows a critical icon when it is true. Extend `AccessibilityTests` to check that Cancel is still the default and that recycle and move questions have no icon.
 - [ ] **Step 2: Check each screen** in light, dark and high contrast, at 900 x 600 and 1,100 x 720, and at 100%, 150% and 200% scaling. Changing Windows display settings or taking over the keyboard needs the owner's yes first. Record anything not checked in `TEST_PLAN.md`.
 - [ ] **Step 3: Measure** treemap and secondary text contrast from screenshots. Text needs at least 4.5:1.
 - [ ] **Step 4: Confirm** that Clean and Organize show at least eight rows at 1,100 x 720.

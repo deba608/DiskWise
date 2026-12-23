@@ -71,6 +71,7 @@ public sealed class CleanTests : ICleanupAnalyzer, IExclusions, IFileRemover, IO
         Assert.Equal(@"C:\Sample\file.tmp", Assert.Single(page.Lines.OfType<CleanFile>()).Path);
         await page.CleanCommand.ExecuteAsync(null);
         Assert.Contains("cannot be undone", _question!.Details);
+        Assert.True(_question.Permanent);
         Assert.Empty(_actions);
         Assert.True(page.Rows[0].Selected);
         Assert.True(page.Rows[0].IsOpen);
@@ -86,11 +87,23 @@ public sealed class CleanTests : ICleanupAnalyzer, IExclusions, IFileRemover, IO
         await page.CleanCommand.ExecuteAsync(null);
         Assert.Contains("Permanently delete 1", _question!.Details);
         Assert.Contains("Move 1", _question.Details);
+        Assert.True(_question.Permanent);
         Assert.Equal(["delete", "recycle"], _actions);
         Assert.Equal("Moved 1 file to the Recycle Bin", page.Results[0].Title);
         Assert.Contains("changed", page.Results[1].Title);
         Assert.Contains("Recycled 1", page.Status);
         Assert.Empty(page.Rows);
+    }
+
+    [Fact]
+    public async Task Recycling_alone_is_not_marked_as_permanent()
+    {
+        var page = await Checked();
+        page.Rows[0].Selected = false;
+        page.Rows[1].Selected = true;
+        await page.CleanCommand.ExecuteAsync(null);
+        Assert.Equal("Move to Recycle Bin", _question!.Action);
+        Assert.False(_question.Permanent);
     }
 
     [Fact]
@@ -100,6 +113,7 @@ public sealed class CleanTests : ICleanupAnalyzer, IExclusions, IFileRemover, IO
         page.Rows[1].Selected = true;
         await page.EmptyBinCommand.ExecuteAsync(null);
         Assert.Contains("entire bin", _question!.Details);
+        Assert.True(_question.Permanent);
         Assert.Empty(_actions);
 
         _accept = true;
