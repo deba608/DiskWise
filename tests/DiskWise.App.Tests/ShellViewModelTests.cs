@@ -37,6 +37,13 @@ public class ShellViewModelTests
         Assert.Null(_shell.SelectedFooterPage);
     }
 
+    [Fact]
+    public void Only_redesigned_pages_draw_their_own_header()
+    {
+        Assert.Equal(["Settings"],
+            _shell.MainPages.Concat(_shell.FooterPages).Where(p => p.OwnHeader).Select(p => p.Name));
+    }
+
     [Theory]
     [InlineData("0", "Overview")]
     [InlineData("3", "Organize")]

@@ -138,6 +138,15 @@
 
         <DockPanel>
             <StackPanel DockPanel.Dock="Top" Margin="24,24,24,0">
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding CurrentPage.OwnHeader}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
                 <TextBlock Text="{Binding CurrentPage.Title}" FontSize="28" FontWeight="SemiBold"
                            AutomationProperties.HeadingLevel="Level1" />
                 <TextBlock Text="{Binding CurrentPage.Description}" FontSize="14" Margin="0,8,0,0" TextWrapping="Wrap" />
