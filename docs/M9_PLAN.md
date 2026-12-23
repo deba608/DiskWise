@@ -288,11 +288,11 @@ public string? BlockedReason { get; }        public bool HasPreview { get; }
 ## Task 7: Whole-app check (M9-6)
 
 - [x] **Step 1: Confirmation icon.** Add `bool Permanent = false` to `Confirmation`. `ConfirmWindow` shows a critical icon when it is true. Extend `AccessibilityTests` to check that Cancel is still the default and that recycle and move questions have no icon.
-- [ ] **Step 2: Check each screen** in light, dark and high contrast, at 900 x 600 and 1,100 x 720, and at 100%, 150% and 200% scaling. Changing Windows display settings or taking over the keyboard needs the owner's yes first. Record anything not checked in `TEST_PLAN.md`.
-- [ ] **Step 3: Measure** treemap and secondary text contrast from screenshots. Text needs at least 4.5:1.
-- [ ] **Step 4: Confirm** that Clean and Organize show at least eight rows at 1,100 x 720.
-- [ ] **Step 5: Run** the portable check script on a new build, the full test suite, and CI on the branch.
-- [ ] **Step 6: Compare every line** of [UI redesign](UI_REDESIGN.md) with the app and fix or record each difference.
-- [ ] **Step 7: Commit** `docs: record the redesign checks (M9-6)`, then ask the owner before merging to `main`.
+- [x] **Step 2: Check each screen** in light, dark and high contrast, at 900 x 600 and 1,100 x 720, and at 100%, 150% and 200% scaling. Changing Windows display settings or taking over the keyboard needs the owner's yes first. Record anything not checked in `TEST_PLAN.md`.
+- [x] **Step 3: Measure** treemap and secondary text contrast from screenshots. Text needs at least 4.5:1.
+- [x] **Step 4: Confirm** that Clean and Organize show at least eight rows at 1,100 x 720.
+- [x] **Step 5: Run** the portable check script on a new build, the full test suite, and CI on the branch.
+- [x] **Step 6: Compare every line** of [UI redesign](UI_REDESIGN.md) with the app and fix or record each difference.
+- [x] **Step 7: Commit** `docs: record the redesign checks (M9-6)`, then ask the owner before merging to `main`.
 
 The 10-second check with a person who has not seen the app needs the owner to find someone. It is recorded as not done until then.
