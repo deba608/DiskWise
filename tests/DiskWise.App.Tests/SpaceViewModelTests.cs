@@ -274,7 +274,9 @@ public class SpaceViewModelTests
         var go = new TaskCompletionSource();
         _fakes.DuringScan = _ => go.Task;
         var scan = space.ScanCommand.ExecuteAsync(null);
-        await Until(() => space.ProgressText == expected);
+        // The folder is written last, so the other two are complete by then.
+        await Until(() => space.ProgressFolder.Length > 0);
+        Assert.Equal(expected, space.ProgressText);
         Assert.Equal("1 file", space.ProgressFiles);
         Assert.False(space.ShowViews);
         Assert.False(space.ShowIntro);
