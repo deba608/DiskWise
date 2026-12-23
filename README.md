@@ -87,17 +87,19 @@ Confirmation is always the safe default, and button text names the action — fo
 
 ## Install and run
 
-1. On **Windows 11 x64**, download [DiskWise-1.1.0-win-x64.zip](https://github.com/deba608/DiskWise/releases/download/v1.1.0/DiskWise-1.1.0-win-x64.zip) and its [checksum](https://github.com/deba608/DiskWise/releases/download/v1.1.0/DiskWise-1.1.0-win-x64.zip.sha256). The source archives do not contain the app.
+1. On **Windows 11 x64**, download [DiskWise-1.1.0-win-x64.exe](https://github.com/deba608/DiskWise/releases/download/v1.1.0/DiskWise-1.1.0-win-x64.exe) and its [checksum](https://github.com/deba608/DiskWise/releases/download/v1.1.0/DiskWise-1.1.0-win-x64.exe.sha256). The source archives do not contain the app.
 2. Open PowerShell in the download folder. Compare the two hashes below, ignoring letter case. If they differ, discard the download.
 
    ```powershell
-   (Get-FileHash .\DiskWise-1.1.0-win-x64.zip -Algorithm SHA256).Hash
-   Get-Content .\DiskWise-1.1.0-win-x64.zip.sha256
+   (Get-FileHash .\DiskWise-1.1.0-win-x64.exe -Algorithm SHA256).Hash
+   Get-Content .\DiskWise-1.1.0-win-x64.exe.sha256
    ```
 
-3. Choose **Extract All** and open **DiskWise.exe** from the extracted folder. Keep its supporting files together. The app includes .NET and runs without administrator rights.
+3. Double-click **DiskWise-1.1.0-win-x64.exe**. The app includes .NET and runs without administrator rights. The first launch may take a few seconds while it unpacks its runtime.
 
-> **Note:** The app is unsigned, so Windows may show an unknown publisher warning. The checksum verifies the download against the published ZIP. It does not verify the publisher.
+Prefer a portable folder? Download [DiskWise-1.1.0-win-x64.zip](https://github.com/deba608/DiskWise/releases/download/v1.1.0/DiskWise-1.1.0-win-x64.zip) and its [checksum](https://github.com/deba608/DiskWise/releases/download/v1.1.0/DiskWise-1.1.0-win-x64.zip.sha256), choose **Extract All**, and open **DiskWise.exe** from the extracted folder. Keep its supporting files together.
+
+> **Note:** The app is unsigned, so Windows may show an unknown publisher warning. The checksum verifies the download against the published release. It does not verify the publisher.
 
 ## Find what uses space
 
@@ -129,7 +131,7 @@ Only files directly in the chosen folder are considered. See the [supported type
 - **Settings** offers System, Light and Dark. Windows high contrast takes priority. **Open log folder** opens the local diagnostics directory, which may be empty.
 - **History** shows Clean totals and move runs. After an interrupted move, reopen DiskWise and refresh History. Undo skips edited files and name clashes.
 - If a file is in use, close the application using it and check again. DiskWise skips protected locations, links and online-only files.
-- To update, close DiskWise and extract the new ZIP into a fresh folder. To uninstall, close DiskWise and remove the extracted app folder. Settings and history remain in `%LOCALAPPDATA%\DiskWise`. Keep the journal if you still need Undo. It contains local paths.
+- To update, close DiskWise and replace the downloaded single-file exe, or extract a new ZIP into a fresh folder. To uninstall, close DiskWise and delete the exe or extracted app folder. Settings and history remain in `%LOCALAPPDATA%\DiskWise`. Keep the journal if you still need Undo. It contains local paths.
 
 ### Report a problem
 

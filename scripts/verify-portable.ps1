@@ -1,17 +1,20 @@
 # Run in an interactive 64-bit Windows PowerShell session.
-[CmdletBinding()]
+[CmdletBinding(DefaultParameterSetName = 'Zip')]
 param(
-    [Parameter(Mandatory)][string]$Zip,
+    [Parameter(Mandatory, ParameterSetName = 'Zip')][string]$Zip,
+    [Parameter(Mandatory, ParameterSetName = 'Exe')][string]$Exe,
     [switch]$RequireCleanMachine
 )
 
 $ErrorActionPreference = 'Stop'
 if (-not [Environment]::Is64BitProcess) { throw 'Use 64-bit PowerShell.' }
-$archive = (Resolve-Path -LiteralPath $Zip).ProviderPath
+$mode = $PSCmdlet.ParameterSetName
+$inputPath = if ($mode -eq 'Zip') { $Zip } else { $Exe }
+$archive = (Resolve-Path -LiteralPath $inputPath).ProviderPath
 $hash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash
 $expected = (Get-Content -Raw -LiteralPath "$archive.sha256").Trim()
 if ($expected -ne "$hash  $([IO.Path]::GetFileName($archive))") {
-    throw 'The checksum or ZIP name does not match.'
+    throw 'The checksum or file name does not match.'
 }
 Write-Output "Verified SHA-256 $hash"
 
@@ -31,17 +34,25 @@ if ($RequireCleanMachine) {
         ($roots | Where-Object { $_ -and (Test-Path -LiteralPath (Join-Path $_ 'dotnet.exe')) }) -or
         (Test-Path 'HKLM:\SOFTWARE\dotnet\Setup\InstalledVersions\*\sharedfx\Microsoft.NETCore.App') -or
         (Test-Path 'HKLM:\SOFTWARE\WOW6432Node\dotnet\Setup\InstalledVersions\*\sharedfx\Microsoft.NETCore.App')) {
-        throw 'A .NET installation was detected. Use a clean test PC.'
+        throw 'A .NET installation was detected. Use a clean PC.'
     }
 } else {
     Write-Output 'Local smoke test only. Account and installed runtimes were not checked.'
 }
 
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.IO.Compression.FileSystem
-$folder = Join-Path $env:TEMP ("DiskWisePortable-" + [guid]::NewGuid().ToString('N'))
-Write-Output "Extracting to $folder"
-[IO.Compression.ZipFile]::ExtractToDirectory($archive, $folder)
-$app = Start-Process -FilePath (Join-Path $folder 'DiskWise.exe') -WorkingDirectory $folder -WindowStyle Hidden -PassThru
+if ($mode -eq 'Zip') {
+    $folder = Join-Path $env:TEMP ("DiskWisePortable-" + [guid]::NewGuid().ToString('N'))
+    Write-Output "Extracting to $folder"
+    [IO.Compression.ZipFile]::ExtractToDirectory($archive, $folder)
+    $exe = Join-Path $folder 'DiskWise.exe'
+} else {
+    $folder = Split-Path -Parent $archive
+    $exe = $archive
+    Write-Output "Running $exe"
+}
+
+$app = Start-Process -FilePath $exe -WorkingDirectory $folder -WindowStyle Hidden -PassThru
 try {
     $timer = [Diagnostics.Stopwatch]::StartNew()
     do {
@@ -50,8 +61,16 @@ try {
         if ($app.HasExited) { throw "DiskWise exited with code $($app.ExitCode)." }
         if ($timer.Elapsed.TotalSeconds -gt 30) { throw 'Timed out waiting for the main window.' }
     } until ($app.MainWindowHandle -ne 0)
-    $runtime = $app.Modules | Where-Object ModuleName -eq 'coreclr.dll'
-    if ($runtime.FileName -ne (Join-Path $folder 'coreclr.dll')) { throw 'Unexpected runtime.' }
+    if ($mode -eq 'Zip') {
+        $runtime = $app.Modules | Where-Object ModuleName -eq 'coreclr.dll'
+        if (!$runtime -or $runtime.FileName -ne (Join-Path $folder 'coreclr.dll')) { throw 'Unexpected runtime.' }
+    } else {
+        $extracted = Join-Path $env:TEMP '.net\DiskWise'
+        $bundled = @($app.Modules | Where-Object {
+            $_.FileName -and $_.FileName.ToLowerInvariant().StartsWith($extracted.ToLowerInvariant())
+        })
+        if ($bundled.Count -eq 0) { throw 'The single file did not load its bundled runtime.' }
+    }
     Write-Output 'Loaded the bundled runtime.'
     $window = [System.Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
     $scope = [System.Windows.Automation.TreeScope]::Descendants
@@ -66,11 +85,14 @@ try {
         if (!$tab) { throw "Missing $page" }
         $selection = $tab.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern)
         $selection.Select()
-        Start-Sleep -Milliseconds 500
-        $app.Refresh()
-        if ($app.HasExited -or !$app.Responding -or !$selection.Current.IsSelected) {
-            throw "Navigation failed at $page"
-        }
+        $timer.Restart()
+        do {
+            Start-Sleep -Milliseconds 200
+            $app.Refresh()
+            if ($app.HasExited) { throw "DiskWise exited while selecting $page." }
+            if (!$app.Responding) { throw "DiskWise did not respond while selecting $page." }
+        } while (!$selection.Current.IsSelected -and $timer.Elapsed.TotalSeconds -lt 10)
+        if (!$selection.Current.IsSelected) { throw "Navigation failed at $page" }
         Write-Output "Selected $page"
     }
 } finally {

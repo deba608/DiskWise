@@ -161,6 +161,6 @@ Measured on 21 December 2026 on the same PC, by asking the window to respond 50 
 
 ## Release
 
-Run `powershell -NoProfile -File scripts/package.ps1` from the repository root. The script reads the version from Directory.Build.props, publishes a self-contained win-x64 Release build in a fresh folder and verifies the executable and runtime files. Only that folder is archived. The ZIP and SHA-256 checksum go under `artifacts/DiskWise-<version>-win-x64/`. The app is unsigned and Windows may show a warning.
+Run `powershell -NoProfile -File scripts/package.ps1` from the repository root. The script reads the version from Directory.Build.props and publishes a self-contained win-x64 Release build in a fresh folder. It verifies the executable and runtime files, archives that folder, and also builds a compressed single-file exe that unpacks its bundled native files to a temporary folder on first run. The ZIP, single-file exe and their SHA-256 checksums go under `artifacts/DiskWise-<version>-win-x64/`. The app is unsigned and Windows may show a warning.
 
 Settings saves the theme in settings.json using a temporary file. System follows Windows. Light and Dark use the corresponding Fluent resources, with the system palette taking priority in high contrast. Settings and Clean reuse one exclusions view and store.
