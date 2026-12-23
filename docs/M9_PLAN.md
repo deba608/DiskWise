@@ -74,16 +74,16 @@ public sealed record PageItem(string Name, string Title, string Icon, string Des
 
 Style keys in `Pages.xaml`: `PageTitle`, `SectionTitle`, `Secondary`, `Rows`, `RowLine`, `ActionBar`, `UsageBar`, `Visible` (the Boolean converter).
 
-- [ ] **Step 1: Write failing tests** in `PageFrameTests.cs`. Move the `OnScreen` helper from `FocusKeeperTests` to a shared `Screen` class first.
+- [x] **Step 1: Write failing tests** in `PageFrameTests.cs`. Move the `OnScreen` helper from `FocusKeeperTests` to a shared `Screen` class first.
   - `Shows_title_as_a_level_one_heading`: the title text block has `AutomationHeadingLevel.Level1`.
   - `Hides_an_empty_note_and_bar`: both parts are `Collapsed` when null.
   - `Note_moves_under_the_title_when_narrow`: at 1,000 wide, title and note share a row. At 620 they do not, and the action buttons keep their full width.
-- [ ] **Step 2: Run them.** Expected: build error, `PageFrame` not found.
-- [ ] **Step 3: Implement `PageFrame` and `Pages.xaml`**, and merge the dictionary in `App.xaml`. Put the note below the title when the frame is narrower than 720. The bar uses `CardBackgroundFillColorDefaultBrush` with a 1-pixel top line, which stays visible in high contrast.
-- [ ] **Step 4: Hide the old header per page.** `MainWindow` hides its title and description when `CurrentPage.OwnHeader` is true, so unconverted pages keep theirs until their own task.
-- [ ] **Step 5: Convert Settings.** Three `SectionTitle` groups: Appearance, Excluded folders, About. "Exclude a folder…" sits beside its heading. The folder list has `MaxHeight="320"` and scrolls inside itself, and the page scrolls around it. No action bar.
-- [ ] **Step 6: Check** theme switching to Light, Dark and System in the running app, because `App.ApplyTheme` adds and removes dictionaries beside the new one.
-- [ ] **Step 7: Commit** `feat: add the shared page layout and use it on Settings (M9-1)`.
+- [x] **Step 2: Run them.** Expected: build error, `PageFrame` not found.
+- [x] **Step 3: Implement `PageFrame` and `Pages.xaml`**, and merge the dictionary in `App.xaml`. Put the note below the title when the frame is narrower than 720. The bar uses `CardBackgroundFillColorDefaultBrush` with a 1-pixel top line, which stays visible in high contrast.
+- [x] **Step 4: Hide the old header per page.** `MainWindow` hides its title and description when `CurrentPage.OwnHeader` is true, so unconverted pages keep theirs until their own task.
+- [x] **Step 5: Convert Settings.** Three `SectionTitle` groups: Appearance, Excluded folders, About. "Exclude a folder…" sits beside its heading. The folder list has `MaxHeight="320"` and scrolls inside itself, and the page scrolls around it. No action bar.
+- [x] **Step 6: Check** theme switching to Light, Dark and System in the running app, because `App.ApplyTheme` adds and removes dictionaries beside the new one.
+- [x] **Step 7: Commit** `feat: add the shared page layout and use it on Settings (M9-1)`.
 
 ## Task 2: History (M9-1, part 2)
 
@@ -97,7 +97,7 @@ public sealed record PastRun(DateTime When, string Type, string Result, string? 
 public sealed class HistoryRow(PastRun run) { public PastRun Run; public string Icon, Title, Details; }
 ```
 
-- [ ] **Step 1: Write failing tests.** In `OrganizeTests.cs` (Windows tests), which already covers `RunHistory`:
+- [x] **Step 1: Write failing tests.** In `OrganizeTests.cs` (Windows tests), which already covers `RunHistory`:
 
 ```csharp
 Assert.Equal(new RunCounts(7, 5, 2, 0, 1), cleanRun.Counts);      // 5 deleted, 2 recycled, 1 skipped
@@ -116,10 +116,10 @@ Assert.StartsWith("Could not read this run.", damagedRun.Result);
 
   Also `One_file_is_singular`: "Cleaned 1 file". Parts with a count of 0 are left out.
 
-- [ ] **Step 2: Run them.** Expected: build error, `RunCounts` not found.
-- [ ] **Step 3: Implement.** `RunHistory` fills `Counts` from values it already reads. The saved file format does not change, so older runs open. An unreadable run shows no date, because its date is unknown.
-- [ ] **Step 4: Convert `HistoryView`** to `PageFrame`: Refresh and Cancel in the header, one line at the top saying permanent deletion cannot be undone and recycled files are restored from the Recycle Bin, and the empty text "Runs appear here after you clean or organize." Undo stays only where `CanUndo` is true.
-- [ ] **Step 5: Run all tests, then commit** `feat: show clear counts in History (M9-1)`. Tick M9-1.
+- [x] **Step 2: Run them.** Expected: build error, `RunCounts` not found.
+- [x] **Step 3: Implement.** `RunHistory` fills `Counts` from values it already reads. The saved file format does not change, so older runs open. An unreadable run shows no date, because its date is unknown.
+- [x] **Step 4: Convert `HistoryView`** to `PageFrame`: Refresh and Cancel in the header, one line at the top saying permanent deletion cannot be undone and recycled files are restored from the Recycle Bin, and the empty text "Runs appear here after you clean or organize." Undo stays only where `CanUndo` is true.
+- [x] **Step 5: Run all tests, then commit** `feat: show clear counts in History (M9-1)`. Tick M9-1.
 
 ## Task 3: Home (M9-2)
 

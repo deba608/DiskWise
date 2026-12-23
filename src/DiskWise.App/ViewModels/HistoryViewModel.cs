@@ -12,12 +12,12 @@ public sealed partial class HistoryViewModel(IRunHistory history, IFileMover mov
     public partial string Status { get; private set; } = "";
 
     [ObservableProperty]
-    public partial IReadOnlyList<PastRun> Runs { get; private set; } = [];
+    public partial IReadOnlyList<HistoryRow> Runs { get; private set; } = [];
 
     [RelayCommand]
     private void Undo(PastRun run)
     {
-        if (run.CanUndo && Runs.Contains(run))
+        if (run.CanUndo && Runs.Any(row => row.Run == run))
         {
             UndoRequested?.Invoke(run);
         }
@@ -31,9 +31,10 @@ public sealed partial class HistoryViewModel(IRunHistory history, IFileMover mov
         try
         {
             await mover.RecoverAsync(token);
-            Runs = await history.ReadAsync(token);
-            Status = Runs.Count == 0 ? "No runs yet. Clean or organize files to see results here."
-                : "Newest first. Undo restores unchanged files when their original names are free.";
+            Runs = [.. (await history.ReadAsync(token)).Select(run => new HistoryRow(run))];
+            Status = Runs.Count == 0 ? "Runs appear here after you clean or organize."
+                : "Permanent deletions cannot be undone. Restore recycled files from the Recycle Bin. "
+                    + "Undo moves back unchanged files when their original names are free.";
         }
         catch (OperationCanceledException)
         {

@@ -54,10 +54,28 @@ public sealed class OrganizeTests : IDisposable
         var runs = await new RunHistory(_folder.Path).ReadAsync(default);
         Assert.Contains("cannot be undone", runs.Single(r => r.Type == "Clean").Result);
         var move = Assert.Single(runs, r => r.CanUndo);
+        Assert.Equal(new RunCounts(1, 0, 0, 0, 0), move.Counts);
         var result = await new FileMover(journals, scope).UndoAsync(move.RunId!, default);
         Assert.True(Assert.Single(result).Succeeded);
         Assert.True(File.Exists(plan.File.Path));
-        Assert.DoesNotContain(await new RunHistory(_folder.Path).ReadAsync(default), r => r.CanUndo);
+        var after = await new RunHistory(_folder.Path).ReadAsync(default);
+        Assert.DoesNotContain(after, r => r.CanUndo);
+        Assert.Equal(new RunCounts(1, 0, 0, 1, 0), after.Single(r => r.Type == "Organize").Counts);
+    }
+
+    [Fact]
+    public async Task History_counts_each_outcome_and_survives_a_damaged_run()
+    {
+        await new RunHistory(_folder.Path).RecordCleanAsync(5, 2, 1);
+        var clean = Assert.Single(await new RunHistory(_folder.Path).ReadAsync(default));
+        Assert.Equal(new RunCounts(7, 5, 2, 0, 1), clean.Counts);
+
+        _folder.File(@"history\damaged.json", 0);
+        File.WriteAllText(Path.Combine(_folder.Path, "history", "damaged.json"), "{");
+        var runs = await new RunHistory(_folder.Path).ReadAsync(default);
+        Assert.Equal(2, runs.Count);
+        var damaged = Assert.Single(runs, r => r.Counts is null);
+        Assert.StartsWith("Could not read this run.", damaged.Result);
     }
 
     [Fact]
@@ -71,6 +89,7 @@ public sealed class OrganizeTests : IDisposable
         var run = Assert.Single(await new RunHistory(_folder.Path).ReadAsync(default));
         Assert.False(run.CanUndo);
         Assert.Contains("Skipped or unconfirmed 1", run.Result);
+        Assert.Equal(new RunCounts(0, 0, 0, 0, 1), run.Counts);
     }
 
     [Fact]

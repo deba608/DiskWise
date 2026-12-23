@@ -18,7 +18,7 @@ public sealed class ShellViewModel : ObservableObject
     {
         FooterPages =
         [
-            new("History", "History", "\uE81C", "See past cleaning and organizing.", history),
+            new("History", "History", "\uE81C", "See past cleaning and organizing.", history, true),
             new("Settings", "Settings", "\uE713", "Choose excluded folders and the theme.", settings, true),
         ];
 

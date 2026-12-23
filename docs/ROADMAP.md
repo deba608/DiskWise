@@ -110,7 +110,7 @@ The owner removed M7-1 (accessibility check) and M7-3 (test on a PC without .NET
 
 **Read:** [UI redesign](UI_REDESIGN.md), [M9 plan](M9_PLAN.md), UI specification (the screen being changed)
 
-- [ ] M9-1 Shared layout and styles, used first on History and Settings
+- [x] M9-1 Shared layout and styles, used first on History and Settings
 - [ ] M9-2 Home, replacing Overview
 - [ ] M9-3 Clean
 - [ ] M9-4 Organize

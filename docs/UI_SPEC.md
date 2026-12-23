@@ -117,14 +117,17 @@ Folders are created inside the folder being organized.
 
 ## History
 
-List local runs newest first with date, type and result. Show Undo for runs with outstanding moves. It opens Organize for confirmation and per-file results. Refresh reads the journals again. Show permanent deletions as irreversible and direct users to the Windows Recycle Bin for recycled items.
+List local runs newest first. Each row has an icon, a title such as "Organized 52 files" or "Cleaned 7,500 files", the date, and one line with the counts that are not zero: permanent, in the Recycle Bin, restored, and skipped or unconfirmed. Organize rows also show the folder.
+
+One line above the list says that permanent deletions cannot be undone and that recycled files are restored from the Windows Recycle Bin. Show Undo for runs with outstanding moves. It opens Organize for confirmation and per-file results. Refresh, in the header, reads the journals again. A run that cannot be read says so and shows no date.
 
 ## Settings
 
-- Excluded folders
+Three groups: Appearance, Excluded folders and About.
+
 - Theme: system, light or dark
-- Open the log folder
-- About shows the app icon, version and Windows platform. High contrast takes priority over Light and Dark.
+- Excluded folders, with "Exclude a folder…" beside the heading. The list is only as tall as its content
+- About shows the app icon, version and Windows platform, and opens the log folder. High contrast takes priority over Light and Dark.
 - Settings and Clean share the same excluded folders. An edit clears the current Clean preview.
 
 ## Every screen needs
