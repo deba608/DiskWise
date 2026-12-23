@@ -124,7 +124,7 @@
     <controls:PageFrame Title="{Binding Title}" Note="{Binding ScannedText}">
         <controls:PageFrame.Actions>
             <StackPanel Orientation="Horizontal" IsEnabled="{Binding CanChooseTarget}">
-                <Button Click="OnChange" AutomationProperties.Name="Change drive or folder">
+                <Button Click="OnChange" ContextMenuService.IsEnabled="False" AutomationProperties.Name="Change drive or folder">
                     <Button.ContextMenu>
                         <ContextMenu Placement="Bottom" />
                     </Button.ContextMenu>
