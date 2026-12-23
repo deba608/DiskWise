@@ -41,9 +41,9 @@ internal sealed class SpaceFakes : IFolderScanner, IFolderFiles, IInstalledAppPr
 
     public IReadOnlyList<InstalledApp> Apps { get; set; } = [];
 
-    public SpaceViewModel Create(string? pickedFolder = null)
+    public SpaceViewModel Create(string? pickedFolder = null, IDiskInfoProvider? disks = null)
     {
-        var disks = new FakeDiskInfoProvider(() => new DiskReport(
+        disks ??= new FakeDiskInfoProvider(() => new DiskReport(
             [new("C:", null, 200 * GB, 90 * GB), new("D:", "Data", 50 * GB, 49 * GB), new("F:", null, null, null)], [], true));
         return new SpaceViewModel(disks, this, this, this, this, this, this, () => pickedFolder, question =>
         {

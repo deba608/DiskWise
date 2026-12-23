@@ -9,12 +9,12 @@ public class ShellViewModelTests
     private readonly SpaceFakes _fakes = new();
     private readonly ShellViewModel _shell;
 
-    public ShellViewModelTests() => _shell = new(new OverviewViewModel(_disks), _fakes.Create());
+    public ShellViewModelTests() => _shell = new(new OverviewViewModel(_disks), _fakes.Create(), "C:");
 
     [Fact]
-    public void Opens_on_overview()
+    public void Opens_on_home()
     {
-        Assert.Equal("Overview", _shell.CurrentPage.Name);
+        Assert.Equal("Home", _shell.CurrentPage.Name);
         Assert.Same(_shell.CurrentPage, _shell.SelectedMainPage);
     }
 
@@ -40,12 +40,12 @@ public class ShellViewModelTests
     [Fact]
     public void Only_redesigned_pages_draw_their_own_header()
     {
-        Assert.Equal(["History", "Settings"],
+        Assert.Equal(["Home", "History", "Settings"],
             _shell.MainPages.Concat(_shell.FooterPages).Where(p => p.OwnHeader).Select(p => p.Name));
     }
 
     [Theory]
-    [InlineData("0", "Overview")]
+    [InlineData("0", "Home")]
     [InlineData("3", "Organize")]
     public void Shortcut_opens_the_matching_page(string index, string expected)
     {
@@ -64,7 +64,7 @@ public class ShellViewModelTests
     {
         _shell.OpenMainPageCommand.Execute(index);
 
-        Assert.Equal("Overview", _shell.CurrentPage.Name);
+        Assert.Equal("Home", _shell.CurrentPage.Name);
     }
 
     [Theory]
@@ -78,7 +78,7 @@ public class ShellViewModelTests
     }
 
     [Fact]
-    public void Refresh_reads_the_drives_again_only_on_overview()
+    public void Refresh_reads_the_drives_again_only_on_home()
     {
         _shell.RefreshCommand.Execute(null);
         Assert.Equal(1, _disks.Reads);
@@ -89,13 +89,13 @@ public class ShellViewModelTests
     }
 
     [Fact]
-    public async Task See_what_uses_space_opens_the_page_with_that_drive()
+    public async Task See_space_opens_the_page_with_that_drive()
     {
         var space = (SpaceViewModel)_shell.MainPages[1].Content!;
         await space.LoadCommand.ExecuteAsync(null);
-        var overview = (OverviewViewModel)_shell.MainPages[0].Content!;
+        var home = (HomeViewModel)_shell.MainPages[0].Content!;
 
-        overview.OpenSpaceCommand.Execute(new DriveRow(new("D:", "Data", 50, 49)));
+        home.OpenSpaceCommand.Execute(new DriveRow(new("D:", "Data", 50, 49)));
 
         Assert.Equal("Space used", _shell.CurrentPage.Name);
         Assert.Equal("D:", space.SelectedTarget?.DriveName);

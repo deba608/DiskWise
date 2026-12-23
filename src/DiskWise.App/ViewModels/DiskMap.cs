@@ -16,6 +16,9 @@ public sealed class DiskMap(DiskInfo disk) : ObservableObject
 
     public string Health { get; } = DiskHealthText.Explain(disk.Health);
 
+    /// <summary>True when Windows reports a warning or a problem.</summary>
+    public bool NeedsAttention { get; } = disk.Health is DiskHealth.Warning or DiskHealth.Unhealthy;
+
     public override string ToString() => $"{Title}, {Detail}. {Health}";
 
     public IReadOnlyList<PartitionItem> Partitions { get; } = [.. disk.Partitions.Select(p => new PartitionItem(p))];

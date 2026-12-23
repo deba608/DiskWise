@@ -14,6 +14,9 @@ public sealed record ScanTarget(string Label, string Path, string? DriveName)
     public override string ToString() => Label;
 }
 
+/// <summary>What the last scan of a drive found directly in its root, biggest first.</summary>
+public sealed record DriveScan(string DriveName, DateTime Time, IReadOnlyList<(string Name, long Size)> Biggest);
+
 public sealed record Breadcrumb(string Label, FolderNode Folder);
 
 /// <summary>The biggest rows of a folder, and the size of everything else in it.</summary>

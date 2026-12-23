@@ -150,7 +150,7 @@ public event Action<string>? PageRequested;   // the navigation name, such as "C
 
 `MainWindow` passes `Path.GetPathRoot(Environment.SystemDirectory)!.TrimEnd('\\')` as `windowsDrive`.
 
-- [ ] **Step 1: Write failing tests** in `HomeViewModelTests.cs`, using `SpaceFakes` and a fake analyzer.
+- [x] **Step 1: Write failing tests** in `HomeViewModelTests.cs`, using `SpaceFakes` and a fake analyzer.
 
 | Test | Must be true |
 |---|---|
@@ -179,12 +179,12 @@ public event Action<string>? PageRequested;   // the navigation name, such as "C
 
   `Only_one_button_is_main`: `CleanIsMain` only for `Found`, and `ScanIsMain` only when there is no scan and `CleanIsMain` is false.
 
-- [ ] **Step 2: Run them.** Expected: build error, `HomeViewModel` not found.
-- [ ] **Step 3: Implement the state.** `SpaceViewModel` stores the three biggest root rows when a drive scan finishes. `CleanViewModel` returns to `NotChecked` after a cancelled or failed check and after exclusions change. If only the Recycle Bin has items, the state is `NothingFound`.
-- [ ] **Step 4: Implement the buttons.** Scan opens Space used, selects the drive and runs `ScanCommand`. Check opens Clean and runs `CheckCommand`. Review and Open only open the page. Preview opens Organize, chooses Downloads and runs `PreviewCommand`, unless Organize is busy or already shows a preview, when it only opens the page. Add `Home_buttons_never_change_files`: press every button and check that no confirmation was asked and nothing was recycled, deleted or moved.
-- [ ] **Step 5: Build `HomeView`** from the design sketch. Move the partition template from `OverviewView` into an `Expander` per disk, opened at first only for `Warning` or `Unhealthy`, so add `public bool NeedsAttention` to `DiskMap` with a test. The usage bar reads as one sentence to screen readers. Its parts use the accent brush at 100%, 75% and 50% opacity, with 35% for Other.
-- [ ] **Step 6: Rename the page** to "Home" in the shell, `ShellViewModelTests`, `verify-portable.ps1`, the README and design documents. Delete `OverviewView`. `F5` on Home reads the drives again.
-- [ ] **Step 7: Commit** `feat: replace Overview with a guided home (M9-2)`.
+- [x] **Step 2: Run them.** Expected: build error, `HomeViewModel` not found.
+- [x] **Step 3: Implement the state.** `SpaceViewModel` stores the three biggest root rows when a drive scan finishes. `CleanViewModel` returns to `NotChecked` after a cancelled or failed check and after exclusions change. If only the Recycle Bin has items, the state is `NothingFound`.
+- [x] **Step 4: Implement the buttons.** Scan opens Space used, selects the drive and runs `ScanCommand`. Check opens Clean and runs `CheckCommand`. Review and Open only open the page. Preview opens Organize, chooses Downloads and runs `PreviewCommand`, unless Organize is busy or already shows a preview, when it only opens the page. Add `Home_buttons_never_change_files`: press every button and check that no confirmation was asked and nothing was recycled, deleted or moved.
+- [x] **Step 5: Build `HomeView`** from the design sketch. Move the partition template from `OverviewView` into an `Expander` per disk, opened at first only for `Warning` or `Unhealthy`, so add `public bool NeedsAttention` to `DiskMap` with a test. The usage bar reads as one sentence to screen readers. Its parts use the accent brush at 100%, 75% and 50% opacity, with 35% for Other.
+- [x] **Step 6: Rename the page** to "Home" in the shell, `ShellViewModelTests`, `verify-portable.ps1`, the README and design documents. Delete `OverviewView`. `F5` on Home reads the drives again.
+- [x] **Step 7: Commit** `feat: replace Overview with a guided home (M9-2)`.
 
 ## Task 4: Clean (M9-3)
 

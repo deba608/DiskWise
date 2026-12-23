@@ -10,7 +10,7 @@ Calm, plain and native to Windows 11. Sizes, colours, text and motion are in the
 +----------------------------------------------------------+
 | DiskWise                                        _  []  X |
 +-----------------+----------------------------------------+
-| Overview        |                                        |
+| Home            |                                        |
 | Space used      |            Current screen              |
 | Clean           |                                        |
 | Organize        |                                        |
@@ -22,23 +22,37 @@ Calm, plain and native to Windows 11. Sizes, colours, text and motion are in the
 
 Smallest size: 900 x 600.
 
-## Overview
+## Home
 
 ```text
-Drives
-  C:  Windows     183 GB used of 326 GB    [#########-------]  142 GB free
-  D:  Data         31 GB used of  50 GB    [##########------]   19 GB free
+Home                              DiskWise changes nothing until you approve it.
 
-Disk 0
-  Health: Windows reports no problems.
-  [System][Reserved][ D: ][        C:        ][Recovery][   E:   ]
+Windows drive (C:)
+90 GB free                                             110 GB used of 200 GB
+[Users########|Windows###|Games##|Other#|                                  ]
+Users 60 GB   Windows 30 GB   Games 10 GB   Other 10 GB
+Scanned at 10:15                                            [See space used]
 
-Select a partition to see what it is for.
+What you can do
+Clean temporary files    800 MB found, checked at 10:20             [Review]
+Organize Downloads       Preview first. You can undo it.           [Preview]
+
+Other drives
+Data (D:)       49 GB free   [#---------------]  1 GB used of 50 GB  [See space]
+
+> Disk 0, Sample SSD, 256 GB. Health: Windows reports no problems.
 ```
 
+- Opening Home reads the drives. It never starts a scan or a check. `F5` reads the drives again.
+- Before a scan, the bar shows only used and free space, and the button is "Scan C:". It opens Space used and starts the scan. After a scan, the bar shows the three biggest items in the drive's root and "Other", which is never below zero.
+- The bar is read aloud as one sentence. On a low drive it uses the caution or critical colour, next to an icon and words.
+- The Clean row follows the Clean page: "Not checked yet", "Checking…", a size found, "Nothing to clean", "Cleaning…" or "Cleaned at 11:50". The Recycle Bin is not counted. If nothing was found but a location was skipped, it says so.
+- One button at most uses the accent colour: Review when files were found, otherwise Scan when there is no scan.
+- No button on Home deletes or moves a file. Preview chooses Downloads, unless Organize is busy or already shows a preview or result.
+- Low drives come first under "Other drives". The section is hidden when there are none.
+- Each disk opens to show its partitions. It is open at first only when Windows reports a warning or a problem.
 - Partition widths follow size, with a minimum width so small ones stay visible. State that widths are not exact.
 - Selecting a partition shows type, size and one plain sentence. Example for Recovery: "Windows uses this to repair itself. Leave it alone."
-- A drive's button "See what's using space" opens the next screen with that drive chosen.
 
 ## What's using space
 

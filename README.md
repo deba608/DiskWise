@@ -40,7 +40,7 @@ DiskWise is a local Windows 11 desktop app. Scans are read-only, every cleanup o
 
 | Task | Where |
 |---|---|
-| See every drive and partition, with used and free space and the health Windows reports | Overview |
+| See every drive and partition, with used and free space and the health Windows reports | Home |
 | Find the biggest folders, files, file types and apps | Space used |
 | Review temporary files and caches before removing them | Clean |
 | Sort Downloads or Desktop into folders by type or month | Organize |
@@ -64,7 +64,7 @@ DiskWise uses a calm, native Windows 11 style: generous spacing, plain words and
 +----------------------------------------------------------+
 | DiskWise                                        _  []  X |
 +-----------------+----------------------------------------+
-| Overview        |                                        |
+| Home            |                                        |
 | Space used      |            Current screen              |
 | Clean           |                                        |
 | Organize        |                                        |
@@ -101,7 +101,7 @@ Confirmation is always the safe default, and button text names the action — fo
 
 ## Find what uses space
 
-1. In **Overview**, select a partition for an explanation. The map is read-only. Select **See what's using space** on a drive.
+1. In **Home**, select **Scan** for the Windows drive, or **See space** on another drive. After a scan, Home shows the three biggest items. Open a disk at the bottom to see its partitions, and select one for an explanation. The map is read-only.
 2. In **Space used**, check the drive or select **Choose folder**, then **Scan**. Cancel stops the scan.
 3. Open a folder from the list or treemap. Use **Up** to go back. Compare **Biggest files**, **File types** and **Apps**. Unreadable folders and unaccounted space can explain differences in totals.
 4. Select a file and choose **Show in File Explorer** to inspect it. **Move to Recycle Bin** requires confirmation. Recycled files still use space until the bin is emptied.
@@ -141,7 +141,7 @@ Issues are public. Remove personal paths, drive labels and file names from scree
 
 | Keys | Action |
 |---|---|
-| Ctrl+1 through Ctrl+4 | Open Overview, Space used, Clean or Organize |
+| Ctrl+1 through Ctrl+4 | Open Home, Space used, Clean or Organize |
 | Tab and Shift+Tab | Move between controls |
 | Enter and Backspace | Open a selected folder or go up in Space used |
 | Space | Toggle a focused checkbox or review row |

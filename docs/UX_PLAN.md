@@ -28,7 +28,7 @@ What we borrow from macOS is restraint: more white space, short text and one mai
 ### Find what uses space
 
 ```text
-Overview -> choose a drive -> Scan -> biggest folders -> open a folder
+Home -> choose a drive -> Scan -> biggest folders -> open a folder
          -> select a file -> Show in File Explorer, or Move to Recycle Bin
 ```
 
@@ -58,13 +58,13 @@ History -> choose a run -> Undo -> confirm in Organize -> review anything not re
 
 ## First launch
 
-Open directly on Overview. No tour, account or sign-up. Show one line: "DiskWise changes nothing until you approve it."
+Open directly on Home. No tour, account or sign-up. Show one line: "DiskWise changes nothing until you approve it."
 
 Do not scan automatically. Drive and partition sizes appear without a scan.
 
 ## Navigation
 
-- A fixed list on the left: **Overview**, **Space used**, **Clean**, **Organize**. **History** and **Settings** sit at the bottom.
+- A fixed list on the left: **Home**, **Space used**, **Clean**, **Organize**. **History** and **Settings** sit at the bottom.
 - The current page has an accent bar and a highlighted background.
 - Below 1,000 pixels wide, show icons only, with names as tooltips.
 - A scan continues if the user changes page. The list shows a small dot on the page's icon.
@@ -130,9 +130,10 @@ Use Segoe Fluent Icons, included with Windows 11. Icons support labels and do no
 
 | Component | Used on | Notes |
 |---|---|---|
-| Page layout | History and Settings, then every page during M9 | Title, a short note and secondary buttons at the top. The main action sits in a bar at the bottom |
-| Drive row | Overview | Name, bar, used, free, and a button to view space |
-| Partition map | Overview | Keyboard selectable. Each block shows its name and size as text |
+| Page layout | Home, History and Settings, then every page during M9 | Title, a short note and secondary buttons at the top. The main action sits in a bar at the bottom |
+| Usage bar | Home | The Windows drive in parts. Read aloud as one sentence |
+| Drive row | Home | Name, bar, used, free, and a button to view space |
+| Partition map | Home | Keyboard selectable. Each block shows its name and size as text |
 | Folder list | Space used | Sortable and virtualized |
 | Treemap | Space used | Always shown with the list |
 | Junk group | Clean | Tick box, size, explanation, risk, View files |
@@ -169,7 +170,7 @@ Button text names the action: "Move 42 files", not "OK".
 ## Design order
 
 1. Window, navigation and theme (M0)
-2. Overview, which sets the pattern for other screens (M1)
+2. Overview, now Home, which sets the pattern for other screens (M1)
 3. Space used, including the treemap (M3)
 4. Confirm, progress and result panels, then Clean (M5)
 5. Organize and History (M6)

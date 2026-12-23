@@ -4,7 +4,7 @@ using DiskWise.Core.Disks;
 
 namespace DiskWise.App.ViewModels;
 
-/// <summary>Drives, disks and partitions shown on the Overview page.</summary>
+/// <summary>Drives, disks and partitions read for the Home page.</summary>
 public sealed class OverviewViewModel : ObservableObject
 {
     private readonly IDiskInfoProvider _disks;
@@ -17,15 +17,9 @@ public sealed class OverviewViewModel : ObservableObject
     {
         _disks = disks;
         LoadCommand = new AsyncRelayCommand(LoadAsync);
-        OpenSpaceCommand = new RelayCommand<DriveRow>(drive => SpaceRequested?.Invoke(drive!.Name));
     }
 
-    /// <summary>Asks the window to open "Space used" for a drive, given by its letter.</summary>
-    public event Action<string>? SpaceRequested;
-
     public IAsyncRelayCommand LoadCommand { get; }
-
-    public IRelayCommand<DriveRow> OpenSpaceCommand { get; }
 
     public IReadOnlyList<DriveRow> Drives
     {

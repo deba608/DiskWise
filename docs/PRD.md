@@ -17,7 +17,7 @@ One simple app that answers "where did my space go?", then helps the user clean 
 
 Priority: **Must** is needed for version 1.0. **1.1** is planned for the next version. **Later** is not planned yet.
 
-### Overview
+### Home
 
 | ID | Requirement | Priority |
 |---|---|---|

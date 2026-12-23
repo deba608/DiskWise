@@ -13,9 +13,10 @@ public sealed class ShellViewModel : ObservableObject
     private PageItem _currentPage;
     private bool _isCompact;
 
-    public ShellViewModel(OverviewViewModel overview, SpaceViewModel space, CleanViewModel? clean = null,
-        OrganizeViewModel? organize = null, HistoryViewModel? history = null, SettingsViewModel? settings = null)
+    public ShellViewModel(OverviewViewModel overview, SpaceViewModel space, string windowsDrive,
+        CleanViewModel? clean = null, OrganizeViewModel? organize = null, HistoryViewModel? history = null, SettingsViewModel? settings = null)
     {
+        var home = new HomeViewModel(overview, space, clean, organize, windowsDrive);
         FooterPages =
         [
             new("History", "History", "\uE81C", "See past cleaning and organizing.", history, true),
@@ -24,7 +25,7 @@ public sealed class ShellViewModel : ObservableObject
 
         MainPages =
         [
-            new("Overview", "Overview", "\uE80F", "DiskWise changes nothing until you approve it.", overview),
+            new("Home", "Home", "\uE80F", "DiskWise changes nothing until you approve it.", home, true),
             new("Space used", "What's using space", "\uEDA2", "Find your biggest folders, files and apps.", space),
             new("Clean", "Clean", "\uEA99", "Review temporary files and caches before removing them.", clean),
             new("Organize", "Organize", "\uE8B7", "Sort a folder by type or month, with preview and undo.", organize),
@@ -92,11 +93,7 @@ public sealed class ShellViewModel : ObservableObject
             overview.LoadCommand.Execute(null);
             space.LoadCommand.Execute(null);
         });
-        overview.SpaceRequested += drive =>
-        {
-            space.SelectDrive(drive);
-            SelectedMainPage = MainPages[1];
-        };
+        home.PageRequested += name => SelectedMainPage = MainPages.First(p => p.Name == name);
     }
 
     public IReadOnlyList<PageItem> MainPages { get; }
@@ -170,8 +167,8 @@ public sealed class ShellViewModel : ObservableObject
             case CleanViewModel clean when clean.Idle:
                 clean.CheckCommand.Execute(null);
                 break;
-            case OverviewViewModel overview:
-                overview.LoadCommand.Execute(null);
+            case HomeViewModel home:
+                home.Overview.LoadCommand.Execute(null);
                 break;
             case SpaceViewModel space when space.ScanCommand.CanExecute(null):
                 space.ScanCommand.Execute(null);

@@ -25,6 +25,16 @@ public sealed partial class CleanRow(CleanupGroup group, Action changed) : Obser
     partial void OnSelectedChanged(bool value) => changed();
 }
 
+public enum CleanState
+{
+    NotChecked,
+    Checking,
+    Found,
+    NothingFound,
+    Cleaning,
+    Cleaned,
+}
+
 public sealed partial class CleanViewModel : ObservableObject
 {
     private readonly ICleanupAnalyzer _analyzer;
@@ -73,6 +83,18 @@ public sealed partial class CleanViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(CheckCommand), nameof(CleanCommand))]
     public partial bool IsScanning { get; private set; }
 
+    /// <summary>Where the page is, for screens that only summarize it.</summary>
+    [ObservableProperty]
+    public partial CleanState State { get; private set; }
+
+    /// <summary>When the last check or clean finished.</summary>
+    public DateTime? StateTime { get; private set; }
+
+    // Emptying the Recycle Bin is a separate action, so it is not part of these totals.
+    public long DefaultBytes => Rows.Where(r => r.Group.Bin is null && r.Group.Rule.SelectedByDefault).Sum(r => r.Group.Bytes);
+    public long OtherBytes => Rows.Where(r => r.Group.Bin is null && !r.Group.Rule.SelectedByDefault).Sum(r => r.Group.Bytes);
+    public bool HasSkips => Rows.Any(r => r.Group.Note is not null);
+
     public bool Idle => !IsScanning;
     public Func<bool> OtherActionRunning { get; set; } = () => false;
     private IEnumerable<CleanupGroup> Selected => Rows.Where(r => r.Selected && r.Available).Select(r => r.Group);
@@ -94,6 +116,7 @@ public sealed partial class CleanViewModel : ObservableObject
         Rows = [];
         Results = [];
         Refresh();
+        State = CleanState.NotChecked;
     }
 
     public void LoadSettings()
@@ -126,6 +149,7 @@ public sealed partial class CleanViewModel : ObservableObject
         IsScanning = true;
         try
         {
+            State = CleanState.Checking;
             Status = "Checking files…";
             var progress = new Progress<string>(name =>
             {
@@ -141,6 +165,8 @@ public sealed partial class CleanViewModel : ObservableObject
                 Selected = g.Count > 0 && g.Rule.SelectedByDefault,
             }).ToArray();
             Refresh();
+            StateTime = DateTime.Now;
+            State = DefaultBytes + OtherBytes > 0 ? CleanState.Found : CleanState.NothingFound;
             Status = groups.Any(g => g.Count > 0) ? "Review the groups before cleaning." : "No matching files found.";
             if (groups.Any(g => g.Note is not null))
             {
@@ -149,10 +175,12 @@ public sealed partial class CleanViewModel : ObservableObject
         }
         catch (OperationCanceledException)
         {
+            State = CleanState.NotChecked;
             Status = "Check cancelled. No files changed.";
         }
         catch (Exception)
         {
+            State = CleanState.NotChecked;
             Status = "Could not check files. Try again.";
         }
         finally
@@ -268,6 +296,7 @@ public sealed partial class CleanViewModel : ObservableObject
                 return;
             }
 
+            State = CleanState.Cleaning;
             foreach (var group in groups)
             {
                 if (token.IsCancellationRequested)
@@ -369,6 +398,12 @@ public sealed partial class CleanViewModel : ObservableObject
         }
 
         Reset();
+        if (deleted + recycled > 0)
+        {
+            StateTime = DateTime.Now;
+            State = CleanState.Cleaned;
+        }
+
         Results = log.Order(StringComparer.CurrentCultureIgnoreCase).ToArray();
         Tab = 3;
         if (_history is not null)

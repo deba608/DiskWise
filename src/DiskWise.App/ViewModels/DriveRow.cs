@@ -6,6 +6,8 @@ namespace DiskWise.App.ViewModels;
 /// <summary>One drive as shown in the list on Overview.</summary>
 public sealed class DriveRow(DriveSummary drive)
 {
+    public DriveSummary Drive => drive;
+
     /// <summary>The letter, such as "C:".</summary>
     public string Name { get; } = drive.Name;
 

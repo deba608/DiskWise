@@ -4,8 +4,9 @@
              xmlns:views="clr-namespace:DiskWise.App.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" FontSize="14">
     <controls:PageFrame Title="Settings" Note="{Binding Status}">
-        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-            <StackPanel>
+        <!-- The scroll bar sits in the page margin, so it never covers a button. -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,0,-24,0">
+            <StackPanel Margin="0,0,24,0">
                 <TextBlock Text="Appearance" Style="{DynamicResource SectionTitle}" />
                 <DockPanel Margin="0,12,0,32">
                     <ComboBox DockPanel.Dock="Right" MinWidth="160" ItemsSource="{Binding Themes}"

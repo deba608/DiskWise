@@ -26,6 +26,8 @@ public sealed partial class SpaceViewModel : ObservableObject
     private readonly Func<Confirmation, bool> _confirm;
     private readonly Dictionary<string, CompletedScan> _scans = new(StringComparer.OrdinalIgnoreCase);
 
+    private readonly Dictionary<string, DriveScan> _driveScans = new(StringComparer.OrdinalIgnoreCase);
+
     private FolderNode? _folder;
     private (string Column, bool Descending) _sort = ("Size", true);
 
@@ -56,6 +58,12 @@ public sealed partial class SpaceViewModel : ObservableObject
     }
 
     public System.Windows.Input.ICommand CancelCommand { get; }
+
+    /// <summary>Raised when a scan has finished and its result can be shown elsewhere.</summary>
+    public event Action? ScansChanged;
+
+    /// <summary>The last finished scan of a whole drive in this session, or null.</summary>
+    public DriveScan? FindScan(string driveName) => _driveScans.GetValueOrDefault(driveName);
 
     [ObservableProperty]
     public partial IReadOnlyList<ScanTarget> Targets { get; private set; } = [];
@@ -174,7 +182,16 @@ public sealed partial class SpaceViewModel : ObservableObject
                 ? null
                 : (await _disks.ReadDrivesAsync(cancellationToken)).FirstOrDefault(d => d.Name == target.DriveName);
 
-            _scans[target.Path] = new CompletedScan(result, drive, DateTime.Now);
+            var time = DateTime.Now;
+            _scans[target.Path] = new CompletedScan(result, drive, time);
+            if (target.DriveName is { } name)
+            {
+                var files = await Task.Run(() => _files.ListAsync(result.Root.Path, cancellationToken), cancellationToken);
+                _driveScans[name] = new(name, time, [.. MakeRows(result.Root, files.Files)
+                    .OrderByDescending(r => r.Size).Take(3).Select(r => (r.Name, r.Size))]);
+                ScansChanged?.Invoke();
+            }
+
             await ShowScanAsync(target);
         }
         catch (OperationCanceledException)
