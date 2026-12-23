@@ -206,6 +206,18 @@ public sealed class OrganizeGroupTests : IOrganizePlanner, IFileMover
     }
 
     [Fact]
+    public async Task Changing_the_order_after_a_run_keeps_its_results()
+    {
+        Moves("Images", 2, ".jpg");
+        var page = await Previewed();
+        await page.MoveCommand.ExecuteAsync(null);
+        page.SortBy = "Month modified";
+        Assert.Contains(page.Lines, l => l is ResultLine);
+        Assert.StartsWith("Moved 2", page.Status);
+        Assert.True(page.ShowUndo);
+    }
+
+    [Fact]
     public async Task Cancelling_the_question_keeps_the_choices()
     {
         Moves("Images", 3, ".jpg");

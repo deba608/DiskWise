@@ -165,6 +165,12 @@ public sealed partial class OrganizeViewModel(IOrganizePlanner planner, Func<str
     // A preview made with the other order must not be approved by mistake.
     partial void OnSortByChanged(string value)
     {
+        // Results of a finished run hold for any order.
+        if (_groups.Any(g => g is ResultLine))
+        {
+            return;
+        }
+
         Status = "";
         Clear();
     }
@@ -263,7 +269,7 @@ public sealed partial class OrganizeViewModel(IOrganizePlanner planner, Func<str
         // After a cancel, files without an outcome were never reached. Otherwise nobody knows, so say that.
         if (destinations.Count > 0)
         {
-            results.Add(new($"{destinations.Count:N0} " + (stopped ? "not moved: You stopped before these files." : NotConfirmed),
+            results.Add(new($"{destinations.Count:N0} " + (stopped ? "not moved: You stopped before these files." : CleanLog.NotConfirmed),
                 [.. destinations.Keys]));
         }
 
@@ -272,8 +278,6 @@ public sealed partial class OrganizeViewModel(IOrganizePlanner planner, Func<str
 
     private void ShowRestored(IReadOnlyList<FileOutcome> outcomes, bool stopped) =>
         ShowResults(outcomes, "Restored", stopped, outcomes.Count, Group(outcomes, "Restored {0} from here", o => o.Path));
-
-    private const string NotConfirmed = "not confirmed: Windows did not confirm the result. Check these files.";
 
     private static List<ResultGroup> Group(IReadOnlyList<FileOutcome> outcomes, string done, Func<FileOutcome, string> path)
     {
@@ -287,7 +291,7 @@ public sealed partial class OrganizeViewModel(IOrganizePlanner planner, Func<str
         foreach (var reason in outcomes.Where(o => !o.Succeeded).GroupBy(o => o.Problem!.Value))
         {
             string[] paths = [.. reason.Select(o => o.Path)];
-            results.Add(new($"{paths.Length:N0} " + (reason.Key == SkipReason.Unconfirmed ? NotConfirmed
+            results.Add(new($"{paths.Length:N0} " + (reason.Key == SkipReason.Unconfirmed ? CleanLog.NotConfirmed
                 : "skipped: " + SkipReasonText.Format(reason.Key)), paths));
         }
 
