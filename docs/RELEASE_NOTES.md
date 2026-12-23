@@ -1,16 +1,25 @@
-# DiskWise 1.0.0
+# DiskWise 1.1.0
 
 DiskWise is a portable storage viewer, cleaner and file organizer for Windows 11 x64. The ZIP includes the .NET runtime. Extract the entire ZIP and open DiskWise.exe. No installer or administrator privileges are required.
 
 **This build is unsigned.** Windows may show an unknown publisher warning. Compare the ZIP's SHA-256 hash with the matching checksum file before running it.
 
-The [1.0.0 release](https://github.com/deba608/DiskWise/releases/tag/v1.0.0) includes `DiskWise-1.0.0-win-x64.zip` with SHA-256 `9bc018c647980957426fcb0009256877746902bccda7f030be07babf2dbac3e8`. See the [verification results and open checks](TEST_PLAN.md#release-checklist) for test coverage.
+The [1.1.0 release](https://github.com/deba608/DiskWise/releases/tag/v1.1.0) includes `DiskWise-1.1.0-win-x64.zip` with SHA-256 `e15d883cd6b59981f8c11afc280925609a88229a450182c91faaf5528404d222`. See the [verification results and open checks](TEST_PLAN.md#110-verification) for test coverage.
+
+## What's new in 1.1.0
+
+- **Guided Home:** Home shows free space, drive health and the next useful action. Every page now shares one header, list and action bar.
+- **Clearer Clean review:** All cleanup groups sit in one list. Expanded groups show their exact files, and results separate skipped files from unconfirmed ones.
+- **Better Organize:** Files are grouped by destination folder, new names appear in the preview, and files can be organized by the month they were last modified. Finished results stay visible if you change the sort order.
+- **History counts:** Past Clean and Organize runs show what was deleted, recycled, skipped, moved or restored.
+- **Space used:** Actions sit beside the selected item, while unreadable and unaccounted space stay visible.
+- **Accessibility fixes:** Keyboard focus behaves better after confirmations and page changes, grouped list headings are exposed to screen readers, and treemap borders stay visible in high contrast.
 
 ## Included
 
-- Inspect drives and partitions, scan folders, and explore large files and file types.
+- Inspect drives and partitions, see drive health Windows reports, scan folders, and explore large files and file types.
 - Review 11 built-in cleanup groups, set exclusions and confirm each cleanup.
-- Preview file organization, resolve name clashes and undo completed moves from History after restarting.
+- Organize files by type or month, resolve name clashes and undo completed moves from History after restarting.
 - Choose a Windows, light or dark theme. Settings and history stay local.
 
 ## Known limits

@@ -82,12 +82,18 @@ The automated confirmation check reads the WPF automation name, help text, initi
 
 ### Checks not completed
 
-The owner removed these from the 1.0.0 checklist. They have not passed:
+The owner removed these from the 1.0.0 checklist. They have not passed. The 1.1.0 verification below does not repeat them.
 
 - All manual checks, including Narrator, high contrast and Windows display scaling
 - A standard, non-administrator account
 - A PC without .NET installed
 - Network traffic during Organize moves, Undo and an approved Clean
+
+### 1.1.0 verification
+
+- Release built with zero warnings. All 440 tests passed, including 71 Core, 199 Windows and 170 App tests.
+- The [portable check](../scripts/verify-portable.ps1) matched the ZIP checksum, verified that the extracted app loaded its bundled `coreclr.dll` and selected all six screens through Windows UI Automation. This was a local smoke test only: a clean PC, a standard account and a PC without .NET installed were not checked for 1.1.0.
+- Redesign screenshots and keyboard checks are recorded under [redesign checks](#redesign-checks-m9-6). The missing checks there still apply.
 
 ### 1.0.0 verification
 
@@ -129,7 +135,7 @@ Not checked:
 Use a fresh Windows 11 x64 desktop without modern .NET installed. Sign in with a standard account outside Administrators. Copy the verification script, ZIP and matching checksum into one folder. Run from that folder in 64-bit Windows PowerShell.
 
 ```powershell
-powershell -NoProfile -File .\verify-portable.ps1 -Zip .\DiskWise-1.0.0-win-x64.zip -RequireCleanMachine
+powershell -NoProfile -File .\verify-portable.ps1 -Zip .\DiskWise-1.1.0-win-x64.zip -RequireCleanMachine
 ```
 
 The script checks common runtime locations, launches the extracted app and closes that instance after navigation. It leaves the temporary folder for inspection. Record the SHA-256, Windows build and results without personal paths. Only tick the environment checks after confirming the PC configuration and a successful run. Complete the manual checks above using disposable sample files and monitor short-lived connections and UDP throughout.

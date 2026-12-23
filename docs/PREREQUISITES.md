@@ -60,7 +60,7 @@ Run the checks and create the self-contained ZIP and SHA-256 file from the proje
 dotnet build -c Release
 dotnet test -c Release --no-build
 powershell -NoProfile -File scripts/package.ps1
-powershell -NoProfile -File scripts/verify-portable.ps1 -Zip .\artifacts\DiskWise-1.0.0-win-x64\DiskWise-1.0.0-win-x64.zip
+powershell -NoProfile -File scripts/verify-portable.ps1 -Zip .\artifacts\DiskWise-1.1.0-win-x64\DiskWise-1.1.0-win-x64.zip
 ```
 
 Use an interactive Windows desktop for the navigation check. The local run checks the checksum, bundled runtime and screen selection. Follow the [clean PC procedure](TEST_PLAN.md#repeat-on-a-clean-pc) to verify the same package under a standard account without .NET installed.
