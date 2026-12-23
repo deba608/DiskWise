@@ -115,7 +115,7 @@ The owner removed M7-1 (accessibility check) and M7-3 (test on a PC without .NET
 - [x] M9-3 Clean
 - [x] M9-4 Organize
 - [x] M9-5 Space used
-- [ ] M9-6 Whole-app check
+- [x] M9-6 Whole-app check. The [test plan](TEST_PLAN.md#redesign-checks-m9-6) lists what was not checked
 
 **Done when:** every screen matches the approved design, all safety tests still pass, and the owner has reviewed light and dark screenshots of each screen.
 

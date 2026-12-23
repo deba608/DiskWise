@@ -140,7 +140,7 @@ Use Segoe Fluent Icons, included with Windows 11. Icons support labels and do no
 | Move preview | Organize | Grouped by new folder, with a note for new names and one line for what stays |
 | Progress panel | All | What is happening, count, Cancel |
 | Result panel | Clean, Organize | Done, skipped and why, Undo if possible |
-| Confirm dialog | Clean, Space used, Organize | Cancel is the default |
+| Confirm dialog | Clean, Space used, Organize | Cancel is the default. A critical icon marks permanent deletion |
 
 ## Wording
 

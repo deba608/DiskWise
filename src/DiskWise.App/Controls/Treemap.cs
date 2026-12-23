@@ -29,6 +29,9 @@ public sealed class Treemap : FrameworkElement
     public static readonly DependencyProperty TextBrushProperty = Register<Brush?>(
         nameof(TextBrush), null, FrameworkPropertyMetadataOptions.AffectsRender);
 
+    public static readonly DependencyProperty OutlinedProperty = Register<bool>(
+        nameof(Outlined), false, FrameworkPropertyMetadataOptions.AffectsRender);
+
     private const double Gap = 2;
     private const double Padding = 6;
     private const double StrongestShade = 0.45;
@@ -66,6 +69,13 @@ public sealed class Treemap : FrameworkElement
         set => SetValue(TextBrushProperty, value);
     }
 
+    /// <summary>Draws borders in place of tints, for high contrast.</summary>
+    public bool Outlined
+    {
+        get => (bool)GetValue(OutlinedProperty);
+        set => SetValue(OutlinedProperty, value);
+    }
+
     protected override void OnRender(DrawingContext drawing)
     {
         // An invisible background, so the mouse is noticed between tiles too.
@@ -86,9 +96,17 @@ public sealed class Treemap : FrameworkElement
             var row = i < Data.Rows.Count ? Data.Rows[i] : null;
             var shade = StrongestShade - ((StrongestShade - WeakestShade) * i / _tiles.Length);
 
-            drawing.PushOpacity(shade);
-            drawing.DrawRoundedRectangle(TileBrush, null, tile, 4, 4);
-            drawing.Pop();
+            if (Outlined)
+            {
+                var edge = new Rect(tile.X + 0.5, tile.Y + 0.5, tile.Width - 1, tile.Height - 1);
+                drawing.DrawRoundedRectangle(null, new Pen(TextBrush, 1), edge, 4, 4);
+            }
+            else
+            {
+                drawing.PushOpacity(shade);
+                drawing.DrawRoundedRectangle(TileBrush, null, tile, 4, 4);
+                drawing.Pop();
+            }
 
             if (row is not null && row == SelectedRow && tile.Width > 4 && tile.Height > 4)
             {

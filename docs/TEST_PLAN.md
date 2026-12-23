@@ -99,6 +99,31 @@ The owner removed these from the 1.0.0 checklist. They have not passed:
 - A second run polled the native TCP and UDP owner tables 13,200 times over seven minutes. It covered a drive scan, a Clean check and a visit to all six screens. DiskWise owned no endpoints, and one-second samples found no Windows socket, HTTP or DNS library loaded. A control process with one TCP and one UDP socket appeared in every poll. Organize moves, Undo and an approved Clean were not covered, and polling can miss very short connections.
 - Keyboard checks on Overview, Space used, Clean and Settings were partial. Space toggled an available Clean group once and left a disabled group alone. In 1.0.0, starting Scan or Check for files, or opening Space used from a drive, moves focus to the window, so the next Tab starts at the menu. This is fixed in the source after 1.0.0: focus moves to Cancel, then returns to the button, and a newly opened page receives focus. Organize, History, the confirmation and Narrator were not checked in this run.
 
+### Redesign checks (M9-6)
+
+Checked on one PC with the M9 build:
+
+- **Keyboard:** every control on Home, Space used, Clean and Organize was reached with Tab. Arrows, Space, Enter, Left, Right, Backspace, Delete, `Ctrl+1` to `Ctrl+4`, `F5` and `Esc` worked. A group waiting on a browser could not be ticked. Each confirmation opened with focus on Cancel.
+- **Faults found and fixed:** Tab reached the bottom bar before the list. After `Esc` on a confirmation nothing had focus, so shortcuts did nothing until Tab was pressed. The treemap used tints in high contrast.
+- **Themes and size:** all pages were seen in light, dark and one high contrast theme. All six were seen at 900 x 600.
+- **Scaling:** all pages looked the same at 100%, 150% and 175% at 900 x 600, with nothing cut off.
+- **Contrast:** treemap labels measured at least 5.9:1 in light and dark. Secondary text is about 6:1 in light and 12:1 in dark.
+- **Rows:** Clean shows eight whole rows at 1,100 x 720. Organize shows eight at 900 x 600.
+- **Portable build:** the portable check passed on the same PC. It was not repeated on a clean PC.
+
+Differences from the [design](UI_REDESIGN.md):
+
+- One-line rows in Organize are about 51 high, not 40.
+- DiskWise does not follow the separate Windows text size setting. It follows display scaling.
+- The Home usage bar keeps shaded parts in high contrast. The name and size of each part are written under it.
+
+Not checked:
+
+- 200% scaling. The test screens offer up to 175%.
+- Narrator, other high contrast themes, and History with a run that can be undone.
+- Emptying the Recycle Bin.
+- Whether a person who has not seen the app can say within 10 seconds how much space is free and what to do next.
+
 ### Repeat on a clean PC
 
 Use a fresh Windows 11 x64 desktop without modern .NET installed. Sign in with a standard account outside Administrators. Copy the verification script, ZIP and matching checksum into one folder. Run from that folder in 64-bit Windows PowerShell.

@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Threading;
 using DiskWise.App.Controls;
 using static DiskWise.App.Tests.Screen;
 
@@ -55,6 +57,52 @@ public sealed class FocusKeeperTests
         ((ContentControl)page.Parent).Content = new StackPanel { Children = { first, new Button { Content = "Second" } } };
         Settle(window);
         Assert.Same(first, Keyboard.FocusedElement);
+    });
+
+    [Fact]
+    public Task Focus_returns_to_the_button_after_its_question_is_closed() => OnScreen((window, page) =>
+    {
+        var (start, _) = AddButtons(page);
+        start.Click += (_, _) =>
+        {
+            start.IsEnabled = false;
+            var cancel = new Button { Content = "Cancel" };
+            var question = new Window { Owner = window, Width = 200, Height = 100, ShowInTaskbar = false, Content = cancel };
+            question.Loaded += (_, _) =>
+            {
+                cancel.Focus();
+                question.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, question.Close);
+            };
+            question.ShowDialog();
+            start.IsEnabled = true;
+        };
+        Focus(start);
+
+        start.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        Settle(window);
+        Assert.Same(start, Keyboard.FocusedElement);
+    });
+
+    [Fact]
+    public Task Tab_goes_from_the_header_to_the_content_and_then_the_bar() => OnScreen((window, page) =>
+    {
+        var app = new App { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        app.InitializeComponent();
+        Button[] order = [new() { Content = "Header" }, new() { Content = "First" }, new() { Content = "Second" }, new() { Content = "Bar" }];
+        page.Children.Add(new PageFrame
+        {
+            Actions = order[0],
+            Content = new StackPanel { Children = { order[1], order[2] } },
+            Bar = order[3],
+        });
+        Settle(window);
+        Focus(order[0]);
+
+        foreach (var next in order.Skip(1))
+        {
+            ((UIElement)Keyboard.FocusedElement).MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
+            Assert.Same(next, Keyboard.FocusedElement);
+        }
     });
 
     private static (Button Start, Button Cancel) AddButtons(StackPanel page)

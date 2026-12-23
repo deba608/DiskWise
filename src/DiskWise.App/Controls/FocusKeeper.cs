@@ -16,12 +16,15 @@ public sealed class FocusKeeper
     private readonly FrameworkElement _pages;
     private UIElement? _returnTo;
     private UIElement? _standIn;
+    private UIElement? _lastFocused;
 
     private FocusKeeper(Window window, FrameworkElement pages)
     {
         _window = window;
         _pages = pages;
         window.GotKeyboardFocus += OnGotFocus;
+        window.LostKeyboardFocus += OnLostFocus;
+        window.Activated += OnActivated;
     }
 
     public static void Attach(Window window, FrameworkElement pages) => _ = new FocusKeeper(window, pages);
@@ -52,9 +55,29 @@ public sealed class FocusKeeper
         }
     }
 
+    // WPF gives focus to nothing when a question closes and the button that opened it is still disabled.
+    private void OnActivated(object? sender, EventArgs e)
+    {
+        _window.Dispatcher.BeginInvoke(DispatcherPriority.Input, () =>
+        {
+            if (Keyboard.FocusedElement is null && (_returnTo ??= _lastFocused) is not null)
+            {
+                Recover();
+            }
+        });
+    }
+
+    private void OnLostFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (e.OldFocus is UIElement lost && lost != _window)
+        {
+            _lastFocused = lost;
+        }
+    }
+
     private void Recover()
     {
-        if (Keyboard.FocusedElement != _window)
+        if (!_window.IsActive || (Keyboard.FocusedElement is { } focused && focused != _window))
         {
             return;
         }

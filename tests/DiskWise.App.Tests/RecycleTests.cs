@@ -29,6 +29,7 @@ public class RecycleTests
         Assert.Contains("30.0 GB", question.Details);
         Assert.Contains("until you empty the bin", question.Details);
         Assert.Equal("Move to Recycle Bin", question.Action);
+        Assert.False(question.Permanent);
         Assert.Equal([new PlannedFile(@"C:\root.bin", SpaceFakes.Identity)], _fakes.Recycled);
         Assert.StartsWith("root.bin is in the Recycle Bin.", space.Notice);
     }
