@@ -27,6 +27,32 @@
             <Setter Property="Margin" Value="8,0,0,0" />
         </Style>
 
+        <!-- Quiet when open too, so it does not look like the main action. -->
+        <Style x:Key="WhyButton" TargetType="ToggleButton">
+            <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Back" Background="Transparent" CornerRadius="4" Padding="8,4">
+                            <StackPanel Orientation="Horizontal">
+                                <ContentPresenter VerticalAlignment="Center" />
+                                <TextBlock x:Name="Arrow" Text="&#xE70D;" FontSize="12" Margin="8,0,0,0" Style="{StaticResource Icon}" />
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Arrow" Property="Text" Value="&#xE70E;" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Back" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- Shown while recycling has to wait for another page. -->
         <Style x:Key="Blocked" TargetType="TextBlock">
             <Setter Property="Text" Value="{Binding BlockedReason}" />
@@ -313,7 +339,7 @@
                                 <TextBlock DockPanel.Dock="Bottom" Text="{Binding GapsReason}" TextWrapping="Wrap" Margin="0,8,0,0"
                                            AutomationProperties.LiveSetting="Polite"
                                            Visibility="{Binding IsChecked, ElementName=Why, Converter={StaticResource WhenTrue}}" />
-                                <ToggleButton x:Name="Why" DockPanel.Dock="Right" Content="Why?" Margin="16,0,0,0" VerticalAlignment="Center"
+                                <ToggleButton x:Name="Why" DockPanel.Dock="Right" Content="Why?" Margin="16,0,0,0" VerticalAlignment="Center" Style="{StaticResource WhyButton}"
                                               AutomationProperties.Name="Why some space is missing" />
                                 <TextBlock Text="{Binding Gaps}" TextWrapping="Wrap" VerticalAlignment="Center" Style="{StaticResource Secondary}" />
                             </DockPanel>

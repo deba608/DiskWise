@@ -28,7 +28,7 @@ What we borrow from macOS is restraint: more white space, short text and one mai
 ### Find what uses space
 
 ```text
-Home -> choose a drive -> Scan -> biggest folders -> open a folder
+Home or Space used -> Scan -> biggest folders -> open a folder
          -> select a file -> Show in File Explorer, or Move to Recycle Bin
 ```
 
@@ -130,7 +130,7 @@ Use Segoe Fluent Icons, included with Windows 11. Icons support labels and do no
 
 | Component | Used on | Notes |
 |---|---|---|
-| Page layout | Home, Clean, Organize, History and Settings, then every page during M9 | Title, a short note and secondary buttons at the top. The main action sits in a bar at the bottom |
+| Page layout | All | Title, a short note and secondary buttons at the top. The main action sits in a bar at the bottom |
 | Usage bar | Home | The Windows drive in parts. Read aloud as one sentence |
 | Drive row | Home | Name, bar, used, free, and a button to view space |
 | Partition map | Home | Keyboard selectable. Each block shows its name and size as text |

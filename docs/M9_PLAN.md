@@ -268,7 +268,7 @@ public string? BlockedReason { get; }        public bool HasPreview { get; }
 
 **Produces:** on `SpaceViewModel`, `string SelectionText`, `bool CanOpenFolder`, `string? BlockedReason`, `string Gaps` and `string GapsReason`. On `SpaceRow`, `string? Hint`.
 
-- [ ] **Step 1: Write failing tests** in `SpaceViewModelTests.cs`.
+- [x] **Step 1: Write failing tests** in `SpaceViewModelTests.cs`.
 
 | Test | Must be true |
 |---|---|
@@ -278,12 +278,12 @@ public string? BlockedReason { get; }        public bool HasPreview { get; }
 | `Gaps_are_always_visible` | "10 GB not accounted for · 14 folders could not be read" |
 | `Progress_compares_with_used_space` | "1 GB read of 110 GB used" for a drive, "1 GB read" for a chosen folder |
 
-- [ ] **Step 2: Run them.** Expected: build errors for the new members.
-- [ ] **Step 3: Implement.** Splitting `Summary` and `Details` into the header note, `Gaps` and `GapsReason` must keep every fact shown today, including approximate sizes and online-only items.
-- [ ] **Step 4: Build `SpaceView`** from the design. "Change" is a menu of `Targets` and "Choose folder…". Each view sets its own action bar. The bar buttons keep `RecycleUnavailableText` as tooltip and help text. The empty and scanning panels replace the whole tab area.
-- [ ] **Step 5: Remove the transition.** Every page now has its own header, so delete `OwnHeader`, `Description` and the old header in `MainWindow`.
-- [ ] **Step 6: Check** Enter, Backspace, Delete and double-click in the folder list, and that the treemap and list still select together. Press Cancel on the recycle question.
-- [ ] **Step 7: Commit** `feat: put Space used actions beside the selection (M9-5)`.
+- [x] **Step 2: Run them.** Expected: build errors for the new members.
+- [x] **Step 3: Implement.** Splitting `Summary` and `Details` into the header note, `Gaps` and `GapsReason` must keep every fact shown today, including approximate sizes and online-only items.
+- [x] **Step 4: Build `SpaceView`** from the design. "Change" is a menu of `Targets` and "Choose folder…". Each view sets its own action bar. The bar buttons keep `RecycleUnavailableText` as tooltip and help text. The empty and scanning panels replace the whole tab area.
+- [x] **Step 5: Remove the transition.** Every page now has its own header, so delete `OwnHeader`, `Description` and the old header in `MainWindow`.
+- [x] **Step 6: Check** Enter, Backspace, Delete and double-click in the folder list, and that the treemap and list still select together. Press Cancel on the recycle question.
+- [x] **Step 7: Commit** `feat: put Space used actions beside the selection (M9-5)`.
 
 ## Task 7: Whole-app check (M9-6)
 
