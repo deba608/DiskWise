@@ -44,400 +44,386 @@
 
   <style>
     :root {
-      --bg: #202020;
-      --mica: rgba(32, 32, 32, 0.80);
-      --acrylic: rgba(44, 44, 44, 0.65);
-      --card: rgba(255, 255, 255, 0.055);
-      --card-hover: rgba(255, 255, 255, 0.09);
-      --card-border: rgba(255, 255, 255, 0.08);
-      --card-border-hover: rgba(255, 255, 255, 0.16);
-      --text: #f5f5f5;
-      --text-secondary: rgba(255, 255, 255, 0.72);
-      --text-tertiary: rgba(255, 255, 255, 0.54);
-      --accent: #60cdff;
-      --accent-bg: #0078d4;
-      --accent-hover: #005a9e;
-      --accent-text: #000;
-      --subtle-bg: rgba(255, 255, 255, 0.06);
-      --subtle-hover: rgba(255, 255, 255, 0.09);
-      --divider: rgba(255, 255, 255, 0.08);
-      --radius: 8px;
-      --radius-lg: 12px;
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-raised: #1c2129;
+      --border: #30363d;
+      --border-muted: #21262d;
+      --text: #e6edf3;
+      --text-secondary: #8b949e;
+      --text-muted: #6e7681;
+      --accent: #58a6ff;
+      --accent-emphasis: #1f6feb;
+      --green: #3fb950;
+      --green-muted: rgba(63, 185, 80, 0.15);
+      --orange: #d29922;
+      --purple: #bc8cff;
+      --mono: "Cascadia Code", "Fira Code", "JetBrains Mono", "Consolas", monospace;
+      --sans: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
 
     body {
-      font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+      font-family: var(--sans);
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.6;
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-    }
-
-    /* Mica-style layered background */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background:
-        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(96, 205, 255, 0.08), transparent 60%),
-        radial-gradient(ellipse 60% 50% at 80% 100%, rgba(0, 120, 212, 0.06), transparent 50%),
-        radial-gradient(ellipse 40% 40% at 10% 60%, rgba(96, 205, 255, 0.04), transparent 50%);
-      z-index: -1;
-      pointer-events: none;
     }
 
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
 
-    /* Navbar */
-    .navbar {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      padding: 12px 32px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: var(--acrylic);
-      backdrop-filter: blur(40px) saturate(1.5);
-      -webkit-backdrop-filter: blur(40px) saturate(1.5);
-      border-bottom: 1px solid var(--divider);
-    }
-    .navbar img { width: 28px; height: 28px; border-radius: 6px; }
-    .navbar span { font-size: 0.875rem; font-weight: 600; letter-spacing: 0.02em; }
-    .navbar-links { margin-left: auto; display: flex; gap: 4px; }
-    .navbar-links a {
+    /* Top bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; align-items: center;
+      padding: 0 24px; height: 48px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-muted);
       font-size: 0.8125rem;
-      color: var(--text-secondary);
-      padding: 6px 14px;
-      border-radius: var(--radius);
-      transition: background 0.15s, color 0.15s;
     }
-    .navbar-links a:hover {
-      background: var(--subtle-hover);
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .topbar-left img { width: 22px; height: 22px; border-radius: 5px; }
+    .topbar-left .name { font-weight: 600; color: var(--text); }
+    .topbar-left .sep { color: var(--text-muted); }
+    .topbar-left .label { color: var(--text-secondary); }
+    .topbar-right { margin-left: auto; display: flex; gap: 2px; }
+    .topbar-right a {
+      color: var(--text-secondary);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.8125rem;
+      transition: background 0.12s, color 0.12s;
+    }
+    .topbar-right a:hover {
+      background: rgba(255,255,255,0.06);
       color: var(--text);
       text-decoration: none;
     }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
 
     /* Hero */
-    .hero {
-      max-width: 800px;
-      margin: 0 auto;
-      padding: 72px 32px 56px;
-      text-align: center;
+    .hero { padding: 64px 0 48px; }
+    .hero-row {
+      display: flex; align-items: flex-start; gap: 32px;
     }
     .hero-logo {
-      width: 96px; height: 96px;
-      border-radius: 22px;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.06);
+      width: 72px; height: 72px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
     }
-    .hero h1 {
-      font-size: 2.75rem;
-      font-weight: 700;
-      margin: 24px 0 12px;
-      letter-spacing: -0.03em;
-      color: var(--text);
+    .hero-text h1 {
+      font-size: 2rem; font-weight: 700; letter-spacing: -0.02em;
+      margin-bottom: 8px;
     }
-    .hero .tagline {
-      font-size: 1.125rem;
+    .hero-text .desc {
+      font-size: 1rem; color: var(--text-secondary);
+      max-width: 520px; margin-bottom: 20px;
+    }
+    .hero-meta {
+      display: flex; align-items: center; gap: 12px;
+      flex-wrap: wrap; margin-bottom: 24px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 0.75rem; font-family: var(--mono);
+      padding: 3px 10px; border-radius: 20px;
+      border: 1px solid var(--border);
       color: var(--text-secondary);
-      max-width: 520px;
-      margin: 0 auto 36px;
-      line-height: 1.65;
     }
-    .hero .version-badge {
-      display: inline-block;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--accent);
-      background: rgba(96, 205, 255, 0.1);
-      border: 1px solid rgba(96, 205, 255, 0.2);
-      border-radius: 20px;
-      padding: 4px 14px;
-      margin-bottom: 20px;
-      letter-spacing: 0.03em;
-    }
+    .badge .dot { width: 7px; height: 7px; border-radius: 50%; }
+    .badge .dot.green { background: var(--green); }
+    .badge .dot.blue { background: var(--accent); }
+    .badge .dot.orange { background: var(--orange); }
 
-    /* CTA buttons — WinUI style */
-    .cta-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .cta-row { display: flex; gap: 10px; flex-wrap: wrap; }
     .btn {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 10px 24px;
-      border-radius: var(--radius);
-      font-size: 0.875rem; font-weight: 600;
-      border: none; cursor: pointer;
-      transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 8px 18px; border-radius: 6px;
+      font-size: 0.8125rem; font-weight: 600;
+      border: 1px solid transparent; cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
       text-decoration: none;
+      font-family: var(--sans);
     }
-    .btn:active { transform: scale(0.98); }
+    .btn:hover { text-decoration: none; }
     .btn-primary {
-      background: var(--accent-bg);
-      color: #fff;
-      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      background: var(--accent-emphasis); color: #fff;
+      border-color: rgba(255,255,255,0.08);
     }
-    .btn-primary:hover {
-      background: var(--accent-hover);
-      text-decoration: none;
-      box-shadow: 0 2px 8px rgba(0, 120, 212, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    .btn-primary:hover { background: #388bfd; }
+    .btn-outline {
+      background: transparent; color: var(--text-secondary);
+      border-color: var(--border);
     }
-    .btn-secondary {
-      background: var(--subtle-bg);
+    .btn-outline:hover {
+      background: rgba(255,255,255,0.04);
       color: var(--text);
-      border: 1px solid var(--card-border);
-    }
-    .btn-secondary:hover {
-      background: var(--subtle-hover);
-      border-color: var(--card-border-hover);
-      text-decoration: none;
-    }
-    .btn svg { width: 16px; height: 16px; fill: currentColor; }
-
-    /* Features grid */
-    .features {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 0 32px 64px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
+      border-color: var(--text-muted);
     }
 
-    /* Acrylic card */
-    .card {
-      background: var(--card);
-      backdrop-filter: blur(20px) saturate(1.2);
-      -webkit-backdrop-filter: blur(20px) saturate(1.2);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius-lg);
-      padding: 28px 24px;
-      transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
-      position: relative;
+    /* Terminal install block */
+    .install-block {
+      margin: 0 0 56px;
+      background: var(--surface);
+      border: 1px solid var(--border-muted);
+      border-radius: 8px;
       overflow: hidden;
     }
-    .card::before {
-      content: "";
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
-    }
-    .card:hover {
-      background: var(--card-hover);
-      border-color: var(--card-border-hover);
-      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
-    }
-    .card-heading {
+    .install-bar {
       display: flex; align-items: center; gap: 8px;
-      margin-bottom: 6px;
+      padding: 8px 14px;
+      background: var(--surface-raised);
+      border-bottom: 1px solid var(--border-muted);
+      font-size: 0.75rem; color: var(--text-muted);
+      font-family: var(--mono);
     }
-    .card-heading svg { width: 16px; height: 16px; flex-shrink: 0; }
-    .card-heading.blue svg { color: #60cdff; fill: #60cdff; }
-    .card-heading.green svg { color: #6ccb5f; fill: #6ccb5f; }
-    .card-heading.purple svg { color: #8764ff; fill: #8764ff; }
-    .card-heading.orange svg { color: #ffb900; fill: #ffb900; }
-    .card-heading.teal svg { color: #00ccc2; fill: #00ccc2; }
-    .card-heading.pink svg { color: #ea005e; fill: #ea005e; }
+    .install-bar .dots { display: flex; gap: 5px; }
+    .install-bar .dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
+    .install-bar .title { margin-left: 8px; }
+    .install-code {
+      padding: 16px 18px;
+      font-family: var(--mono);
+      font-size: 0.8125rem;
+      line-height: 1.7;
+      color: var(--text-secondary);
+      overflow-x: auto;
+    }
+    .install-code .prompt { color: var(--green); user-select: none; }
+    .install-code .cmd { color: var(--text); }
+    .install-code .comment { color: var(--text-muted); }
+    .install-code .flag { color: var(--purple); }
 
-    .card h2 { font-size: 0.9375rem; font-weight: 600; }
-    .card p { font-size: 0.8125rem; color: var(--text-tertiary); line-height: 1.55; }
-
-    /* Info bar — safety */
-    .info-bar {
-      max-width: 920px;
-      margin: 0 auto 64px;
-      padding: 0 32px;
+    /* Features — left-aligned list */
+    .section-title {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-muted);
     }
-    .info-bar-inner {
-      display: flex;
-      align-items: flex-start;
-      gap: 16px;
-      background: var(--card);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius-lg);
-      padding: 24px 28px;
+    .feature-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      margin-bottom: 48px;
     }
-    .info-bar-icon {
-      width: 40px; height: 40px; flex-shrink: 0;
-      border-radius: 10px;
-      background: rgba(108, 203, 95, 0.12);
-      color: #6ccb5f;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 20px;
+    .feature {
+      padding: 16px 18px;
+      border-radius: 6px;
+      transition: background 0.12s;
     }
-    .info-bar-content h2 { font-size: 0.9375rem; font-weight: 600; margin-bottom: 4px; }
-    .info-bar-content p { font-size: 0.8125rem; color: var(--text-tertiary); line-height: 1.6; }
-
-    /* Tags row */
-    .tags {
-      max-width: 920px;
-      margin: 0 auto 64px;
-      padding: 0 32px;
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-      flex-wrap: wrap;
+    .feature:hover { background: rgba(255,255,255,0.03); }
+    .feature h2 {
+      font-size: 0.875rem; font-weight: 600;
+      margin-bottom: 4px;
+      display: flex; align-items: center; gap: 8px;
     }
-    .tag {
+    .feature h2 .sym {
+      font-family: var(--mono);
       font-size: 0.75rem;
+      color: var(--text-muted);
+      width: 20px;
+      flex-shrink: 0;
+    }
+    .feature p {
+      font-size: 0.8125rem; color: var(--text-secondary); line-height: 1.5;
+      padding-left: 28px;
+    }
+
+    /* Safety callout */
+    .callout {
+      display: flex; gap: 14px;
+      padding: 16px 18px;
+      background: var(--green-muted);
+      border: 1px solid rgba(63, 185, 80, 0.25);
+      border-radius: 6px;
+      margin-bottom: 48px;
+      align-items: flex-start;
+    }
+    .callout-icon {
+      flex-shrink: 0;
+      width: 18px; height: 18px;
+      color: var(--green);
+      margin-top: 2px;
+    }
+    .callout h2 { font-size: 0.875rem; font-weight: 600; margin-bottom: 2px; }
+    .callout p { font-size: 0.8125rem; color: var(--text-secondary); line-height: 1.5; }
+
+    /* Spec table */
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 48px;
+      font-size: 0.8125rem;
+    }
+    .spec-table th {
+      text-align: left;
       font-weight: 600;
       color: var(--text-secondary);
-      background: var(--subtle-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 20px;
-      padding: 6px 16px;
-      letter-spacing: 0.02em;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .spec-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-muted);
+      color: var(--text-secondary);
+    }
+    .spec-table td:first-child { color: var(--text); font-weight: 500; }
+    .spec-table code {
+      font-family: var(--mono); font-size: 0.75rem;
+      background: rgba(255,255,255,0.05);
+      padding: 2px 6px; border-radius: 4px;
+      color: var(--accent);
     }
 
     /* Footer */
     footer {
+      padding: 24px 0;
+      border-top: 1px solid var(--border-muted);
       text-align: center;
-      padding: 32px;
-      color: var(--text-tertiary);
-      font-size: 0.8125rem;
-      border-top: 1px solid var(--divider);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 24px;
     }
-    footer a { color: var(--text-tertiary); }
-    footer a:hover { color: var(--text); }
-    footer .footer-links { margin-bottom: 8px; }
-    footer .footer-links a { margin: 0 12px; }
-
-    /* Animations */
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(16px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .hero { animation: fadeUp 0.6s ease-out; }
-    .card { animation: fadeUp 0.5s ease-out both; }
-    .card:nth-child(1) { animation-delay: 0.08s; }
-    .card:nth-child(2) { animation-delay: 0.14s; }
-    .card:nth-child(3) { animation-delay: 0.20s; }
-    .card:nth-child(4) { animation-delay: 0.26s; }
-    .card:nth-child(5) { animation-delay: 0.32s; }
-    .card:nth-child(6) { animation-delay: 0.38s; }
-    .info-bar-inner { animation: fadeUp 0.5s ease-out 0.44s both; }
+    footer a { color: var(--text-muted); }
+    footer a:hover { color: var(--text-secondary); }
+    footer .links { margin-bottom: 6px; }
+    footer .links a { margin: 0 10px; }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition: none !important; }
+      * { transition: none !important; }
     }
-
-    @media (max-width: 768px) {
-      .features { grid-template-columns: 1fr 1fr; }
-      .navbar-links { display: none; }
-    }
-    @media (max-width: 520px) {
-      .features { grid-template-columns: 1fr; padding: 0 20px 48px; }
-      .hero { padding: 48px 20px 40px; }
-      .hero h1 { font-size: 2rem; }
-      .cta-row { flex-direction: column; align-items: center; }
-      .info-bar { padding: 0 20px; }
-      .tags { padding: 0 20px; }
+    @media (max-width: 700px) {
+      .hero-row { flex-direction: column; gap: 16px; }
+      .feature-list { grid-template-columns: 1fr; }
+      .topbar-right { display: none; }
     }
   </style>
 </head>
 <body>
 
-  <nav class="navbar">
-    <img src="images/logo.png" alt="DiskWise" width="28" height="28">
-    <span>DiskWise</span>
-    <div class="navbar-links">
+  <nav class="topbar">
+    <div class="topbar-left">
+      <img src="images/logo.png" alt="" width="22" height="22">
+      <span class="name">deba608</span>
+      <span class="sep">/</span>
+      <a href="https://github.com/deba608/DiskWise" class="name">DiskWise</a>
+    </div>
+    <div class="topbar-right">
       <a href="#features">Features</a>
       <a href="#safety">Safety</a>
-      <a href="https://github.com/deba608/DiskWise">GitHub</a>
-      <a href="https://github.com/deba608/DiskWise/releases/latest">Download</a>
+      <a href="https://github.com/deba608/DiskWise">Source</a>
+      <a href="https://github.com/deba608/DiskWise/releases/latest">Releases</a>
     </div>
   </nav>
 
-  <section class="hero">
-    <img src="images/logo.png" alt="DiskWise logo" width="96" height="96" class="hero-logo">
-    <div class="version-badge">Version 1.1.0</div>
-    <h1>DiskWise</h1>
-    <p class="tagline">See where your storage goes, then clean and organize it safely. Free and portable for Windows 11.</p>
-    <div class="cta-row">
-      <a href="https://github.com/deba608/DiskWise/releases/latest" class="btn btn-primary">
-        <svg viewBox="0 0 16 16"><path d="M8 12l-4-4h2.5V3h3v5H12L8 12zm-5 2h10v1H3v-1z"/></svg>
-        Download for Windows 11
-      </a>
-      <a href="https://github.com/deba608/DiskWise" class="btn btn-secondary">View on GitHub</a>
-    </div>
-  </section>
+  <div class="container">
 
-  <section class="features" id="features">
-    <div class="card">
-      <div class="card-heading blue">
-        <svg viewBox="0 0 16 16"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 1v6h5a6 6 0 1 1-5-6z"/></svg>
-        <h2>Find what uses space</h2>
+    <section class="hero">
+      <div class="hero-row">
+        <img src="images/logo.png" alt="DiskWise logo" width="72" height="72" class="hero-logo">
+        <div class="hero-text">
+          <h1>DiskWise</h1>
+          <p class="desc">See where your storage goes, then clean and organize it safely. A free, portable desktop app for Windows 11.</p>
+          <div class="hero-meta">
+            <span class="badge"><span class="dot green"></span> v1.1.0</span>
+            <span class="badge"><span class="dot blue"></span> Windows 11 x64</span>
+            <span class="badge"><span class="dot orange"></span> MIT</span>
+          </div>
+          <div class="cta-row">
+            <a href="https://github.com/deba608/DiskWise/releases/latest" class="btn btn-primary">Download .exe</a>
+            <a href="https://github.com/deba608/DiskWise" class="btn btn-outline">View source</a>
+          </div>
+        </div>
       </div>
-      <p>See every drive, partition, biggest folders, files, and file types at a glance.</p>
-    </div>
-    <div class="card">
-      <div class="card-heading green">
-        <svg viewBox="0 0 16 16"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm-.5 10.5l-3-3 1-1 2 2 4-4 1 1-5 5z"/></svg>
-        <h2>Clean safely</h2>
-      </div>
-      <p>Review temporary files and caches before removing them. Personal files go to the Recycle Bin, never permanent deletion.</p>
-    </div>
-    <div class="card">
-      <div class="card-heading purple">
-        <svg viewBox="0 0 16 16"><path d="M1 2h6v6H1V2zm8 0h6v6H9V2zM1 10h6v5H1v-5zm8 0h6v5H9v-5z"/></svg>
-        <h2>Organize files</h2>
-      </div>
-      <p>Sort your Downloads or Desktop into folders by type or month. Undo any move from History.</p>
-    </div>
-    <div class="card">
-      <div class="card-heading orange">
-        <svg viewBox="0 0 16 16"><path d="M13 6V4.5A4.5 4.5 0 0 0 4 3v3H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1zM5.5 4.5a2.5 2.5 0 0 1 5 0V6h-5V4.5z"/></svg>
-        <h2>No installer needed</h2>
-      </div>
-      <p>Download one EXE and double-click. No admin rights, no network requests, no background services.</p>
-    </div>
-    <div class="card">
-      <div class="card-heading teal">
-        <svg viewBox="0 0 16 16"><path d="M2 3h12v2H2V3zm0 4h12v2H2V7zm0 4h8v2H2v-2z"/></svg>
-        <h2>Built for Windows 11</h2>
-      </div>
-      <p>Native WPF app using Windows 11 styling, light and dark themes, and high contrast support.</p>
-    </div>
-    <div class="card">
-      <div class="card-heading pink">
-        <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8s3.58 8 8 8 8-3.58 8-8-3.58-8-8-8zm3.54 5.46l-4 4a.75.75 0 0 1-1.06 0l-2-2a.75.75 0 1 1 1.06-1.06L7 7.94l3.47-3.47a.75.75 0 1 1 1.06 1.06z"/></svg>
-        <h2>Free and open source</h2>
-      </div>
-      <p>MIT licensed. Read every line of code. No telemetry, no ads, no account required.</p>
-    </div>
-  </section>
+    </section>
 
-  <section class="info-bar" id="safety">
-    <div class="info-bar-inner">
-      <div class="info-bar-icon">
-        <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1L2 4v4c0 3.5 2.6 6.4 6 7 3.4-.6 6-3.5 6-7V4L8 1zm-.5 10.5l-2.5-2.5 1-1 1.5 1.5 3.5-3.5 1 1-4.5 4.5z"/></svg>
+    <div class="install-block">
+      <div class="install-bar">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <span class="title">PowerShell</span>
       </div>
-      <div class="info-bar-content">
+      <div class="install-code">
+        <div><span class="comment"># Download and verify</span></div>
+        <div><span class="prompt">PS&gt; </span><span class="cmd">Invoke-WebRequest <span class="flag">-Uri</span> https://github.com/deba608/DiskWise/releases/download/v1.1.0/DiskWise-1.1.0-win-x64.exe <span class="flag">-OutFile</span> DiskWise.exe</span></div>
+        <div><span class="prompt">PS&gt; </span><span class="cmd">(Get-FileHash .\DiskWise.exe).Hash</span></div>
+        <div><span class="comment"># d95b013b07b5f9e9a30610c2fce8be84...</span></div>
+        <div style="margin-top:8px"><span class="comment"># Or build from source</span></div>
+        <div><span class="prompt">PS&gt; </span><span class="cmd">git clone https://github.com/deba608/DiskWise.git</span></div>
+        <div><span class="prompt">PS&gt; </span><span class="cmd">dotnet run <span class="flag">--project</span> src/DiskWise.App</span></div>
+      </div>
+    </div>
+
+    <div class="section-title" id="features">Features</div>
+    <div class="feature-list">
+      <div class="feature">
+        <h2><span class="sym">01</span> Space analysis</h2>
+        <p>Drives, partitions, biggest folders, file types. Read-only scan with real-time progress.</p>
+      </div>
+      <div class="feature">
+        <h2><span class="sym">02</span> Safe cleanup</h2>
+        <p>11 built-in cleanup groups. Review before removing. Personal files go to Recycle Bin.</p>
+      </div>
+      <div class="feature">
+        <h2><span class="sym">03</span> File organizer</h2>
+        <p>Sort Downloads or Desktop by type or month. Preview moves. Undo from History.</p>
+      </div>
+      <div class="feature">
+        <h2><span class="sym">04</span> Portable</h2>
+        <p>Single .exe, .NET included. No installer, no admin, no network, no background services.</p>
+      </div>
+      <div class="feature">
+        <h2><span class="sym">05</span> Native WPF</h2>
+        <p>Windows 11 styling. Light, dark, and high contrast themes. Keyboard and screen reader support.</p>
+      </div>
+      <div class="feature">
+        <h2><span class="sym">06</span> Open source</h2>
+        <p>MIT licensed. No telemetry, no ads, no account. Read every line on GitHub.</p>
+      </div>
+    </div>
+
+    <div class="section-title" id="safety">Safety</div>
+    <div class="callout">
+      <svg class="callout-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1L2 4v4c0 3.5 2.6 6.4 6 7 3.4-.6 6-3.5 6-7V4L8 1zm-.5 10.5l-2.5-2.5 1-1 1.5 1.5 3.5-3.5 1 1-4.5 4.5z"/></svg>
+      <div>
         <h2>Safety by design</h2>
-        <p>Scans are read-only. Nothing changes until you confirm it. Confirmation is always the safe default, and button text names the action. The app works with the keyboard and a screen reader.</p>
+        <p>Scans are read-only. Nothing changes until you confirm. Confirmation is always the default. Button text names the action. Cancel is never destructive.</p>
       </div>
     </div>
-  </section>
 
-  <div class="tags">
-    <span class="tag">Windows 11 x64</span>
-    <span class="tag">.NET 10 (included)</span>
-    <span class="tag">No admin rights</span>
-    <span class="tag">MIT license</span>
-    <span class="tag">Portable</span>
-    <span class="tag">No telemetry</span>
+    <div class="section-title">Specifications</div>
+    <table class="spec-table">
+      <thead><tr><th>Property</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>Platform</td><td>Windows 11 x64</td></tr>
+        <tr><td>Runtime</td><td><code>.NET 10</code> (self-contained)</td></tr>
+        <tr><td>Framework</td><td>WPF</td></tr>
+        <tr><td>Admin rights</td><td>Not required</td></tr>
+        <tr><td>Network</td><td>None. Fully offline.</td></tr>
+        <tr><td>License</td><td>MIT</td></tr>
+        <tr><td>Latest</td><td><code>v1.1.0</code></td></tr>
+      </tbody>
+    </table>
+
   </div>
 
   <footer>
-    <div class="footer-links">
+    <div class="links">
       <a href="https://github.com/deba608/DiskWise">GitHub</a>
       <a href="https://github.com/deba608/DiskWise/releases">Releases</a>
-      <a href="RELEASE_NOTES.md">Release notes</a>
+      <a href="RELEASE_NOTES.md">Changelog</a>
     </div>
     <p>DiskWise is open-source software under the MIT License.</p>
   </footer>
