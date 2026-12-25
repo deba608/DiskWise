@@ -11,6 +11,8 @@
   <p>
     <a href="https://github.com/deba608/DiskWise/releases"><strong>Download for Windows 11</strong></a>
     &nbsp;·&nbsp;
+    <a href="https://deba608.github.io/DiskWise/">Website</a>
+    &nbsp;·&nbsp;
     <a href="#install-and-run">Install guide</a>
     &nbsp;·&nbsp;
     <a href="docs/RELEASE_NOTES.md">Release notes</a>
