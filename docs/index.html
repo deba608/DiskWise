@@ -314,27 +314,24 @@
     footer .links { margin-bottom: 6px; }
     footer .links a { margin: 0 10px; }
     footer .signature {
-      margin-top: 14px;
-      font-size: 0.875rem;
-      font-weight: 500;
+      margin-top: 12px;
+      font-size: 0.8125rem;
       color: var(--text-secondary);
-      letter-spacing: 0.02em;
-      font-family: var(--sans);
+      letter-spacing: 0.01em;
     }
     footer .signature .heart {
       display: inline-block;
       color: #f85149;
       font-style: normal;
-      font-size: 0.9rem;
-      vertical-align: -1px;
       animation: pulse 1.5s ease-in-out infinite;
     }
     footer .signature .dev-tag {
       font-family: var(--mono);
-      font-size: 0.9375rem;
       font-weight: 600;
-      color: var(--accent);
-      letter-spacing: 0;
+      background: linear-gradient(90deg, #58a6ff, #bc8cff, #f778ba);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
     }
     @keyframes pulse {
       0%, 100% { transform: scale(1); }
