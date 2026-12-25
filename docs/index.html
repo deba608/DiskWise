@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DiskWise — Free Windows 11 Disk Cleaner and File Organizer</title>
+  <meta name="description" content="DiskWise is a free, portable Windows 11 app that shows where your storage goes, cleans junk files safely and organizes your downloads. No installer, no network, no admin rights needed.">
+  <meta name="keywords" content="disk cleaner, Windows 11, free disk space analyzer, file organizer, junk cleaner, storage manager, portable app, clean temp files, organize downloads">
+  <meta name="author" content="deba608">
+  <link rel="canonical" href="https://deba608.github.io/DiskWise/">
+  <link rel="icon" href="images/logo.png" type="image/png">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="DiskWise — Free Windows 11 Disk Cleaner and File Organizer">
+  <meta property="og:description" content="See where your storage goes, then clean and organize it safely. Free, portable, no installer needed.">
+  <meta property="og:image" content="https://deba608.github.io/DiskWise/images/logo.png">
+  <meta property="og:url" content="https://deba608.github.io/DiskWise/">
+  <meta property="og:type" content="website">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="DiskWise — Free Windows 11 Disk Cleaner">
+  <meta name="twitter:description" content="See where your storage goes, then clean and organize it safely. Free and portable.">
+  <meta name="twitter:image" content="https://deba608.github.io/DiskWise/images/logo.png">
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "DiskWise",
+    "operatingSystem": "Windows 11",
+    "applicationCategory": "UtilitiesApplication",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "A free, portable Windows 11 app that shows where your storage goes, cleans junk files safely and organizes your downloads.",
+    "downloadUrl": "https://github.com/deba608/DiskWise/releases/latest",
+    "softwareVersion": "1.1.0",
+    "license": "https://opensource.org/licenses/MIT",
+    "screenshot": "https://deba608.github.io/DiskWise/images/logo.png",
+    "url": "https://deba608.github.io/DiskWise/"
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --text: #e4e6ed;
+      --muted: #b0b4c0;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #22c55e;
+      --border: #2a2d3a;
+      --radius: 12px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Hero */
+    .hero {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 80px 24px 60px;
+      text-align: center;
+    }
+    .hero img { width: 88px; height: 88px; border-radius: 20px; }
+    .hero h1 { font-size: 2.4rem; font-weight: 700; margin: 20px 0 12px; letter-spacing: -0.02em; }
+    .hero .tagline { font-size: 1.15rem; color: var(--muted); max-width: 480px; margin: 0 auto 32px; }
+    .cta-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 28px; border-radius: 8px; font-size: 1rem; font-weight: 600;
+      border: none; cursor: pointer; transition: background 0.15s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); text-decoration: none; }
+    .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: var(--border); text-decoration: none; }
+
+    /* Features */
+    .features {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 24px 60px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+    }
+    .card h2 { font-size: 1.05rem; margin-bottom: 8px; }
+    .card p { font-size: 0.92rem; color: var(--muted); line-height: 1.55; }
+
+    /* Safety banner */
+    .safety {
+      max-width: 720px;
+      margin: 0 auto 60px;
+      padding: 28px 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      text-align: center;
+    }
+    .safety h2 { font-size: 1.3rem; margin-bottom: 10px; }
+    .safety p { color: var(--muted); font-size: 0.95rem; }
+
+    /* Requirements */
+    .reqs {
+      max-width: 720px;
+      margin: 0 auto 60px;
+      padding: 0 24px;
+      text-align: center;
+    }
+    .reqs h2 { font-size: 1.3rem; margin-bottom: 16px; }
+    .reqs-grid {
+      display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+    }
+    .req-tag {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 20px; font-size: 0.9rem; color: var(--muted);
+    }
+
+    /* Footer */
+    footer {
+      text-align: center; padding: 32px 24px; color: var(--muted); font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+    footer a { color: var(--muted); }
+
+    @media (max-width: 600px) {
+      .hero { padding: 48px 20px 40px; }
+      .hero h1 { font-size: 1.8rem; }
+      .cta-row { flex-direction: column; align-items: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <section class="hero">
+    <img src="images/logo.png" alt="DiskWise logo" width="88" height="88">
+    <h1>DiskWise</h1>
+    <p class="tagline">See where your storage goes, then clean and organize it safely. Free and portable for Windows 11.</p>
+    <div class="cta-row">
+      <a href="https://github.com/deba608/DiskWise/releases/latest" class="btn btn-primary">Download for Windows 11</a>
+      <a href="https://github.com/deba608/DiskWise" class="btn btn-secondary">View on GitHub</a>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="card">
+      <h2>Find what uses space</h2>
+      <p>See every drive, partition, biggest folders, files, and file types at a glance.</p>
+    </div>
+    <div class="card">
+      <h2>Clean safely</h2>
+      <p>Review temporary files and caches before removing them. Personal files go to the Recycle Bin, never straight to permanent deletion.</p>
+    </div>
+    <div class="card">
+      <h2>Organize files</h2>
+      <p>Sort your Downloads or Desktop into folders by type or month. Undo any move from History.</p>
+    </div>
+    <div class="card">
+      <h2>No installer needed</h2>
+      <p>Download one EXE and double-click. No admin rights, no network requests, no background services.</p>
+    </div>
+    <div class="card">
+      <h2>Built for Windows 11</h2>
+      <p>Native WPF app using Windows 11 styling, light and dark themes, and high contrast support.</p>
+    </div>
+    <div class="card">
+      <h2>Free and open source</h2>
+      <p>MIT licensed. Read every line of code. No telemetry, no ads, no account required.</p>
+    </div>
+  </section>
+
+  <section class="safety">
+    <h2>Safety by design</h2>
+    <p>Scans are read-only. Nothing changes until you confirm it. Confirmation is always the safe default, and button text names the action. The app works with the keyboard and a screen reader.</p>
+  </section>
+
+  <section class="reqs">
+    <h2>Requirements</h2>
+    <div class="reqs-grid">
+      <span class="req-tag">Windows 11 x64</span>
+      <span class="req-tag">.NET 10 (included)</span>
+      <span class="req-tag">No admin rights</span>
+      <span class="req-tag">MIT license</span>
+    </div>
+  </section>
+
+  <footer>
+    <p><a href="https://github.com/deba608/DiskWise">GitHub</a> &middot; <a href="https://github.com/deba608/DiskWise/releases">Releases</a> &middot; <a href="RELEASE_NOTES.md">Release notes</a></p>
+    <p style="margin-top: 8px;">DiskWise is open-source software under the MIT License.</p>
+  </footer>
+
+</body>
+</html>

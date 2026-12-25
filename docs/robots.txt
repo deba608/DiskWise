@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://deba608.github.io/DiskWise/sitemap.xml
