@@ -328,10 +328,12 @@
     footer .signature .dev-tag {
       font-family: var(--mono);
       font-weight: 600;
-      background: linear-gradient(90deg, #58a6ff, #bc8cff, #f778ba);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+      color: #fff;
+      text-decoration: none;
+    }
+    footer .signature .dev-tag:hover {
+      text-decoration: underline;
+      color: #fff;
     }
     @keyframes pulse {
       0%, 100% { transform: scale(1); }
@@ -462,7 +464,7 @@
       <a href="RELEASE_NOTES.md">Changelog</a>
     </div>
     <p>DiskWise is open-source software under the MIT License.</p>
-    <p class="signature">Made with <em class="heart">&#9829;</em> by <span class="dev-tag">&lt;Dev/&gt;</span></p>
+    <p class="signature">Made with <em class="heart">&#9829;</em> by <a href="https://github.com/deba608" class="dev-tag">&lt;Dev/&gt;</a></p>
   </footer>
 
 </body>
